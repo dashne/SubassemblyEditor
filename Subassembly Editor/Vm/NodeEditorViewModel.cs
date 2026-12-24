@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 using System.Windows.Media;
 using WPFLib.Common;
@@ -17,17 +18,20 @@ namespace Subassembly_Editor.Vm
             set => SetProperty(ref _viewMatrix, value);
         }
 
-        private AdvancedBindingList<NodeVm> _nodes;
+        //private AdvancedBindingList<NodeVm> _nodes;
 
-        public AdvancedBindingList<NodeVm> Nodes
-        {
-            get => _nodes;
-            set => SetProperty(ref _nodes, value);
-        }
+        //public AdvancedBindingList<NodeVm> Nodes
+        //{
+        //    get => _nodes;
+        //    set => SetProperty(ref _nodes, value);
+        //}
+
+        public ObservableCollection<NodeVm> Nodes { get; } = [];
 
         public NodeEditorViewModel()
         {
-            _nodes = [];
+            Nodes.Add(new NodeVm { X = 60, Y = 60 });
+            Nodes.Add(new NodeVm { X = 320, Y = 160 });
         }
     }
 }

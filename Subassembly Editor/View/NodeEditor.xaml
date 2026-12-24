@@ -9,10 +9,10 @@
              xmlns:vm="clr-namespace:Subassembly_Editor.Vm"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <UserControl.DataContext>
+    <!--<UserControl.DataContext>
         <vm:NodeEditorViewModel/>
-    </UserControl.DataContext>
-    <Grid Background="#1E1E1E">
+    </UserControl.DataContext>-->
+    <Grid Background="#1E1E1E" ClipToBounds="True">
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
@@ -34,5 +34,49 @@
                 </DrawingBrush>
             </Rectangle.Fill>
         </Rectangle>
+
+        <ItemsControl ItemsSource="{Binding Nodes}">
+            <ItemsControl.RenderTransform>
+                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+            </ItemsControl.RenderTransform>
+
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                    <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Thumb>
+                        <b:Interaction.Behaviors>
+                            <behaviors:NodeDrag X="{Binding X}" Y="{Binding Y}"/>
+                        </b:Interaction.Behaviors>
+
+                        <Thumb.Template>
+                            <ControlTemplate TargetType="Thumb">
+                                <Border Width="180" Background="#333333" BorderBrush="#707070"
+                                        BorderThickness="1" CornerRadius="6">
+                                    <StackPanel>
+                                        <Border Background="#3A78B4" Padding="8,5" CornerRadius="5,5,0,0">
+                                            <TextBlock Text="{Binding Title}" Foreground="White"
+                                                       FontWeight="SemiBold"/>
+                                        </Border>
+                                        <TextBlock Text="Output" Foreground="White" Margin="10"/>
+                                    </StackPanel>
+                                </Border>
+                            </ControlTemplate>
+                        </Thumb.Template>
+                    </Thumb>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </UserControl>
