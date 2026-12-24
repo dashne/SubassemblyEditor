@@ -8,21 +8,21 @@ namespace Subassembly_Editor.Vm
 {
     public class MainWindowViewModel : ViewModelBase
     {
-        private AdvancedBindingList<NodeVm> _nodes;
+        private NodeEditorViewModel _nodeEditor;
 
-        public AdvancedBindingList<NodeVm> Nodes
+        public NodeEditorViewModel NodeEditor
         {
-            get => _nodes;
-            set => SetProperty(ref _nodes, value);
+            get => _nodeEditor;
+            set => SetProperty(ref _nodeEditor, value);
         }    
+               
+        
                
         
 
         public MainWindowViewModel()
         {
-            _nodes = [];
-
-            Nodes.Add(new NodeVm() { X=60, Y=60 });
+            
         }
     }
 }
