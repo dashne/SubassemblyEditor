@@ -9,6 +9,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid Background="#1E1E1E" ClipToBounds="True">
+        <Grid.InputBindings>
+            <MouseBinding MouseAction="LeftClick" Command="{Binding ClearSelectionCommand}"/>
+        </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
@@ -45,13 +48,14 @@
             <controls:NodeItemsControl.ItemContainerStyle>
                 <Style TargetType="controls:NodeContainer">
                     <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                 </Style>
             </controls:NodeItemsControl.ItemContainerStyle>
 
             <!-- Visuals only: no drag code here -->
             <controls:NodeItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="180" Background="#333333" BorderBrush="#707070"
+                    <Border x:Name="Card" Width="180" Background="#333333" BorderBrush="#707070"
                             BorderThickness="1" CornerRadius="6">
                         <StackPanel>
                             <Border Background="#3A78B4" Padding="8,5" CornerRadius="5,5,0,0">
@@ -60,6 +64,11 @@
                             <TextBlock Text="Output" Foreground="White" Margin="10"/>
                         </StackPanel>
                     </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                            <Setter TargetName="Card" Property="BorderBrush" Value="#FFA500"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </controls:NodeItemsControl.ItemTemplate>
         </controls:NodeItemsControl>

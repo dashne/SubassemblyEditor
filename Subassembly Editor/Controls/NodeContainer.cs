@@ -22,10 +22,24 @@ namespace Subassembly_Editor.Controls
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
                     (d,e) => ((NodeContainer)d).Move((Point)e.NewValue)));
 
+        public bool IsSelected
+        {
+            get => (bool)GetValue(IsSelectedProperty);
+            set => SetValue(IsSelectedProperty, value);
+        }
+
+        public static readonly DependencyProperty IsSelectedProperty =
+            DependencyProperty.Register(nameof(IsSelected), typeof(bool), typeof(NodeContainer),
+                new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
         private readonly TranslateTransform _position = new();
-        private Vector? _grab;   // mouse offset inside the node
+
+        private Point? _last;
+        private bool _moved;
 
         public NodeContainer() => RenderTransform = _position;
+
+        private NodeItemsControl Owner => (NodeItemsControl)ItemsControl.ItemsControlFromItemContainer(this);
 
 
         private void Move(Point pos)
@@ -39,20 +53,44 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
-            _grab = MouseOnCanvas(e) - Location;
-            CaptureMouse();
             e.Handled = true;
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            {
+                SetCurrentValue(IsSelectedProperty, !IsSelected);
+                if(!IsSelected) return;
+            }
+            else if (!IsSelected)
+            {
+                Owner.SelectOnly(this);
+            }
+            
+            _last = MouseOnCanvas(e);
+            _moved= false;
+            CaptureMouse();
+            
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            if (_grab is { } grab)
-                SetCurrentValue(LocationProperty, MouseOnCanvas(e) - grab);   // keeps the binding
+            if (_last is not { } last) return;
+            var pos = MouseOnCanvas(e);
+            if (pos == last) return;
+
+            Owner.MoveSelected(pos - last);
+            _last = pos;
+            _moved = true;
         }
 
-        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e) => ReleaseMouseCapture();
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            // A plain click (no drag) on a selected group keeps only this node
+            if (_last != null && !_moved && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+                Owner.SelectOnly(this);
 
-        protected override void OnLostMouseCapture(MouseEventArgs e) => _grab = null;
+            ReleaseMouseCapture();
+        }
+
+        protected override void OnLostMouseCapture(MouseEventArgs e) => _last = null;
 
     }
 }

@@ -16,22 +16,7 @@ namespace Subassembly_Editor.Vm
             get => _title;
             set => SetProperty(ref _title, value);
         }
-
-        //private double _x;
-
-        //public double X
-        //{
-        //    get => _x;
-        //    set => SetProperty(ref _x, value);
-        //}
-
-        //private double _y;
-
-        //public double Y
-        //{
-        //    get => _y;
-        //    set => SetProperty(ref _y, value);
-        //}    
+        
 
         private Point _location;
 
@@ -39,9 +24,15 @@ namespace Subassembly_Editor.Vm
         {
             get => _location;
             set => SetProperty(ref _location, value);
-        }    
-               
-               
-        
+        }
+
+        private bool _isSelected;
+
+        public bool IsSelected
+        {
+            get => _isSelected;
+            set => SetProperty(ref _isSelected, value);
+        }
+
     }
 }

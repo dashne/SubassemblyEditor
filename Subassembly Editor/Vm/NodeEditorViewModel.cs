@@ -19,13 +19,10 @@ namespace Subassembly_Editor.Vm
             set => SetProperty(ref _viewMatrix, value);
         }
 
-        //private AdvancedBindingList<NodeVm> _nodes;
-
-        //public AdvancedBindingList<NodeVm> Nodes
-        //{
-        //    get => _nodes;
-        //    set => SetProperty(ref _nodes, value);
-        //}
+        public RelayCommand ClearSelectionCommand => new(() =>
+        {
+            foreach (var node in Nodes) node.IsSelected = false;
+        });
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
 
@@ -36,5 +33,7 @@ namespace Subassembly_Editor.Vm
             Nodes.Add(new NodeVm(){Location = new Point(60, 60)});
             Nodes.Add(new NodeVm(){Location = new Point(320, 160)});
         }
+
+        
     }
 }
