@@ -25,6 +25,8 @@ namespace Subassembly_Editor.Controls
         private readonly TranslateTransform _position = new();
         private Vector? _grab;   // mouse offset inside the node
 
+        public NodeContainer() => RenderTransform = _position;
+
 
         private void Move(Point pos)
         {
