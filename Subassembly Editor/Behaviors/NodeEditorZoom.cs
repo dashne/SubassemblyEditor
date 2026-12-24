@@ -37,7 +37,7 @@ namespace Subassembly_Editor.Behaviors
         private void OnMouseWheel(object sender, MouseWheelEventArgs e)
         {
             var m = ViewMatrix;
-            double zoom = Math.Clamp(m.M11 + Math.Pow(1.0015, e.Delta), MinZoom, MaxZoom);
+            double zoom = Math.Clamp(m.M11 * Math.Pow(1.0015, e.Delta), MinZoom, MaxZoom);
             var factor = zoom / m.M11;
             var p = e.GetPosition(AssociatedObject);
             m.ScaleAt(factor, factor,p.X,p.Y);

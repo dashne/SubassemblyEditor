@@ -43,6 +43,7 @@ namespace Subassembly_Editor.Behaviors
             if (e.ChangedButton != MouseButton.Middle) return;
             _last = e.GetPosition(AssociatedObject);
             AssociatedObject.CaptureMouse();
+            AssociatedObject.Cursor = Cursors.ScrollAll;   // four-way move cursor
         }
 
         private void OnMove(object sender, MouseEventArgs e)
@@ -60,6 +61,10 @@ namespace Subassembly_Editor.Behaviors
             if (e.ChangedButton == MouseButton.Middle) AssociatedObject.ReleaseMouseCapture();
         }
 
-        private void OnLost(object sender, MouseEventArgs e) => _last = null;
+        private void OnLost(object sender, MouseEventArgs e)
+        {
+            _last = null;
+            AssociatedObject.ClearValue(FrameworkElement.CursorProperty);
+        }
     }
 }
