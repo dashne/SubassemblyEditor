@@ -14,11 +14,7 @@ namespace Subassembly_Editor.Vm
         {
             get => _nodeEditor;
             set => SetProperty(ref _nodeEditor, value);
-        }    
-               
-        
-               
-        
+        } 
 
         public MainWindowViewModel()
         {
