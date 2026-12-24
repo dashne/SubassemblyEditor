@@ -1,0 +1,37 @@
+﻿<UserControl x:Class="WPFLib.CustomControls.PanTool"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AcadCore.CustomControls"
+             xmlns:customControls="clr-namespace:WPFLib.CustomControls"
+             mc:Ignorable="d" 
+             x:Name="PT"
+             d:DesignHeight="70" d:DesignWidth="600">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <StackPanel>
+        <customControls:ResetableSlider LabelContent="H Pan"
+                               VerticalContentAlignment="Center"
+                               VerticalAlignment="Center"
+                               Height="35"
+                               ShowResetButton="True"
+                               ValueTextWidth="0"
+                               SliderTotalRange="{Binding ElementName=PT,Path=HSliderTotalRange,UpdateSourceTrigger=PropertyChanged}"
+                               OverAllValue="{Binding ElementName=PT,Path=HPanValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                               />
+        <customControls:ResetableSlider LabelContent="V Pan"
+                               VerticalContentAlignment="Center"
+                               VerticalAlignment="Center"
+                               ValueTextWidth="0"
+                               ShowResetButton="True"
+                               SliderTotalRange="{Binding ElementName=PT,Path=VSliderTotalRange,UpdateSourceTrigger=PropertyChanged}"
+                               OverAllValue="{Binding ElementName=PT,Path=VPanValue,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+        />
+    </StackPanel>
+</UserControl>

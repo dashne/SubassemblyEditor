@@ -1,0 +1,67 @@
+﻿<UserControl x:Class="WPFLib.CustomControls.ObjectSelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:services="clr-namespace:WPFLib.Common"
+             xmlns:converters="clr-namespace:WPFLib.Converters"
+             xmlns:customControls="clr-namespace:WPFLib.CustomControls"
+             mc:Ignorable="d"
+             x:Name="OSelector"
+             d:DesignHeight="40" d:DesignWidth="200">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Style>
+        <!-- Falls back to theme colors unless overridden per-instance (TextColor="..." wins by normal precedence) -->
+        <Style TargetType="{x:Type  customControls:ObjectSelector}">
+            <Setter Property="CaptionColor" Value="{DynamicResource TextForegroundColor}"/>
+            <Setter Property="TextColor" Value="{DynamicResource TextForegroundColor}"/>
+            <Setter Property="TextBackground" Value="{DynamicResource Static.Background2}"/>
+        </Style>
+    </UserControl.Style>
+    <DockPanel>
+        <Label Content="{Binding ElementName=OSelector, Path=Caption}"
+               Foreground="{Binding ElementName=OSelector,Path=CaptionColor,UpdateSourceTrigger=PropertyChanged, Converter={converters:ColorToSolidColorBrushConverter}}"
+               VerticalContentAlignment="Center"
+               />
+        <Button Width="{Binding ElementName=OSelector,Path=ButtonWidth}"
+                Height="{Binding ElementName=OSelector,Path=ButtonWidth}"
+                Command="{Binding ElementName=OSelector, Path=ButtonCommand}"
+                DockPanel.Dock="Right"
+                Margin="5">
+            <Image Tag="{Binding ElementName=OSelector,Path=ButtonType}">
+                <Image.Style>
+                    <Style TargetType="Image">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ElementName=OSelector,Path=ButtonType}"
+                                         Value="{x:Static services:ButtonSelectionImageType.BluePick}">
+                                <Setter Property="Source" Value="{StaticResource Pick}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ElementName=OSelector,Path=ButtonType}"
+                                         Value="{x:Static services:ButtonSelectionImageType.RedPick}">
+                                <Setter Property="Source" Value="{StaticResource RedPick}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ElementName=OSelector,Path=ButtonType}"
+                                         Value="{x:Static services:ButtonSelectionImageType.PickObject}">
+                                <Setter Property="Source" Value="{StaticResource SelectObject}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Image.Style>
+            </Image>
+        </Button>
+        <TextBlock x:Name="TextRes"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Foreground="{Binding ElementName=OSelector, Path=TextColor,UpdateSourceTrigger=PropertyChanged,Converter={converters:ColorToSolidColorBrushConverter}}"
+                   Background="{Binding ElementName=OSelector, Path=TextBackground,UpdateSourceTrigger=PropertyChanged,Converter={converters:ColorToSolidColorBrushConverter}}"
+                   FontWeight="Bold"
+                   Text="{Binding ElementName=OSelector, Path=TextOneWay,UpdateSourceTrigger=PropertyChanged}" />
+        
+    </DockPanel>
+</UserControl>

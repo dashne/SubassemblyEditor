@@ -1,0 +1,61 @@
+﻿<UserControl x:Class="WPFLib.CustomControls.SelectionBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:customControls="clr-namespace:WPFLib.CustomControls"
+             mc:Ignorable="d" 
+             x:Name="SelectionBarGroup"
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style TargetType="Button">
+                <Setter Property="Width" 
+                        Value="{Binding ElementName=SelectionBarGroup,Path=ButtonWidth}"/>
+                <Setter Property="Height"
+                        Value="{Binding ElementName=SelectionBarGroup,Path=ButtonHeight}" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <StackPanel Orientation="{Binding ElementName=SelectionBarGroup,
+      Path=Orientation}">
+            <!-- Command="{Binding ElementName=SelectionBarGroup, Path=SelectAllCommand}" -->
+            <customControls:ImageButton Click="OnSelectAll"
+                    Width="30"
+                    Height="30"
+                    Icon="{StaticResource SelAll}"
+                    Margin="5">
+                <!--<Image Source="{StaticResource SelAll}"/>-->
+            </customControls:ImageButton>
+            <!-- Command="{Binding ElementName=SelectionBarGroup, Path=SelectNoneCommand}" -->
+            <customControls:ImageButton Click="OnSelectNone"
+                    Width="30"
+                    Height="30"
+                    Icon="{StaticResource SelNone}"
+                    Margin="5">
+                <!--<Image Source="{StaticResource SelNone}"/>-->
+            </customControls:ImageButton>
+            <!-- Command="{Binding ElementName=SelectionBarGroup, Path=SelectUpCommand}" -->
+            <customControls:ImageButton Click="OnSelectUp"
+                    Width="30"
+                    Height="30"
+                    Icon="{StaticResource SelUp}"
+                    Margin="5">
+                <!--<Image Source="{StaticResource SelUp}"/>-->
+            </customControls:ImageButton>
+            <!-- Command="{Binding ElementName=SelectionBarGroup, Path=SelectDownCommand}" -->
+            <customControls:ImageButton Click="OnSelectDown"
+                    Width="30"
+                    Height="30"
+                    Icon="{StaticResource SelDown}"
+                    Margin="5">
+                <!--<Image Source="{StaticResource SelDown}"/>-->
+            </customControls:ImageButton>
+
+        </StackPanel>
+    </Grid>
+</UserControl>

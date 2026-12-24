@@ -1,0 +1,138 @@
+﻿<UserControl x:Class="WPFLib.CustomControls.CheckBoxList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters="clr-namespace:WPFLib.Converters"
+             xmlns:customControls="clr-namespace:WPFLib.CustomControls"
+             mc:Ignorable="d" 
+             x:Name="Uc"
+             d:DesignHeight="450" 
+             d:DesignWidth="800"
+             MinHeight="160"
+             MinWidth="216"
+             >
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="{Binding ElementName=Uc,Path=ListHeight,UpdateSourceTrigger=PropertyChanged}"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0"
+                   Visibility="{Binding ElementName=Uc,Path=ShowSelectionBar,Converter={converters:BoolToVisibilityConverter},UpdateSourceTrigger=PropertyChanged}"
+                   >
+            <Label VerticalContentAlignment="Center"
+                   Margin="5"
+                   Content="{Binding ElementName=Uc,Path=Label,UpdateSourceTrigger=PropertyChanged}"
+                   />
+            <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize,UpdateSourceTrigger=PropertyChanged}"
+                    Height="{Binding ElementName=Uc,Path=ButtonSize,UpdateSourceTrigger=PropertyChanged}"
+                    Command="{Binding ElementName=Uc,Path=SelectionCommand}"
+                    Visibility="{Binding ElementName=Uc,Path=ShowSelectionButton,Converter={converters:BoolToVisibilityConverter},UpdateSourceTrigger=PropertyChanged}"
+                    Margin="5"
+                    DockPanel.Dock="Right"
+                    Icon="{StaticResource SelectObject}"
+                    >
+                <!--<Image Source="{StaticResource SelectObject}"/>-->
+            </customControls:ImageButton>
+            <TextBlock VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="5"
+                       Text="{Binding ElementName=Uc,Path=SelectionText,UpdateSourceTrigger=PropertyChanged}"
+                       Foreground="{Binding ElementName=Uc,Path=SelectionTextColor,Converter={converters:ColorToSolidColorBrushConverter},UpdateSourceTrigger=PropertyChanged}"
+                       />
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ListBox Grid.Column="0"
+                     Margin="5 0 0 0"
+                     ItemsSource="{Binding ElementName=Uc,Path=ItemsSource}"
+                     SelectedIndex="{Binding ElementName=Uc,Path=SelectedIndex,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                     SelectedItem="{Binding ElementName=Uc,Path=SelectedItem,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                     ItemTemplate="{Binding ElementName=Uc,Path=ItemTemplate}"
+            >
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+            <StackPanel Grid.Column="1"
+                        Margin="4 0 4 0"
+                        Visibility="{Binding ElementName=Uc,Path=ShowSelectionButtons,Converter={converters:BoolToVisibilityConverter},UpdateSourceTrigger=PropertyChanged}"
+                        >
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnSelectAll"
+                        Icon="{StaticResource SelAll}"
+                        >
+                    <!--<Image Source="{StaticResource SelAll}"/>-->
+                </customControls:ImageButton>
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnSelectNone"
+                        Icon="{StaticResource SelNone}"
+                        >
+                    <!--<Image Source="{StaticResource SelNone}"/>-->
+                </customControls:ImageButton>
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnSelectDown"
+                        Icon="{StaticResource SelDown}"
+                        >
+                    <!--<Image Source="{StaticResource SelDown}"/>-->
+                </customControls:ImageButton>
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnSelectUp"
+                        Icon="{StaticResource SelUp}"
+                        >
+                    <!--<Image Source="{StaticResource SelUp}"/>-->
+                </customControls:ImageButton>
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnInverseSelection"
+                        Icon="{StaticResource InverseSel}"
+                        >
+                    <!--<Image Source="{StaticResource InverseSel}"/>-->
+                </customControls:ImageButton>
+                <customControls:ImageButton Width="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Height="{Binding ElementName=Uc,Path=ButtonSize}"
+                        Margin="1"
+                        Click="OnImportSelection"
+                        Icon="{StaticResource Import}"  
+                >
+                    <!--<Image Source="{StaticResource Import}"/>-->
+                </customControls:ImageButton>
+            </StackPanel>
+        </Grid>
+        <DockPanel Grid.Row="2"
+                   Visibility="{Binding ElementName=Uc,Path=ShowSearchBar,Converter={converters:BoolToVisibilityConverter},UpdateSourceTrigger=PropertyChanged}"
+                   >
+            <Label VerticalContentAlignment="Center"
+                   Content="Search Text"
+                   />
+            <TextBox VerticalContentAlignment="Center"
+                     Text="{Binding ElementName=Uc,Path=SearchText,UpdateSourceTrigger=PropertyChanged}"
+                     TextChanged="OnSearchTextChanged"
+                     Margin="5"
+                     />
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,146 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:customControls="clr-namespace:AcadCore.CustomControls"
+        xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:behaviors="clr-namespace:WPFLib.Behaviors"
+        xmlns:customControls1="clr-namespace:WPFLib.CustomControls"
+        x:Class="WPFLib.CustomControls.OldColorPicker"
+        mc:Ignorable="d"
+        Title="Color Picker"
+        FontSize="16"
+        Height="396.601"
+        Background="LightGray"
+        Width="500"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.DataContext>
+        <customControls1:OldColorPickerViewModel />
+    </Window.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Margin="5,15,5,15"
+                Grid.Column="0"
+                Grid.Row="0"
+                BorderBrush="Blue"
+                BorderThickness="1">
+            <Grid>
+
+                <Canvas Background="{Binding BackColor}" />
+                <!--            white-->
+                <Canvas>
+                    <Canvas.Background>
+                        <LinearGradientBrush StartPoint="0,0.5"
+                                             EndPoint="1,0.5">
+                            <GradientStop Color="#00FFFFFF"
+                                          Offset="0.99" />
+                            <GradientStop Color="#FFFFFFFF"
+                                          Offset="0.10" />
+                        </LinearGradientBrush>
+                    </Canvas.Background>
+                </Canvas>
+                <!--            black-->
+                <Canvas>
+                    <Canvas.Background>
+                        <LinearGradientBrush StartPoint="0.5,0"
+                                             EndPoint="0.5,1">
+                            <GradientStop Color="#00FFFFFF"
+                                          Offset="0" />
+                            <GradientStop Color="#FF000000"
+                                          Offset="1" />
+                        </LinearGradientBrush>
+                    </Canvas.Background>
+                    <b:Interaction.Behaviors>
+                        <behaviors:ColorMarkerMouseMove MarkerX="{Binding MarkerX,Mode=OneWayToSource}"
+                                                        MarkerY="{Binding MarkerY,Mode=OneWayToSource}"
+                                                        MarkerScreenX="{Binding MarkerScreenX,Mode=OneWayToSource}"
+                                                        MarkerScreenY="{Binding MarkerScreenY,Mode=OneWayToSource}"
+                                                        SelectedColor="{Binding SelectedColor,Mode=OneWayToSource}" />
+                    </b:Interaction.Behaviors>
+                    <Grid Canvas.Top="{Binding MarkerY}"
+                          Canvas.Left="{Binding MarkerX}">
+                        <Ellipse Width="16"
+                                 Height="16"
+                                 Stroke="Black" />
+                        <Ellipse Width="14"
+                                 Height="14"
+                                 Stroke="White" />
+                    </Grid>
+                </Canvas>
+            </Grid>
+        </Border>
+        <Canvas Width="30"
+                Margin="15"
+                Grid.Row="0"
+                Grid.Column="1"
+                Background="{Binding GradientBackground}">
+            <b:Interaction.Behaviors>
+                <behaviors:ThumbMouseMove MouseX="{Binding RmouseX,Mode=OneWayToSource}"
+                                          MouseY="{Binding RmouseY,Mode=OneWayToSource}"
+                                          BgBrush="{Binding BackColor,Mode=OneWayToSource}" />
+            </b:Interaction.Behaviors>
+            <StackPanel Orientation="Horizontal"
+                        Margin="0 0 0 0"
+                        Canvas.Top="{Binding RmouseY}">
+                <Path Data="M480,10 L510,30 480,50"
+                      Fill="Black"
+                      HorizontalAlignment="Right"
+                      Height="10"
+                      Margin="-10,-5,0,0"
+                      Stretch="Fill"
+                      Stroke="Black"
+                      VerticalAlignment="Top"
+                      Width="10" />
+                <Path Data="M480,10 L450,30 480,50"
+                      Fill="Black"
+                      HorizontalAlignment="Right"
+                      Height="10"
+                      Margin="30,-5,0,0"
+                      Stretch="Fill"
+                      Stroke="Black"
+                      VerticalAlignment="Top"
+                      Width="10" />
+            </StackPanel>
+        </Canvas>
+        <StackPanel Orientation="Vertical" Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2">
+            <Border Margin="5" BorderThickness="1" BorderBrush="Black">
+                <ItemsControl Height="20"
+                              Background="{Binding SelectedColor}" />
+            </Border>
+            <Grid HorizontalAlignment="Center" Height="Auto">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="30" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="10" />
+                </Grid.ColumnDefinitions>
+                <Button Content="Ok"
+                        Grid.Column="1"
+                        Margin="5"
+                        Width="75"
+                        Command="{Binding OkCommand}" />
+                <Button Content="Cancel"
+                        IsCancel="True"
+                        Grid.Column="3"
+                        Margin="5"
+                        Width="75" />
+            </Grid>
+
+        </StackPanel>
+    </Grid>
+</Window>

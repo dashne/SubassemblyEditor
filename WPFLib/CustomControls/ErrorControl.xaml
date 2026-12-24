@@ -1,0 +1,34 @@
+﻿<UserControl x:Class="WPFLib.CustomControls.ErrorControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:converters1="clr-namespace:WPFLib.Converters"
+             xmlns:local="clr-namespace:WPFLib.CustomControls"
+             mc:Ignorable="d"
+             x:Name="ErrorCtrl"
+             d:DesignHeight="20" d:DesignWidth="200">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Style>
+        <!-- Falls back to theme colors unless overridden per-instance (TextColor="..." wins by normal precedence) -->
+        <Style TargetType="{x:Type local:ErrorControl}">
+            <Setter Property="TextColor" Value="{DynamicResource ErrorForegroundColor}"/>
+            <Setter Property="TextBackground" Value="{DynamicResource ErrorBackgroundColor}"/>
+        </Style>
+    </UserControl.Style>
+    <TextBlock x:Name="ErrorTxt"
+               Margin="5"
+               VerticalAlignment="Center"
+               Foreground="{Binding ElementName=ErrorCtrl, Path=TextColor,UpdateSourceTrigger=PropertyChanged,Converter={converters1:ColorToSolidColorBrushConverter}}"
+               Background="{Binding ElementName=ErrorCtrl, Path=TextBackground,UpdateSourceTrigger=PropertyChanged,Converter={converters1:ColorToSolidColorBrushConverter}}"
+               TextWrapping="{Binding ElementName=ErrorCtrl, Path=WrapText,UpdateSourceTrigger=PropertyChanged}"
+               FontWeight="Bold"
+               Text="{Binding ElementName=ErrorCtrl, Path=ErrorMessages,UpdateSourceTrigger=PropertyChanged}" 
+    />
+</UserControl>

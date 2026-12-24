@@ -1,0 +1,87 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images\add.png" />
+    <None Remove="Images\browse.png" />
+    <None Remove="Images\delAll.png" />
+    <None Remove="Images\delDown.png" />
+    <None Remove="Images\delSel.png" />
+    <None Remove="Images\delUp.png" />
+    <None Remove="Images\diskdrive.png" />
+    <None Remove="Images\file.png" />
+    <None Remove="Images\first.png" />
+    <None Remove="Images\folder.png" />
+    <None Remove="Images\import.png" />
+    <None Remove="Images\insert.png" />
+    <None Remove="Images\inverse.png" />
+    <None Remove="Images\last.png" />
+    <None Remove="Images\negative.png" />
+    <None Remove="Images\negpos.png" />
+    <None Remove="Images\next.png" />
+    <None Remove="Images\pick.png" />
+    <None Remove="Images\positive.png" />
+    <None Remove="Images\previous.png" />
+    <None Remove="Images\redPick.png" />
+    <None Remove="Images\refresh.png" />
+    <None Remove="Images\reset.png" />
+    <None Remove="Images\selAll.png" />
+    <None Remove="Images\selDown.png" />
+    <None Remove="Images\selectObject.png" />
+    <None Remove="Images\selNone.png" />
+    <None Remove="Images\selUp.png" />
+    <None Remove="Images\stop.png" />
+    <None Remove="Images\zoom.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\add.png" />
+    <Resource Include="Images\browse.png" />
+    <Resource Include="Images\delAll.png" />
+    <Resource Include="Images\delDown.png" />
+    <Resource Include="Images\delSel.png" />
+    <Resource Include="Images\delUp.png" />
+    <Resource Include="Images\diskdrive.png" />
+    <Resource Include="Images\file.png" />
+    <Resource Include="Images\first.png" />
+    <Resource Include="Images\folder.png" />
+    <Resource Include="Images\import.png" />
+    <Resource Include="Images\insert.png" />
+    <Resource Include="Images\inverse.png" />
+    <Resource Include="Images\last.png" />
+    <Resource Include="Images\negative.png" />
+    <Resource Include="Images\negpos.png" />
+    <Resource Include="Images\next.png" />
+    <Resource Include="Images\pick.png" />
+    <Resource Include="Images\positive.png" />
+    <Resource Include="Images\previous.png" />
+    <Resource Include="Images\redPick.png" />
+    <Resource Include="Images\refresh.png" />
+    <Resource Include="Images\reset.png" />
+    <Resource Include="Images\selAll.png" />
+    <Resource Include="Images\selDown.png" />
+    <Resource Include="Images\selectObject.png" />
+    <Resource Include="Images\selNone.png" />
+    <Resource Include="Images\selUp.png" />
+    <Resource Include="Images\stop.png" />
+    <Resource Include="Images\zoom.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Page Update="CustomControls\SearchBox.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+  </ItemGroup>
+
+</Project>

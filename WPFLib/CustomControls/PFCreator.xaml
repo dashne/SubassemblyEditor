@@ -1,0 +1,176 @@
+﻿<Window x:Class="AcadCore.CustomControls.PFCreator"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:customControls="clr-namespace:WPFLib.CustomControls"
+        xmlns:objectClasses="clr-namespace:WPFLib.ObjectClasses"
+        mc:Ignorable="d"
+        Title="Project Folder Creator"
+        
+        ResizeMode="CanResizeWithGrip"
+        Width="416.906" 
+        Height="613.003">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/WPFLib;component/Resources/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="FolderTemplate" DataType="{x:Type objectClasses:FolderItem}">
+                <DockPanel>
+                    <CheckBox IsChecked="{Binding IsChecked,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                              VerticalAlignment="Center"
+                    />
+                    <TextBlock VerticalAlignment="Center"
+                               Margin="3"
+                               Text="{Binding Name,UpdateSourceTrigger=PropertyChanged}"
+                               />
+                </DockPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="FileTypeTemplate" DataType="{x:Type objectClasses:ExtensionClass}">
+                <TextBlock Text="{Binding DisplayForm}" />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.DataContext>
+        <customControls:PfCreatorViewModel/>
+    </Window.DataContext>
+    <Window.Style>
+        <StaticResource ResourceKey="WindowStyle"/>
+    </Window.Style>
+    <StackPanel Orientation="Vertical">
+        <CheckBox x:Name="CreateProjectDirectoryCbx"
+                  Margin="5"
+                  IsChecked="{Binding IsCreateProjectDirectoryChecked}"
+                  VerticalContentAlignment="Center"
+                  Content="Create Project Directory: " />
+        <DockPanel>
+            <!--<Label Content="Project Name: "
+                   Margin="5"
+                   DockPanel.Dock="Left" />-->
+            <customControls:ImageButton x:Name="BrowseBtn"
+                    Command="{Binding BrowseCommand}"
+                    Margin="5"
+                    Height="30"
+                    Width="30"
+                    Icon="{StaticResource Browse}"
+                    DockPanel.Dock="Right">
+                <!--<Image Source="{StaticResource Browse}" />-->
+            </customControls:ImageButton>
+            <customControls:StringLabelTextBox LabelContent="Project Name "
+                                      LabelWidth="Auto"
+                                      TextBoxWidth="*"
+                                      TextBoxText="{Binding ProjectName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" />
+           
+        </DockPanel>
+        <customControls:StringLabelTextBox LabelContent="Path"
+                                  LabelWidth="110"
+                                  TextBoxWidth="*"
+                                  TextBoxText="{Binding ProjectPath,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" />
+        
+        <Label Margin="5"
+               Content="Sub Directories List:" />
+        <customControls:CheckBoxList ShowSelectionBar="False"
+                            ButtonSize="25"
+                            ItemTemplate="{StaticResource FolderTemplate}"
+                            ItemsSource="{Binding Folders}"
+                            SelectedIndex="{Binding SelectedFolderIndex}"
+        />
+        
+                              <!-- <local:CheckedListBox ListBoxHeight="200" -->
+        <!--                     ListBoxTemplate="{StaticResource FolderTemplate}" -->
+        <!--                     ListBoxSource="{Binding CheckedList.CheckedListCollection}" -->
+        <!--                     SelectAllCommand="{Binding CheckedList.SelectAllCommand}" -->
+        <!--                     SelectNoneCommand="{Binding CheckedList.SelectNoneCommand}" -->
+        <!--                     SelectDownCommand="{Binding CheckedList.SelectDownCommand}" -->
+        <!--                     SelectUpCommand="{Binding CheckedList.SelectUpCommand}" -->
+        <!--                     TextSelectionCommand="{Binding CheckedList.TextSelectionCommand}" -->
+        <!--                     TextSearchSelection="{Binding CheckedList.TextSearchSelection,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" -->
+        <!--                     SelectedIndex="{Binding CheckedList.SelectedIndex,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" /> -->
+        <customControls:StringLabelTextBox LabelContent="New Folder Name"
+                                  LabelWidth="Auto"
+                                  TextBoxWidth="*"
+                                  TextBoxText="{Binding FolderName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" />
+        <!--<DockPanel>
+        <Label Content="New Folder Name: " VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="5"/>
+        <TextBox VerticalAlignment="Center" VerticalContentAlignment="Center"
+                 Text="{Binding FolderName,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                 Margin="5"
+                 />
+      </DockPanel>-->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Button Grid.Column="0"
+                    Margin="5"
+                    Command="{Binding DeleteCommand}"
+                    x:Name="DeleteBtn"
+                    Content="Delete" />
+            <Button Grid.Column="1"
+                    Margin="5"
+                    x:Name="DeleteAllBtn"
+                    Command="{Binding DeleteAllCommand}"
+                    Content="Delete All" />
+            <Button Grid.Row="0" Grid.Column="2"
+                    Margin="5"
+                    Command="{Binding AddCommand}"
+                    Content="Add" />
+            <Button Grid.Column="0"
+                    Grid.Row="1"
+                    Margin="5"
+                    x:Name="EditBtn"
+                    Command="{Binding EditCommand}"
+                    Content="Edit" />
+            <Button Grid.Column="1"
+                    Grid.Row="1"
+                    Margin="5"
+                    Command="{Binding SaveListCommand}"
+
+                    x:Name="SaveListBtn"
+                    Content="Save List" />
+            <Button Grid.Column="2"
+                    Command="{Binding OpenListCommand}"
+                    Grid.Row="1"
+                    Margin="5"
+                    x:Name="OpenListBtn"
+                    Content="Open List" />
+        </Grid>
+        <CheckBox x:Name="SaveSettingCbx"
+                  Content="Save Settings and Project Directories."
+                  IsChecked="{Binding IsSaveSettingSelected}"
+                  Margin="5"
+                  VerticalContentAlignment="Center" />
+        <Grid Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="50" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="50" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="50" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="CreateBtn"
+                    Margin="5"
+                    Grid.Column="1"
+                    Command="{Binding ApplyCommand}"
+
+                    Content="Create" />
+            <Button x:Name="CloseBtn"
+                    Margin="5"
+                    Grid.Column="3"
+                    Content="Close"
+                    IsCancel="True" />
+        </Grid>
+        <TextBlock Margin="5"
+                   Text="{Binding ErrorMessages,UpdateSourceTrigger=PropertyChanged}"
+                   TextWrapping="Wrap"
+                   Background="Silver"
+                   Foreground="Red" />
+    </StackPanel>
+</Window>
