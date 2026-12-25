@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using System.Windows;
+using WPFLib.Common;
+
+namespace Subassembly_Editor.Nodes.Vm
+{
+    public class NodeVm : ViewModelBase
+    {
+        private string _title = "Node";
+        private Point _location;
+        private bool _isSelected;
+        private bool _isExpanded = true;
+
+        public string Title { get => _title; set => SetProperty(ref _title, value); }
+        public Point Location { get => _location; set => SetProperty(ref _location, value); }
+        public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
+        public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
+
+        /// <summary>One line shown when the node is collapsed.</summary>
+        public virtual string Summary => "";
+    }
+}

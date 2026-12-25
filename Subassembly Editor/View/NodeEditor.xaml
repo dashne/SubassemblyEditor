@@ -7,8 +7,16 @@
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
              xmlns:view="clr-namespace:Subassembly_Editor.View"
+             xmlns:view1="clr-namespace:Subassembly_Editor.Nodes.View"
+             xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <!-- which view draws which node -->
+        <DataTemplate DataType="{x:Type vm:PointNodeVm}">
+            <view1:PointNodeView/>
+        </DataTemplate>
+    </UserControl.Resources>
     <Grid Background="#1E1E1E" ClipToBounds="True">
         <Grid.InputBindings>
             <MouseBinding MouseAction="LeftClick" Command="{Binding ClearSelectionCommand}"/>
@@ -53,12 +61,14 @@
                 </Style>
             </controls:NodeItemsControl.ItemContainerStyle>
 
-            <!-- Visuals only: no drag code here -->
+            <!-- Visuals only: no drag code here --><!--
             <controls:NodeItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <view:NodeView/>
+                    <controls:NodeCard>
+                        <TextBlock Text="Body"/>
+                    </controls:NodeCard>
                 </DataTemplate>
-            </controls:NodeItemsControl.ItemTemplate>
+            </controls:NodeItemsControl.ItemTemplate>-->
         </controls:NodeItemsControl>
     </Grid>
 </UserControl>

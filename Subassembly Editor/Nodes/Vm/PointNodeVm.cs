@@ -1,0 +1,78 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Subassembly_Editor.Nodes.Vm
+{
+    public class PointNodeVm : NodeVm
+    {
+        public PointNodeVm() => Title = "Point P2";
+
+        public IReadOnlyList<string> Types { get; } =
+        [
+            "Angle and Delta X", "Angle and Delta Y", "Angle and Distance",
+            "Delta X and Delta Y", "Delta X on Surface", "Interpolate Point",
+            "Slope and Delta X", "Slope and Delta Y", "Slope to Surface"
+        ];
+
+        // Sample list; later it will hold the points that come before this node
+        public IReadOnlyList<string> Points { get; } = ["Origin", "P1"];
+
+        private string _type = "Delta X and Delta Y";
+        private string _from = "P1";
+        private string _referencePoint = "Origin";
+        private string _destinationPoint = "Origin";
+        private bool _reverseAngle;
+        private string _dx = "3", _dy = "0", _angle = "45", _distance = "2.5",
+                       _slope = "-2%", _interpolate = "0.5", _code = "Crown", _linkCode = "Top";
+        private bool _addLink = true;
+
+        public string Type
+        {
+            get => _type;
+            set
+            {
+                SetProperty(ref _type, value);
+                OnPropertyChanged("");   // refresh every binding: visible rows depend on the type
+            }
+        }
+
+        public string From { get => _from; set { SetProperty(ref _from, value); OnPropertyChanged(nameof(Summary)); } }
+        public string Dx { get => _dx; set { SetProperty(ref _dx, value); OnPropertyChanged(nameof(Summary)); } }
+        public string Dy { get => _dy; set { SetProperty(ref _dy, value); OnPropertyChanged(nameof(Summary)); } }
+        public string Angle { get => _angle; set { SetProperty(ref _angle, value); OnPropertyChanged(nameof(Summary)); } }
+        public string Distance { get => _distance; set { SetProperty(ref _distance, value); OnPropertyChanged(nameof(Summary)); } }
+        public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
+        public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
+        public string ReferencePoint { get => _referencePoint; set => SetProperty(ref _referencePoint, value); }
+        public string DestinationPoint { get => _destinationPoint; set => SetProperty(ref _destinationPoint, value); }
+        public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
+        public string Code { get => _code; set => SetProperty(ref _code, value); }
+        public bool AddLink { get => _addLink; set => SetProperty(ref _addLink, value); }
+        public string LinkCode { get => _linkCode; set => SetProperty(ref _linkCode, value); }
+
+        // Which rows each type needs (same rules as SEdit.Core)
+        public bool UsesAngle => Type.StartsWith("Angle");
+        public bool UsesDistance => Type == "Angle and Distance";
+        public bool UsesSlope => Type.StartsWith("Slope");
+        public bool UsesInterpolate => Type == "Interpolate Point";
+        public bool UsesDx => Type is "Delta X and Delta Y" or "Angle and Delta X" or "Delta X on Surface"
+                                   or "Slope and Delta X" or "Slope to Surface";
+        public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
+                                   or "Slope and Delta Y";
+
+        public override string Summary
+        {
+            get
+            {
+                var parts = new List<string>();
+                if (UsesAngle) parts.Add($"∠ {Angle}");
+                if (UsesSlope) parts.Add($"slope {Slope}");
+                if (UsesDistance) parts.Add($"dist {Distance}");
+                if (UsesDx) parts.Add($"Δx {Dx}");
+                if (UsesDy) parts.Add($"Δy {Dy}");
+                return $"from {From} · {string.Join(", ", parts)}";
+            }
+        }
+    }
+}
