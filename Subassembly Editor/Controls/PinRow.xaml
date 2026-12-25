@@ -23,11 +23,13 @@
                 </Canvas>
                 <TextBlock Grid.Column="1" Foreground="#AEB6C4" VerticalAlignment="Center"
                            Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"/>
-                <ContentPresenter Grid.Column="2"/>
+                <ContentPresenter x:Name="Editor" Grid.Column="2"/>
             </Grid>
             <ControlTemplate.Triggers>
                 <Trigger Property="local:PinRow.IsConnected" Value="True">
                     <Setter TargetName="Dot" Property="Fill" Value="#FFA53D"/>
+                    <Setter TargetName="Editor" Property="IsEnabled" Value="False"/>
+                    <Setter TargetName="Editor" Property="Opacity" Value="0.4"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>

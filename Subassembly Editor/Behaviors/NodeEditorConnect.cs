@@ -91,10 +91,22 @@ namespace Subassembly_Editor.Behaviors
 
         private void OnRightDown(object sender, MouseButtonEventArgs e)
         {
-            if (Vm is null || e.OriginalSource is not FrameworkElement { DataContext: NodeVm node, Tag: string tag }) return;
-            if (tag is not ("FlowIn" or "FlowOut")) return;
-            Vm.Disconnect(node, tag == "FlowOut");
-            e.Handled = true;
+            if (Vm is null) return;
+
+            // data pin: field dot or output ring
+            if (e.OriginalSource is DependencyObject source && PinAnchor.GetPin(source) is { } pin)
+            {
+                Vm.DisconnectData(pin);
+                e.Handled = true;
+                return;
+            }
+
+            // flow circle
+            if (e.OriginalSource is FrameworkElement { DataContext: NodeVm node, Tag: "FlowIn" or "FlowOut" } circle)
+            {
+                Vm.Disconnect(node, (string)circle.Tag == "FlowOut");
+                e.Handled = true;
+            }
         }
     }
 }

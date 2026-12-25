@@ -123,5 +123,11 @@ namespace Subassembly_Editor.Vm
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
         }
+
+        public void DisconnectData(PinVm pin)
+        {
+            foreach (var wire in DataLinks.Where(l => l.From == pin || l.To == pin).ToList())
+                RemoveData(wire);
+        }
     }
 }
