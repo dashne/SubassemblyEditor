@@ -17,6 +17,7 @@
                 <!-- pin dot on the node's edge (picture only until the pins step) -->
                 <Canvas Width="0" Height="0" VerticalAlignment="Center">
                     <Ellipse x:Name="Dot" Canvas.Left="-16" Canvas.Top="-6" Width="11" Height="11"
+                             local:PinAnchor.Pin="{Binding Pin, RelativeSource={RelativeSource TemplatedParent}}"
                              Stroke="#FFA53D" StrokeThickness="2" Fill="#1A1D24"
                              Visibility="{Binding PinVisibility, RelativeSource={RelativeSource TemplatedParent}}"/>
                 </Canvas>

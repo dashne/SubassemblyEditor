@@ -29,27 +29,31 @@
             </c:PinRow>
 
             <c:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"
+                      Pin="{Binding AnglePin}"
                       IsConnected="{Binding AnglePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Angle, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
             <c:PinRow Label="Slope" Visibility="{Binding UsesSlope, Converter={StaticResource Show}}"
-                      
+                      Pin="{Binding SlopePin}"
                       IsConnected="{Binding SlopePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Slope, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
             <c:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}"
+                      Pin="{Binding DistancePin}"
                       IsConnected="{Binding DistancePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Distance, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
             <c:PinRow Label="Delta X" Visibility="{Binding UsesDx, Converter={StaticResource Show}}"
+                      Pin="{Binding DxPin}"
                       IsConnected="{Binding DxPin.IsConnected}"
                       >
                 <TextBox Text="{Binding Dx, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
             <c:PinRow Label="Delta Y" Visibility="{Binding UsesDy, Converter={StaticResource Show}}"
+                      Pin="{Binding DyPin}"
                       IsConnected="{Binding DyPin.IsConnected}"
                       >
                 <TextBox Text="{Binding Dy, UpdateSourceTrigger=PropertyChanged}"/>
