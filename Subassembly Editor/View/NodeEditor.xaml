@@ -6,9 +6,10 @@
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
-             xmlns:view="clr-namespace:Subassembly_Editor.View"
              xmlns:view1="clr-namespace:Subassembly_Editor.Nodes.View"
+             xmlns:root="clr-namespace:Subassembly_Editor.Vm"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
+             d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>

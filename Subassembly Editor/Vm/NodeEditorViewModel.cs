@@ -27,14 +27,12 @@ namespace Subassembly_Editor.Vm
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
 
+        
         public NodeEditorViewModel()
         {
-            //Nodes.Add(new NodeVm { X = 60, Y = 60 });
-            //Nodes.Add(new NodeVm { X = 320, Y = 160 });
-            Nodes.Add(new NodeVm(){Location = new Point(60, 60)});
-            Nodes.Add(new NodeVm(){Location = new Point(320, 160)});
+            Nodes.Add(new PointNodeVm { Location = new Point(60, 60) });
+            Nodes.Add(new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(360, 100) });
         }
-
         
     }
 }

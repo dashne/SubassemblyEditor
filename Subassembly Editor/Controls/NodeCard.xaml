@@ -3,27 +3,76 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="clr-namespace:Subassembly_Editor.Vm"
+             xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
-             Width="200" Foreground="White" BorderBrush="#2DD4A7"
+             Width="240" Foreground="White" BorderBrush="#2DD4A7"
              d:DataContext="{d:DesignInstance Type=vm:NodeVm, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <!-- Look of the controls inside every node. Edit here. -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#252A34"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6,3"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <!-- the default WPF drop-down is light, so its text must be dark -->
+            <Setter Property="Foreground" Value="Black"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+    </UserControl.Resources>
+
     <UserControl.Template>
         <ControlTemplate TargetType="UserControl">
             <Border x:Name="Frame" Background="#1A1D24" BorderBrush="#2C313B"
                     BorderThickness="1.5" CornerRadius="10">
                 <StackPanel>
-                    <!-- header -->
-                    <StackPanel Orientation="Horizontal" Margin="10,8">
-                        <Border Width="4" Height="16" CornerRadius="2"
-                                Background="{TemplateBinding BorderBrush}"/>
-                        <TextBlock Text="{Binding Title}" Margin="8,0,0,0" FontWeight="SemiBold"/>
-                    </StackPanel>
+                    <!-- header: flow pins, color bar, title, collapse button -->
+                    <Grid Height="34">
+                        <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" Margin="-6,0,0,0"
+                              HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" Margin="0,0,-6,0"
+                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
+                            <Border Width="4" Height="16" CornerRadius="2"
+                                    Background="{TemplateBinding BorderBrush}"/>
+                            <TextBlock Text="{Binding Title}" Margin="8,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <ToggleButton IsChecked="{Binding IsExpanded}" Width="24" Height="24" Margin="0,0,10,0"
+                                      HorizontalAlignment="Right" Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border Background="Transparent">
+                                        <Path x:Name="Arrow" Data="M0,0 L5,5 L0,10" Stroke="#9AA3B2" StrokeThickness="2"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Arrow" Property="Data" Value="M0,0 L5,5 L10,0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                    </Grid>
+
+                    <!-- shown only when collapsed -->
+                    <TextBlock x:Name="Summary" Text="{Binding Summary}" Visibility="Collapsed"
+                               Foreground="#8B94A5" Margin="24,0,10,8"/>
 
                     <!-- body: whatever each node puts inside -->
-                    <ContentPresenter Margin="10,4,10,10"/>
+                    <ContentPresenter x:Name="Body" Margin="10,4,10,10"/>
                 </StackPanel>
             </Border>
             <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsExpanded}" Value="False">
+                    <Setter TargetName="Body" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="Summary" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter TargetName="Frame" Property="BorderBrush" Value="#FFA500"/>
                 </DataTrigger>
