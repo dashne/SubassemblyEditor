@@ -20,6 +20,12 @@ namespace Subassembly_Editor.Vm
             set => SetProperty(ref _viewMatrix, value);
         }
 
+        private Rect _selectionBox;
+        private bool _isBoxSelecting;
+
+        public Rect SelectionBox { get => _selectionBox; set => SetProperty(ref _selectionBox, value); }
+        public bool IsBoxSelecting { get => _isBoxSelecting; set => SetProperty(ref _isBoxSelecting, value); }
+
         public RelayCommand ClearSelectionCommand => new(() =>
         {
             foreach (var node in Nodes) node.IsSelected = false;

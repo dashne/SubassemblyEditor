@@ -20,15 +20,15 @@
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
-    <Grid Background="#1E1E1E" ClipToBounds="True">
+    <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
         <Grid.InputBindings>
-            <MouseBinding MouseAction="LeftClick" Command="{Binding ClearSelectionCommand}"/>
             <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
         </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorConnect/>
+            <behaviors:NodeEditorBoxSelect Host="{Binding ElementName=NodesHost}"/>
         </b:Interaction.Behaviors>
 
         <Rectangle>
@@ -48,7 +48,9 @@
             </Rectangle.Fill>
         </Rectangle>
 
-        <controls:NodeItemsControl ItemsSource="{Binding Nodes}">
+        <controls:NodeItemsControl x:Name="NodesHost" 
+                                   ItemsSource="{Binding Nodes}">
+            
             <controls:NodeItemsControl.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>
             </controls:NodeItemsControl.RenderTransform>
@@ -98,6 +100,12 @@
             <controls:Wire Start="{Binding PendingFrom.FlowOutPoint}" End="{Binding PendingEnd}"
                            Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
                            Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
+        </Canvas>
+        <Canvas IsHitTestVisible="False">
+            <Rectangle Canvas.Left="{Binding SelectionBox.X}" Canvas.Top="{Binding SelectionBox.Y}"
+                       Width="{Binding SelectionBox.Width}" Height="{Binding SelectionBox.Height}"
+                       Visibility="{Binding IsBoxSelecting, Converter={StaticResource Show}}"
+                       Fill="#222DD4A7" Stroke="#2DD4A7" StrokeThickness="1"/>
         </Canvas>
     </Grid>
 </UserControl>
