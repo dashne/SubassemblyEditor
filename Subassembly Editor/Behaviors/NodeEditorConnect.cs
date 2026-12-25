@@ -19,6 +19,7 @@ namespace Subassembly_Editor.Behaviors
             AssociatedObject.MouseMove += OnMove;
             AssociatedObject.MouseLeftButtonUp += OnUp;
             AssociatedObject.LostMouseCapture += OnLost;
+            AssociatedObject.PreviewMouseRightButtonDown += OnRightDown;   // OnAttached
         }
 
         protected override void OnDetaching()
@@ -27,6 +28,7 @@ namespace Subassembly_Editor.Behaviors
             AssociatedObject.MouseMove -= OnMove;
             AssociatedObject.MouseLeftButtonUp -= OnUp;
             AssociatedObject.LostMouseCapture -= OnLost;
+            AssociatedObject.PreviewMouseRightButtonDown -= OnRightDown;
         }
 
         // screen position -> canvas position (removes pan and zoom)
@@ -62,6 +64,14 @@ namespace Subassembly_Editor.Behaviors
         private void OnLost(object sender, MouseEventArgs e)
         {
             if (Equals(e.OriginalSource, AssociatedObject) && Vm != null) Vm.PendingFrom = null;
+        }
+
+        private void OnRightDown(object sender, MouseButtonEventArgs e)
+        {
+            if (Vm is null || e.OriginalSource is not FrameworkElement { DataContext: NodeVm node, Tag: string tag }) return;
+            if (tag is not ("FlowIn" or "FlowOut")) return;
+            Vm.Disconnect(node, tag == "FlowOut");
+            e.Handled = true;
         }
     }
 }

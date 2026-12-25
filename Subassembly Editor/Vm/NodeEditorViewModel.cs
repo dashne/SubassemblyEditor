@@ -65,12 +65,23 @@ namespace Subassembly_Editor.Vm
             foreach (var old in Links.Where(l => l.From == from).ToList()) Links.Remove(old);
             Links.Add(new LinkVm(from, to));
 
+            RefreshFlowPins();
+        }
+
+        public void Disconnect(NodeVm node, bool isOutput)
+        {
+            var wires = Links.Where(l => isOutput ? l.From == node : l.To == node).ToList();
+            foreach (var wire in wires) Links.Remove(wire);
+            RefreshFlowPins();
+        }
+
+        private void RefreshFlowPins()
+        {
             foreach (var node in Nodes)
             {
                 node.IsFlowOutConnected = Links.Any(l => l.From == node);
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
         }
-
     }
 }
