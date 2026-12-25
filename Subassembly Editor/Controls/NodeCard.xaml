@@ -16,13 +16,93 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="6,3"/>
         </Style>
-        <Style TargetType="ComboBox">
-            <!-- the default WPF drop-down is light, so its text must be dark -->
-            <Setter Property="Foreground" Value="Black"/>
+        <!-- drop-down list items -->
+        <Style x:Key="FlatComboItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="4" Padding="6,4">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#3A4252"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
+        <!-- flat drop-down -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#252A34"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource FlatComboItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <!-- the clickable box -->
+                            <ToggleButton Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="#252A34" CornerRadius="6">
+                                            <Path Data="M0,0 L4,4 L8,0" Stroke="#9AA3B2" StrokeThickness="1.5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <!-- selected value, clicks pass through to the box -->
+                            <ContentPresenter Margin="8,4,24,4" IsHitTestVisible="False" VerticalAlignment="Center"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="#252A34" BorderBrush="#3A4252" BorderThickness="1"
+                                        CornerRadius="6" Padding="3" Margin="0,2,0,0"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- flat check box -->
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" Background="#252A34"
+                                    BorderBrush="#556070" BorderThickness="1" VerticalAlignment="Center">
+                                <Path x:Name="Tick" Data="M2,7 L6,11 L12,3" Stroke="#0F1115" StrokeThickness="2"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#2DD4A7"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
 
@@ -31,12 +111,12 @@
             <Border x:Name="Frame" Background="#1A1D24" BorderBrush="#2C313B"
                     BorderThickness="1.5" CornerRadius="10">
                 <StackPanel>
-                    <!-- header: flow pins, color bar, title, collapse button -->
+                    <!-- header: flow pins (circles), color bar, title, collapse button -->
                     <Grid Height="34">
-                        <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" Margin="-6,0,0,0"
-                              HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                        <Path Data="M0,0 L10,6 L0,12 Z" Fill="White" Margin="0,0,-6,0"
-                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <Ellipse x:Name="FlowIn" Width="15" Height="15" Stroke="White" StrokeThickness="2" Fill="#1A1D24"
+                                 Margin="-8,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <Ellipse x:Name="FlowOut" Width="15" Height="15" Stroke="White" StrokeThickness="2" Fill="#1A1D24"
+                                 Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         <StackPanel Orientation="Horizontal" Margin="12,0" VerticalAlignment="Center">
                             <Border Width="4" Height="16" CornerRadius="2"
                                     Background="{TemplateBinding BorderBrush}"/>
@@ -69,6 +149,12 @@
                 </StackPanel>
             </Border>
             <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsFlowInConnected}" Value="True">
+                    <Setter TargetName="FlowIn" Property="Fill" Value="White"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsFlowOutConnected}" Value="True">
+                    <Setter TargetName="FlowOut" Property="Fill" Value="White"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="False">
                     <Setter TargetName="Body" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="Summary" Property="Visibility" Value="Visible"/>

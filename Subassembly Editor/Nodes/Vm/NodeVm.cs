@@ -21,5 +21,10 @@ namespace Subassembly_Editor.Nodes.Vm
 
         /// <summary>One line shown when the node is collapsed.</summary>
         public virtual string Summary => "";
+
+        private bool _isFlowInConnected, _isFlowOutConnected;
+
+        public bool IsFlowInConnected { get => _isFlowInConnected; set => SetProperty(ref _isFlowInConnected, value); }
+        public bool IsFlowOutConnected { get => _isFlowOutConnected; set => SetProperty(ref _isFlowOutConnected, value); }
     }
 }
