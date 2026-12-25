@@ -61,6 +61,12 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
                                    or "Slope and Delta Y";
 
+        public PinVm DxPin { get; } = new() { IsConnected = true };   // true just to test
+        public PinVm DyPin { get; } = new();
+        public PinVm AnglePin { get; } = new();
+        public PinVm DistancePin { get; } = new();
+        public PinVm SlopePin { get; } = new();
+
         public override string Summary
         {
             get

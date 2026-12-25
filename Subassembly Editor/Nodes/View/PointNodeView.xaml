@@ -28,19 +28,30 @@
                 <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding DestinationPoint}"/>
             </c:PinRow>
 
-            <c:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
+            <c:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"
+                      IsConnected="{Binding AnglePin.IsConnected}"
+                      >
                 <TextBox Text="{Binding Angle, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-            <c:PinRow Label="Slope" Visibility="{Binding UsesSlope, Converter={StaticResource Show}}">
+            <c:PinRow Label="Slope" Visibility="{Binding UsesSlope, Converter={StaticResource Show}}"
+                      
+                      IsConnected="{Binding SlopePin.IsConnected}"
+                      >
                 <TextBox Text="{Binding Slope, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-            <c:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}">
+            <c:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}"
+                      IsConnected="{Binding DistancePin.IsConnected}"
+                      >
                 <TextBox Text="{Binding Distance, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-            <c:PinRow Label="Delta X" Visibility="{Binding UsesDx, Converter={StaticResource Show}}">
+            <c:PinRow Label="Delta X" Visibility="{Binding UsesDx, Converter={StaticResource Show}}"
+                      IsConnected="{Binding DxPin.IsConnected}"
+                      >
                 <TextBox Text="{Binding Dx, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-            <c:PinRow Label="Delta Y" Visibility="{Binding UsesDy, Converter={StaticResource Show}}">
+            <c:PinRow Label="Delta Y" Visibility="{Binding UsesDy, Converter={StaticResource Show}}"
+                      IsConnected="{Binding DyPin.IsConnected}"
+                      >
                 <TextBox Text="{Binding Dy, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
             <c:PinRow Label="Parameter" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
