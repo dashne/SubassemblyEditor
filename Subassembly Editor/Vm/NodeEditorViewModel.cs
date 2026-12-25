@@ -1,5 +1,6 @@
 ﻿using Subassembly_Editor.Nodes.Vm;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using WPFLib.Common;
@@ -64,6 +65,13 @@ namespace Subassembly_Editor.Vm
 
         public NodeEditorViewModel()
         {
+            Nodes.CollectionChanged += (_, e) =>
+            {
+                foreach (NodeVm node in e.NewItems ?? Array.Empty<NodeVm>())
+                    node.PropertyChanged += OnNodeChanged;
+            };
+
+
             var p2 = new PointNodeVm { Location = new Point(360, 60) };
             var p3 = new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(700, 140) };
             var number = new NumberNodeVm { Location = new Point(40, 220) };
@@ -90,6 +98,8 @@ namespace Subassembly_Editor.Vm
 
             DataLinks.Add(new DataLinkVm(from, to));
             from.IsConnected = to.IsConnected = true;
+
+            RefreshSource(to);
         }
 
         private void RemoveData(DataLinkVm wire)
@@ -97,6 +107,8 @@ namespace Subassembly_Editor.Vm
             DataLinks.Remove(wire);
             wire.To.IsConnected = DataLinks.Any(l => l.To == wire.To);
             wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
+
+            RefreshSource(wire.To);
         }
 
         private bool IsBefore(NodeVm first, NodeVm later)
@@ -139,6 +151,16 @@ namespace Subassembly_Editor.Vm
         {
             foreach (var wire in DataLinks.Where(l => l.From == pin || l.To == pin).ToList())
                 RemoveData(wire);
+        }
+
+        private void RefreshSource(PinVm to) =>
+            to.Source = string.Join(",", DataLinks.Where(l => l.To == to).Select(l => l.From.Node.OutputText));
+
+        private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(NodeVm.OutputText)) return;
+            foreach (var wire in DataLinks.Where(l => l.From.Node == sender))
+                RefreshSource(wire.To);
         }
     }
 }

@@ -30,6 +30,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
         public bool IsHidden { get => _isHidden; set => SetProperty(ref _isHidden, value); }
 
+        private string _source = "";
+        public string Source { get => _source; set => SetProperty(ref _source, value); }
+
         public Point Offset
         {
             get => _offset;

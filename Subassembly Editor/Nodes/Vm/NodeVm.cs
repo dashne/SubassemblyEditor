@@ -30,14 +30,16 @@ namespace Subassembly_Editor.Nodes.Vm
         }
 
         public virtual bool HasFlow => true;
+        public virtual string OutputText => Title;
+        /// <summary>One line shown when the node is collapsed.</summary>
+        public virtual string Summary => "";
 
         public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
         public Point FlowOutPoint => new(Location.X + 239, Location.Y + 18.5);
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
-        /// <summary>One line shown when the node is collapsed.</summary>
-        public virtual string Summary => "";
+        
 
         private bool _isFlowInConnected, _isFlowOutConnected;
 

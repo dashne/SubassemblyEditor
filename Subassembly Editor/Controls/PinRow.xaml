@@ -25,12 +25,18 @@
                 <TextBlock Grid.Column="1" Foreground="#AEB6C4" VerticalAlignment="Center"
                            Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <ContentPresenter x:Name="Editor" Grid.Column="2"/>
+                <Border x:Name="Wired" Grid.Column="2" Visibility="Collapsed"
+                        Background="#20242D" CornerRadius="6" Padding="8,3">
+                    <TextBlock TextTrimming="CharacterEllipsis"
+                               Text="{Binding Pin.Source, RelativeSource={RelativeSource TemplatedParent}}"
+                               Foreground="{Binding Pin.Color, RelativeSource={RelativeSource TemplatedParent}}"/>
+                </Border>
             </Grid>
             <ControlTemplate.Triggers>
                 <Trigger Property="local:PinRow.IsConnected" Value="True">
                     <Setter TargetName="Dot" Property="Fill" Value="{Binding Pin.Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=#FFA53D}"/>
-                    <Setter TargetName="Editor" Property="IsEnabled" Value="False"/>
-                    <Setter TargetName="Editor" Property="Opacity" Value="0.4"/>
+                    <Setter TargetName="Editor" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="Wired" Property="Visibility" Value="Visible"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
