@@ -96,6 +96,22 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <ItemsControl ItemsSource="{Binding DataLinks}" IsHitTestVisible="False" Focusable="False">
+            <ItemsControl.RenderTransform>
+                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+            </ItemsControl.RenderTransform>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <controls:Wire Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
+                                   Stroke="#FFA53D" StrokeThickness="2"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <Canvas IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>

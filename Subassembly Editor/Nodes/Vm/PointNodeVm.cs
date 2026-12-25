@@ -6,7 +6,18 @@ namespace Subassembly_Editor.Nodes.Vm
 {
     public class PointNodeVm : NodeVm
     {
-        public PointNodeVm() => Title = "Point P2";
+        public PointNodeVm()
+        {
+            Title = "Point P2";
+            DxPin = new(this); DyPin = new(this); AnglePin = new(this);
+            DistancePin = new(this); SlopePin = new(this);
+        }
+
+        public PinVm DxPin { get; }
+        public PinVm DyPin { get; }
+        public PinVm AnglePin { get; }
+        public PinVm DistancePin { get; }
+        public PinVm SlopePin { get; }
 
         public IReadOnlyList<string> Types { get; } =
         [
@@ -60,12 +71,6 @@ namespace Subassembly_Editor.Nodes.Vm
                                    or "Slope and Delta X" or "Slope to Surface";
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
                                    or "Slope and Delta Y";
-
-        public PinVm DxPin { get; } = new() { IsConnected = true };   // true just to test
-        public PinVm DyPin { get; } = new();
-        public PinVm AnglePin { get; } = new();
-        public PinVm DistancePin { get; } = new();
-        public PinVm SlopePin { get; } = new();
 
         public override string Summary
         {

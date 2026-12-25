@@ -10,6 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Subassembly_Editor.Nodes.Vm;
 
 namespace Subassembly_Editor.Controls
 {
@@ -18,6 +19,10 @@ namespace Subassembly_Editor.Controls
     /// </summary>
     public partial class PinRow : UserControl
     {
+        public static readonly DependencyProperty PinProperty =
+            DependencyProperty.Register(nameof(Pin), typeof(PinVm), typeof(PinRow));
+        public PinVm? Pin { get => (PinVm?)GetValue(PinProperty); set => SetValue(PinProperty, value); }
+
         public static readonly DependencyProperty IsConnectedProperty =
             DependencyProperty.Register(nameof(IsConnected), typeof(bool), typeof(PinRow),
                 new PropertyMetadata(false));

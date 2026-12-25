@@ -26,6 +26,8 @@ namespace Subassembly_Editor.Vm
         public Rect SelectionBox { get => _selectionBox; set => SetProperty(ref _selectionBox, value); }
         public bool IsBoxSelecting { get => _isBoxSelecting; set => SetProperty(ref _isBoxSelecting, value); }
 
+        public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
+
         public RelayCommand ClearSelectionCommand => new(() =>
         {
             foreach (var node in Nodes) node.IsSelected = false;
@@ -33,11 +35,21 @@ namespace Subassembly_Editor.Vm
 
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
+
+
             var doomed = Nodes.Where(n => n.IsSelected).ToList();
 
             // first their wires, then the nodes
             foreach (var wire in Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList())
                 Links.Remove(wire);
+            foreach (var wire in DataLinks.Where(l => doomed.Contains(l.From.Node) || doomed.Contains(l.To.Node)).ToList())
+            {
+                DataLinks.Remove(wire);
+                wire.To.IsConnected = false;
+                wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
+            }
+
+
             foreach (var node in doomed)
                 Nodes.Remove(node);
 
@@ -54,18 +66,20 @@ namespace Subassembly_Editor.Vm
 
         public NodeEditorViewModel()
         {
-            var p2 = new PointNodeVm { Location = new Point(60, 60) };
-            var p3 = new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(400, 140) };
+            var p2 = new PointNodeVm { Location = new Point(360, 60) };
+            var p3 = new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(700, 140) };
+            var number = new NumberNodeVm { Location = new Point(40, 220) };
             Nodes.Add(p2);
             Nodes.Add(p3);
+            Nodes.Add(new PointNodeVm { Title = "Point P4", Location = new Point(1040, 60) });
+            Nodes.Add(number);
 
             Connect(p2, p3);
-
-            Nodes.Add(new PointNodeVm { Title = "Point P4", Location = new Point(740, 60) });
-            Nodes.Add(new NumberNodeVm { Location = new Point(60, 520) });
+            DataLinks.Add(new DataLinkVm(number.Output, p2.DxPin));
+            number.Output.IsConnected = p2.DxPin.IsConnected = true;
         }
 
-        
+
 
         public NodeVm? PendingFrom
         {
