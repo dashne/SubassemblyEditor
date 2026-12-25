@@ -23,6 +23,7 @@
     <Grid Background="#1E1E1E" ClipToBounds="True">
         <Grid.InputBindings>
             <MouseBinding MouseAction="LeftClick" Command="{Binding ClearSelectionCommand}"/>
+            <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
         </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>

@@ -25,6 +25,19 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes) node.IsSelected = false;
         });
 
+        public RelayCommand DeleteSelectedCommand => new(() =>
+        {
+            var doomed = Nodes.Where(n => n.IsSelected).ToList();
+
+            // first their wires, then the nodes
+            foreach (var wire in Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList())
+                Links.Remove(wire);
+            foreach (var node in doomed)
+                Nodes.Remove(node);
+
+            RefreshFlowPins();
+        });
+
         public ObservableCollection<NodeVm> Nodes { get; } = [];
 
 

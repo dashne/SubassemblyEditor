@@ -53,6 +53,7 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
+            Focus();   // keys now go to the editor
             e.Handled = true;
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             {
