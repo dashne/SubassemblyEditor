@@ -81,6 +81,8 @@ namespace Subassembly_Editor.Vm
             // output -> input only, and not on the same node
             if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
 
+            if (from.Type != to.Type) return;
+
             // an input takes one wire: replace the old one
             foreach (var old in DataLinks.Where(l => l.To == to).ToList()) RemoveData(old);
 

@@ -3,16 +3,19 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
+    public enum PinType { Number, Point, Link }
+
     public class PinVm : ViewModelBase
     {
         private bool _isConnected;
         private Point _offset;
         private bool _isHidden;
 
-        public PinVm(NodeVm node, bool isOutput = false)
+        public PinVm(NodeVm node, bool isOutput = false, PinType type = PinType.Number)
         {
             Node = node;
             IsOutput = isOutput;
+            Type = type;
             node.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(NodeVm.Location) or nameof(NodeVm.IsExpanded))
@@ -22,19 +25,17 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public NodeVm Node { get; }
         public bool IsOutput { get; }
+        public PinType Type { get; }
+        public string Color => Type == PinType.Number ? "#FFA53D" : "#B98CFF";
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
-
-        // true when the Type hides this pin's row
         public bool IsHidden { get => _isHidden; set => SetProperty(ref _isHidden, value); }
 
-        // position inside the node, measured by the view
         public Point Offset
         {
             get => _offset;
             set { SetProperty(ref _offset, value); OnPropertyChanged(nameof(Anchor)); }
         }
 
-        // position on the canvas; a collapsed node uses its header edge
         public Point Anchor => Node.IsExpanded
             ? new(Node.Location.X + Offset.X, Node.Location.Y + Offset.Y)
             : new(Node.Location.X + (IsOutput ? 239 : 1), Node.Location.Y + 18.5);

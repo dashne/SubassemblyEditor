@@ -71,15 +71,9 @@
             </c:PinRow>
 
             <!-- outputs (pictures only until the pins step) -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,-16,0">
-                <TextBlock Text="Point" Margin="0,0,6,0"/>
-                <Ellipse Width="11" Height="11" Fill="#B98CFF"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,-16,0"
-                        Visibility="{Binding AddLink, Converter={StaticResource Show}}">
-                <TextBlock Text="Link" Margin="0,0,6,0"/>
-                <Ellipse Width="11" Height="11" Fill="#B98CFF"/>
-            </StackPanel>
+            <c:OutputRow Label="Point" Pin="{Binding PointPin}"/>
+            <c:OutputRow Label="Link" Pin="{Binding LinkPin}"
+                         Visibility="{Binding AddLink, Converter={StaticResource Show}}"/>
         </StackPanel>
     </c:NodeCard>
 </UserControl>

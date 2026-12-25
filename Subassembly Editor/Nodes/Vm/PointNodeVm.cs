@@ -11,6 +11,8 @@ namespace Subassembly_Editor.Nodes.Vm
             Title = "Point P2";
             DxPin = new(this); DyPin = new(this); AnglePin = new(this);
             DistancePin = new(this); SlopePin = new(this);
+            PointPin = new(this, isOutput: true, PinType.Point);
+            LinkPin = new(this, isOutput: true, PinType.Link);
         }
 
         public PinVm DxPin { get; }
@@ -18,6 +20,8 @@ namespace Subassembly_Editor.Nodes.Vm
         public PinVm AnglePin { get; }
         public PinVm DistancePin { get; }
         public PinVm SlopePin { get; }
+        public PinVm PointPin { get; }
+        public PinVm LinkPin { get; }
 
         public IReadOnlyList<string> Types { get; } =
         [
