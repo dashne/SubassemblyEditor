@@ -62,6 +62,7 @@ namespace Subassembly_Editor.Vm
             Connect(p2, p3);
 
             Nodes.Add(new PointNodeVm { Title = "Point P4", Location = new Point(740, 60) });
+            Nodes.Add(new NumberNodeVm { Location = new Point(60, 520) });
         }
 
         

@@ -162,6 +162,10 @@
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter TargetName="Frame" Property="BorderBrush" Value="#FFA500"/>
                 </DataTrigger>
+                <DataTrigger Binding="{Binding HasFlow}" Value="False">
+                    <Setter TargetName="FlowIn" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="FlowOut" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
     </UserControl.Template>

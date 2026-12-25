@@ -17,6 +17,9 @@
         <DataTemplate DataType="{x:Type vm:PointNodeVm}">
             <view1:PointNodeView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NumberNodeVm}">
+            <view1:NumberNodeView/>
+        </DataTemplate>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 

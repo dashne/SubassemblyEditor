@@ -10,6 +10,9 @@ namespace Subassembly_Editor.Nodes.Vm
     public class NodeVm : ViewModelBase
     {
         private string _title = "Node";
+
+        
+
         private Point _location;
         private bool _isSelected;
         private bool _isExpanded = true;
@@ -25,6 +28,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 OnPropertyChanged(nameof(FlowOutPoint));
             }
         }
+
+        public virtual bool HasFlow => true;
 
         public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
         public Point FlowOutPoint => new(Location.X + 239, Location.Y + 18.5);
