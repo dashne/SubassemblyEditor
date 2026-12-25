@@ -1,0 +1,67 @@
+﻿using Microsoft.Xaml.Behaviors;
+using Subassembly_Editor.Nodes.Vm;
+using Subassembly_Editor.Vm;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Windows;
+using System.Windows.Input;
+
+namespace Subassembly_Editor.Behaviors
+{
+    public class NodeEditorConnect : Behavior<FrameworkElement>
+    {
+        private NodeEditorViewModel? Vm => AssociatedObject.DataContext as NodeEditorViewModel;
+
+        protected override void OnAttached()
+        {
+            AssociatedObject.PreviewMouseLeftButtonDown += OnDown;
+            AssociatedObject.MouseMove += OnMove;
+            AssociatedObject.MouseLeftButtonUp += OnUp;
+            AssociatedObject.LostMouseCapture += OnLost;
+        }
+
+        protected override void OnDetaching()
+        {
+            AssociatedObject.PreviewMouseLeftButtonDown -= OnDown;
+            AssociatedObject.MouseMove -= OnMove;
+            AssociatedObject.MouseLeftButtonUp -= OnUp;
+            AssociatedObject.LostMouseCapture -= OnLost;
+        }
+
+        // screen position -> canvas position (removes pan and zoom)
+        private Point ToCanvas(MouseEventArgs e)
+        {
+            var m = Vm!.ViewMatrix;
+            m.Invert();
+            return m.Transform(e.GetPosition(AssociatedObject));
+        }
+
+        private void OnDown(object sender, MouseButtonEventArgs e)
+        {
+            if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut", DataContext: NodeVm node }) return;
+            Vm.PendingEnd = ToCanvas(e);
+            Vm.PendingFrom = node;
+            AssociatedObject.CaptureMouse();
+            e.Handled = true;   // don't drag the node
+        }
+
+        private void OnMove(object sender, MouseEventArgs e)
+        {
+            if (Vm is { IsWiring: true }) Vm.PendingEnd = ToCanvas(e);
+        }
+
+        private void OnUp(object sender, MouseButtonEventArgs e)
+        {
+            if (Vm?.PendingFrom is not { } from) return;
+            var hit = AssociatedObject.InputHitTest(e.GetPosition(AssociatedObject));
+            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) Vm.Connect(from, to);
+            AssociatedObject.ReleaseMouseCapture();
+        }
+
+        private void OnLost(object sender, MouseEventArgs e)
+        {
+            if (Equals(e.OriginalSource, AssociatedObject) && Vm != null) Vm.PendingFrom = null;
+        }
+    }
+}

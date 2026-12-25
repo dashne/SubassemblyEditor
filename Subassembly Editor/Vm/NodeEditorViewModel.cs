@@ -30,6 +30,9 @@ namespace Subassembly_Editor.Vm
 
         public ObservableCollection<LinkVm> Links { get; } = [];
 
+        private NodeVm? _pendingFrom;
+        private Point _pendingEnd;
+
         public NodeEditorViewModel()
         {
             var p2 = new PointNodeVm { Location = new Point(60, 60) };
@@ -37,9 +40,36 @@ namespace Subassembly_Editor.Vm
             Nodes.Add(p2);
             Nodes.Add(p3);
 
-            Links.Add(new LinkVm(p2, p3));
-            p2.IsFlowOutConnected = true;   // fills the circle
-            p3.IsFlowInConnected = true;
+            Connect(p2, p3);
+
+            Nodes.Add(new PointNodeVm { Title = "Point P4", Location = new Point(740, 60) });
+        }
+
+        
+
+        public NodeVm? PendingFrom
+        {
+            get => _pendingFrom;
+            set { SetProperty(ref _pendingFrom, value); OnPropertyChanged(nameof(IsWiring)); }
+        }
+        public Point PendingEnd { get => _pendingEnd; set => SetProperty(ref _pendingEnd, value); }
+        public bool IsWiring => PendingFrom != null;
+
+        public void Connect(NodeVm from, NodeVm to)
+        {
+            // refuse loops: follow the flow from 'to'; it must not reach 'from'
+            for (NodeVm? n = to; n != null; n = Links.FirstOrDefault(l => l.From == n)?.To)
+                if (n == from) return;
+
+            // a flow output has one wire: replace the old one
+            foreach (var old in Links.Where(l => l.From == from).ToList()) Links.Remove(old);
+            Links.Add(new LinkVm(from, to));
+
+            foreach (var node in Nodes)
+            {
+                node.IsFlowOutConnected = Links.Any(l => l.From == node);
+                node.IsFlowInConnected = Links.Any(l => l.To == node);
+            }
         }
 
     }

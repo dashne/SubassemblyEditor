@@ -17,7 +17,9 @@
         <DataTemplate DataType="{x:Type vm:PointNodeVm}">
             <view1:PointNodeView/>
         </DataTemplate>
+        <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
+
     <Grid Background="#1E1E1E" ClipToBounds="True">
         <Grid.InputBindings>
             <MouseBinding MouseAction="LeftClick" Command="{Binding ClearSelectionCommand}"/>
@@ -25,6 +27,7 @@
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
+            <behaviors:NodeEditorConnect/>
         </b:Interaction.Behaviors>
 
         <Rectangle>
@@ -87,5 +90,13 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <Canvas IsHitTestVisible="False">
+            <Canvas.RenderTransform>
+                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+            </Canvas.RenderTransform>
+            <controls:Wire Start="{Binding PendingFrom.FlowOutPoint}" End="{Binding PendingEnd}"
+                           Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
+                           Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
+        </Canvas>
     </Grid>
 </UserControl>
