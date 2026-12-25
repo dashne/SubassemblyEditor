@@ -13,6 +13,9 @@ namespace Subassembly_Editor.Nodes.Vm
             DistancePin = new(this); SlopePin = new(this);
             PointPin = new(this, isOutput: true, PinType.Point);
             LinkPin = new(this, isOutput: true, PinType.Link);
+            FromPin = new(this, type: PinType.Point);
+            CodePin = new(this, type: PinType.Text);
+            LinkCodePin = new(this, type: PinType.Text);
         }
 
         public PinVm DxPin { get; }
@@ -22,6 +25,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public PinVm SlopePin { get; }
         public PinVm PointPin { get; }
         public PinVm LinkPin { get; }
+        public PinVm FromPin { get; }
+        public PinVm CodePin { get; }
+        public PinVm LinkCodePin { get; }
 
         public IReadOnlyList<string> Types { get; } =
         [

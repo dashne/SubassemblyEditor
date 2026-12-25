@@ -1,0 +1,22 @@
+﻿namespace Subassembly_Editor.Nodes.Vm
+{
+    public class TextNodeVm : NodeVm
+    {
+        private string _value = "Crown";
+
+        public TextNodeVm()
+        {
+            Title = "Text T1";
+            Output = new(this, isOutput: true, PinType.Text);
+        }
+
+        public PinVm Output { get; }
+        public string Value
+        {
+            get => _value;
+            set { SetProperty(ref _value, value); OnPropertyChanged(nameof(Summary)); }
+        }
+        public override bool HasFlow => false;
+        public override string Summary => Value;
+    }
+}

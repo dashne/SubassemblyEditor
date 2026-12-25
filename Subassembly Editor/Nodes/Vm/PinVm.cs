@@ -3,7 +3,7 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public enum PinType { Number, Point, Link }
+    public enum PinType { Number, Point, Link, Text }
 
     public class PinVm : ViewModelBase
     {
@@ -26,7 +26,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public NodeVm Node { get; }
         public bool IsOutput { get; }
         public PinType Type { get; }
-        public string Color => Type == PinType.Number ? "#FFA53D" : "#B98CFF";
+        public string Color => Type switch { PinType.Number => "#FFA53D", PinType.Text => "#5CB8FF", _ => "#B98CFF" };
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
         public bool IsHidden { get => _isHidden; set => SetProperty(ref _isHidden, value); }
 

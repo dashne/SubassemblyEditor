@@ -16,7 +16,7 @@
             <c:PinRow Label="Type" PinVisibility="Hidden">
                 <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}"/>
             </c:PinRow>
-            <c:PinRow Label="From" PinVisibility="Hidden">
+            <c:PinRow Label="From" Pin="{Binding FromPin}" IsConnected="{Binding FromPin.IsConnected}">
                 <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding From}"/>
             </c:PinRow>
             <c:PinRow Label="Reference" PinVisibility="Hidden" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
@@ -62,11 +62,11 @@
                 <TextBox Text="{Binding InterpolateParameter, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
 
-            <c:PinRow Label="Code" PinVisibility="Hidden">
+            <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code}"/>
             </c:PinRow>
             <CheckBox Content="Add link" IsChecked="{Binding AddLink}"/>
-            <c:PinRow Label="Link code" PinVisibility="Hidden" Visibility="{Binding AddLink, Converter={StaticResource Show}}">
+            <c:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" Visibility="{Binding AddLink, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding LinkCode}"/>
             </c:PinRow>
 

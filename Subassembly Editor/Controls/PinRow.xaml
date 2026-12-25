@@ -18,7 +18,8 @@
                 <Canvas Width="0" Height="0" VerticalAlignment="Center">
                     <Ellipse x:Name="Dot" Canvas.Left="-16" Canvas.Top="-6" Width="11" Height="11"
                              local:PinAnchor.Pin="{Binding Pin, RelativeSource={RelativeSource TemplatedParent}}"
-                             Stroke="#FFA53D" StrokeThickness="2" Fill="#1A1D24"
+                             Stroke="{Binding Pin.Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=#FFA53D}"
+                             StrokeThickness="2" Fill="#1A1D24"
                              Visibility="{Binding PinVisibility, RelativeSource={RelativeSource TemplatedParent}}"/>
                 </Canvas>
                 <TextBlock Grid.Column="1" Foreground="#AEB6C4" VerticalAlignment="Center"
@@ -27,7 +28,7 @@
             </Grid>
             <ControlTemplate.Triggers>
                 <Trigger Property="local:PinRow.IsConnected" Value="True">
-                    <Setter TargetName="Dot" Property="Fill" Value="#FFA53D"/>
+                    <Setter TargetName="Dot" Property="Fill" Value="{Binding Pin.Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=#FFA53D}"/>
                     <Setter TargetName="Editor" Property="IsEnabled" Value="False"/>
                     <Setter TargetName="Editor" Property="Opacity" Value="0.4"/>
                 </Trigger>

@@ -74,17 +74,19 @@ namespace Subassembly_Editor.Vm
 
             Connect(p2, p3);
             ConnectData(number.Output, p2.DxPin);
+            Nodes.Add(new TextNodeVm { Location = new Point(40, 400) });
         }
 
         public void ConnectData(PinVm from, PinVm to)
         {
-            // output -> input only, and not on the same node
             if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
-
             if (from.Type != to.Type) return;
+            // a node can only use nodes that come before it in the flow
+            if (from.Node.HasFlow && !IsBefore(from.Node, to.Node)) return;
 
-            // an input takes one wire: replace the old one
-            foreach (var old in DataLinks.Where(l => l.To == to).ToList()) RemoveData(old);
+            // text inputs keep many wires; the others keep one
+            foreach (var old in DataLinks.Where(l => l.To == to && (to.Type != PinType.Text || l.From == from)).ToList())
+                RemoveData(old);
 
             DataLinks.Add(new DataLinkVm(from, to));
             from.IsConnected = to.IsConnected = true;
@@ -93,8 +95,15 @@ namespace Subassembly_Editor.Vm
         private void RemoveData(DataLinkVm wire)
         {
             DataLinks.Remove(wire);
-            wire.To.IsConnected = false;
+            wire.To.IsConnected = DataLinks.Any(l => l.To == wire.To);
             wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
+        }
+
+        private bool IsBefore(NodeVm first, NodeVm later)
+        {
+            for (var n = first; (n = Links.FirstOrDefault(l => l.From == n)?.To) != null;)
+                if (n == later) return true;
+            return false;
         }
 
         public void Connect(NodeVm from, NodeVm to)

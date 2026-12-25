@@ -20,6 +20,9 @@
         <DataTemplate DataType="{x:Type vm:NumberNodeVm}">
             <view1:NumberNodeView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TextNodeVm}">
+            <view1:TextNodeView/>
+        </DataTemplate>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
@@ -108,7 +111,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
-                                   Stroke="#FFA53D" StrokeThickness="2"/>
+                                   Stroke="{Binding From.Color}" StrokeThickness="2"/>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                             <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
@@ -126,7 +129,7 @@
                            Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
             <controls:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
                            Visibility="{Binding IsDataWiring, Converter={StaticResource Show}}"
-                           Stroke="#FFA53D" StrokeThickness="2" StrokeDashArray="4 3"/>
+                           Stroke="{Binding PendingPin.Color}" StrokeThickness="2" StrokeDashArray="4 3"/>
         </Canvas>
         <Canvas IsHitTestVisible="False">
             <Rectangle Canvas.Left="{Binding SelectionBox.X}" Canvas.Top="{Binding SelectionBox.Y}"
