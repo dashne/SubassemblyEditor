@@ -71,5 +71,21 @@
                 </DataTemplate>
             </controls:NodeItemsControl.ItemTemplate>-->
         </controls:NodeItemsControl>
+        <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
+            <ItemsControl.RenderTransform>
+                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+            </ItemsControl.RenderTransform>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <controls:Wire Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
+                                   Stroke="White" StrokeThickness="3"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </UserControl>
