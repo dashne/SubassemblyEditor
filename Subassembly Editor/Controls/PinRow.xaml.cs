@@ -18,6 +18,15 @@ namespace Subassembly_Editor.Controls
     /// </summary>
     public partial class PinRow : UserControl
     {
+        public static readonly DependencyProperty IsConnectedProperty =
+            DependencyProperty.Register(nameof(IsConnected), typeof(bool), typeof(PinRow),
+                new PropertyMetadata(false));
+
+        public bool IsConnected
+        {
+            get => (bool)GetValue(IsConnectedProperty);
+            set => SetValue(IsConnectedProperty, value);
+        }
         public static readonly DependencyProperty LabelProperty =
             DependencyProperty.Register(nameof(Label), typeof(string), typeof(PinRow),
                 new PropertyMetadata("Label"));

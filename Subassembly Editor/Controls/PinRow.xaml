@@ -16,13 +16,19 @@
                 </Grid.ColumnDefinitions>
                 <!-- pin dot on the node's edge (picture only until the pins step) -->
                 <Canvas Width="0" Height="0" VerticalAlignment="Center">
-                    <Ellipse Canvas.Left="-16" Canvas.Top="-6" Width="11" Height="11" Fill="#FFA53D"
+                    <Ellipse x:Name="Dot" Canvas.Left="-16" Canvas.Top="-6" Width="11" Height="11"
+                             Stroke="#FFA53D" StrokeThickness="2" Fill="#1A1D24"
                              Visibility="{Binding PinVisibility, RelativeSource={RelativeSource TemplatedParent}}"/>
                 </Canvas>
                 <TextBlock Grid.Column="1" Foreground="#AEB6C4" VerticalAlignment="Center"
                            Text="{Binding Label, RelativeSource={RelativeSource TemplatedParent}}"/>
                 <ContentPresenter Grid.Column="2"/>
             </Grid>
+            <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsConnected, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                    <Setter TargetName="Dot" Property="Fill" Value="#FFA53D"/>
+                </DataTrigger>
+            </ControlTemplate.Triggers>
         </ControlTemplate>
     </UserControl.Template>
 </UserControl>
