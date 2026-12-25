@@ -26,9 +26,9 @@
                 <ContentPresenter Grid.Column="2"/>
             </Grid>
             <ControlTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsConnected, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                <Trigger Property="local:PinRow.IsConnected" Value="True">
                     <Setter TargetName="Dot" Property="Fill" Value="#FFA53D"/>
-                </DataTrigger>
+                </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
     </UserControl.Template>

@@ -1,9 +1,7 @@
 ﻿using Microsoft.Xaml.Behaviors;
+using Subassembly_Editor.Controls;
 using Subassembly_Editor.Nodes.Vm;
 using Subassembly_Editor.Vm;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Input;
 
@@ -19,7 +17,7 @@ namespace Subassembly_Editor.Behaviors
             AssociatedObject.MouseMove += OnMove;
             AssociatedObject.MouseLeftButtonUp += OnUp;
             AssociatedObject.LostMouseCapture += OnLost;
-            AssociatedObject.PreviewMouseRightButtonDown += OnRightDown;   // OnAttached
+            AssociatedObject.PreviewMouseRightButtonDown += OnRightDown;
         }
 
         protected override void OnDetaching()
@@ -41,6 +39,17 @@ namespace Subassembly_Editor.Behaviors
 
         private void OnDown(object sender, MouseButtonEventArgs e)
         {
+            // data wire: starts on an output pin
+            if (Vm != null && e.OriginalSource is DependencyObject source
+                && PinAnchor.GetPin(source) is { IsOutput: true } pin)
+            {
+                Vm.PendingEnd = ToCanvas(e);
+                Vm.PendingPin = pin;
+                AssociatedObject.CaptureMouse();
+                e.Handled = true;
+                return;
+            }
+
             if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut", DataContext: NodeVm node }) return;
             Vm.PendingEnd = ToCanvas(e);
             Vm.PendingFrom = node;
@@ -50,20 +59,34 @@ namespace Subassembly_Editor.Behaviors
 
         private void OnMove(object sender, MouseEventArgs e)
         {
-            if (Vm is { IsWiring: true }) Vm.PendingEnd = ToCanvas(e);
+            if (Vm is { IsWiring: true } or { IsDataWiring: true }) Vm.PendingEnd = ToCanvas(e);
         }
 
         private void OnUp(object sender, MouseButtonEventArgs e)
         {
-            if (Vm?.PendingFrom is not { } from) return;
+            if (Vm is null || (!Vm.IsWiring && !Vm.IsDataWiring)) return;
             var hit = AssociatedObject.InputHitTest(e.GetPosition(AssociatedObject));
+
+            if (Vm.PendingPin is { } output)
+            {
+                if (hit is DependencyObject target && PinAnchor.GetPin(target) is { } input)
+                    Vm.ConnectData(output, input);
+                AssociatedObject.ReleaseMouseCapture();
+                return;
+            }
+
+            if (Vm.PendingFrom is not { } from) return;
             if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) Vm.Connect(from, to);
             AssociatedObject.ReleaseMouseCapture();
         }
 
         private void OnLost(object sender, MouseEventArgs e)
         {
-            if (Equals(e.OriginalSource, AssociatedObject) && Vm != null) Vm.PendingFrom = null;
+            if (Equals(e.OriginalSource, AssociatedObject) && Vm != null)
+            {
+                Vm.PendingFrom = null;
+                Vm.PendingPin = null;
+            }
         }
 
         private void OnRightDown(object sender, MouseButtonEventArgs e)

@@ -24,7 +24,11 @@ namespace Subassembly_Editor.Controls
 
         private static void Measure(FrameworkElement dot)
         {
-            if (GetPin(dot) is not { } pin || !dot.IsVisible) return;
+            if (GetPin(dot) is not { } pin) return;
+            if (!pin.Node.IsExpanded) return;   // collapsed: the wire stays on the header
+
+            pin.IsHidden = !dot.IsVisible;
+            if (pin.IsHidden) return;
 
             DependencyObject? parent = dot;
             while (parent is not null and not NodeContainer) parent = VisualTreeHelper.GetParent(parent);

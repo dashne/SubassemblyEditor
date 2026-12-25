@@ -107,8 +107,13 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <controls:Wire Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
+                    <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
                                    Stroke="#FFA53D" StrokeThickness="2"/>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
+                            <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -119,6 +124,9 @@
             <controls:Wire Start="{Binding PendingFrom.FlowOutPoint}" End="{Binding PendingEnd}"
                            Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
                            Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
+            <controls:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
+                           Visibility="{Binding IsDataWiring, Converter={StaticResource Show}}"
+                           Stroke="#FFA53D" StrokeThickness="2" StrokeDashArray="4 3"/>
         </Canvas>
         <Canvas IsHitTestVisible="False">
             <Rectangle Canvas.Left="{Binding SelectionBox.X}" Canvas.Top="{Binding SelectionBox.Y}"

@@ -7,6 +7,7 @@ namespace Subassembly_Editor.Nodes.Vm
     {
         private bool _isConnected;
         private Point _offset;
+        private bool _isHidden;
 
         public PinVm(NodeVm node, bool isOutput = false)
         {
@@ -22,6 +23,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public NodeVm Node { get; }
         public bool IsOutput { get; }
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
+
+        // true when the Type hides this pin's row
+        public bool IsHidden { get => _isHidden; set => SetProperty(ref _isHidden, value); }
 
         // position inside the node, measured by the view
         public Point Offset

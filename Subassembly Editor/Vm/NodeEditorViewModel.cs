@@ -1,8 +1,5 @@
 ﻿using Subassembly_Editor.Nodes.Vm;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using WPFLib.Common;
@@ -13,20 +10,37 @@ namespace Subassembly_Editor.Vm
     public class NodeEditorViewModel : ViewModelBase
     {
         private Matrix _viewMatrix;
-
-        public Matrix ViewMatrix
-        {
-            get => _viewMatrix;
-            set => SetProperty(ref _viewMatrix, value);
-        }
-
         private Rect _selectionBox;
         private bool _isBoxSelecting;
+        private NodeVm? _pendingFrom;
+        private PinVm? _pendingPin;
+        private Point _pendingEnd;
 
+        public Matrix ViewMatrix { get => _viewMatrix; set => SetProperty(ref _viewMatrix, value); }
         public Rect SelectionBox { get => _selectionBox; set => SetProperty(ref _selectionBox, value); }
         public bool IsBoxSelecting { get => _isBoxSelecting; set => SetProperty(ref _isBoxSelecting, value); }
 
+        public ObservableCollection<NodeVm> Nodes { get; } = [];
+        public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
+
+        // flow wire being dragged
+        public NodeVm? PendingFrom
+        {
+            get => _pendingFrom;
+            set { SetProperty(ref _pendingFrom, value); OnPropertyChanged(nameof(IsWiring)); }
+        }
+        public bool IsWiring => PendingFrom != null;
+
+        // data wire being dragged
+        public PinVm? PendingPin
+        {
+            get => _pendingPin;
+            set { SetProperty(ref _pendingPin, value); OnPropertyChanged(nameof(IsDataWiring)); }
+        }
+        public bool IsDataWiring => PendingPin != null;
+
+        public Point PendingEnd { get => _pendingEnd; set => SetProperty(ref _pendingEnd, value); }
 
         public RelayCommand ClearSelectionCommand => new(() =>
         {
@@ -35,34 +49,18 @@ namespace Subassembly_Editor.Vm
 
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
-
-
             var doomed = Nodes.Where(n => n.IsSelected).ToList();
 
             // first their wires, then the nodes
             foreach (var wire in Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList())
                 Links.Remove(wire);
             foreach (var wire in DataLinks.Where(l => doomed.Contains(l.From.Node) || doomed.Contains(l.To.Node)).ToList())
-            {
-                DataLinks.Remove(wire);
-                wire.To.IsConnected = false;
-                wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
-            }
-
-
+                RemoveData(wire);
             foreach (var node in doomed)
                 Nodes.Remove(node);
 
             RefreshFlowPins();
         });
-
-        public ObservableCollection<NodeVm> Nodes { get; } = [];
-
-
-        public ObservableCollection<LinkVm> Links { get; } = [];
-
-        private NodeVm? _pendingFrom;
-        private Point _pendingEnd;
 
         public NodeEditorViewModel()
         {
@@ -75,19 +73,27 @@ namespace Subassembly_Editor.Vm
             Nodes.Add(number);
 
             Connect(p2, p3);
-            DataLinks.Add(new DataLinkVm(number.Output, p2.DxPin));
-            number.Output.IsConnected = p2.DxPin.IsConnected = true;
+            ConnectData(number.Output, p2.DxPin);
         }
 
-
-
-        public NodeVm? PendingFrom
+        public void ConnectData(PinVm from, PinVm to)
         {
-            get => _pendingFrom;
-            set { SetProperty(ref _pendingFrom, value); OnPropertyChanged(nameof(IsWiring)); }
+            // output -> input only, and not on the same node
+            if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
+
+            // an input takes one wire: replace the old one
+            foreach (var old in DataLinks.Where(l => l.To == to).ToList()) RemoveData(old);
+
+            DataLinks.Add(new DataLinkVm(from, to));
+            from.IsConnected = to.IsConnected = true;
         }
-        public Point PendingEnd { get => _pendingEnd; set => SetProperty(ref _pendingEnd, value); }
-        public bool IsWiring => PendingFrom != null;
+
+        private void RemoveData(DataLinkVm wire)
+        {
+            DataLinks.Remove(wire);
+            wire.To.IsConnected = false;
+            wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
+        }
 
         public void Connect(NodeVm from, NodeVm to)
         {
