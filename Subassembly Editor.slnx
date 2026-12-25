@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="Subassembly Editor/Subassembly Editor.csproj" />
+  <Project Path="Subassembly.Core/Subassembly.Core.csproj" Id="d2940b9d-cc23-448b-a1b7-77dd8f63bc72" />
   <Project Path="WPFLib/WPFLib.csproj" />
 </Solution>
