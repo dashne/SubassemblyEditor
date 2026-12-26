@@ -183,10 +183,29 @@ namespace Subassembly_Editor.Vm
             ValidateData();
         }
 
+        // true if 'first' is on EVERY flow path that reaches 'later'
         private bool IsBefore(NodeVm first, NodeVm later)
         {
-            for (var n = first; (n = Links.FirstOrDefault(l => l.From == n)?.To) != null;)
-                if (n == later) return true;
+            if (first == later || !Reaches(first, later, skip: null)) return false;
+
+            // can any start node reach 'later' without passing 'first'?
+            var starts = Nodes.Where(n => n.HasFlow && n != first && !Links.Any(l => l.To == n));
+            return !starts.Any(start => Reaches(start, later, skip: first));
+        }
+
+        // follow all flow wires from 'from'; do we arrive at 'to'?
+        private bool Reaches(NodeVm from, NodeVm to, NodeVm? skip)
+        {
+            var seen = new HashSet<NodeVm>();
+            var todo = new Stack<NodeVm>();
+            todo.Push(from);
+
+            while (todo.TryPop(out var node))
+                foreach (var link in Links.Where(l => l.From == node))
+                {
+                    if (link.To == to) return true;
+                    if (link.To != skip && seen.Add(link.To)) todo.Push(link.To);
+                }
             return false;
         }
         // every flow node that gives the value must be before every flow node that uses it
@@ -200,9 +219,8 @@ namespace Subassembly_Editor.Vm
         }
         public void Connect(NodeVm from, NodeVm to)
         {
-            // refuse loops: follow the flow from 'to'; it must not reach 'from'
-            for (NodeVm? n = to; n != null; n = Links.FirstOrDefault(l => l.From == n)?.To)
-                if (n == from) return;
+            // refuse loops: 'to' must not already lead back to 'from'
+            if (from == to || Reaches(to, from, skip: null)) return;
 
             // a flow output has one wire: replace the old one
             foreach (var old in Links.Where(l => l.From == from).ToList()) Links.Remove(old);
