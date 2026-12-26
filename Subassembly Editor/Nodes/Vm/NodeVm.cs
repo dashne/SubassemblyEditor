@@ -56,14 +56,17 @@ namespace Subassembly_Editor.Nodes.Vm
         
         public Point FlowNoPoint => new(Location.X + 239, Location.Y + 74.5);
 
+        // the values that describe a node (for copy and save)
+        public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
+            .Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
+                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points"));
+
         // a new node of the same type with the same values
         public NodeVm Clone()
         {
             var copy = (NodeVm)Activator.CreateInstance(GetType())!;
-            foreach (var p in GetType().GetProperties())
-                if (p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
-                        or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points"))
-                    p.SetValue(copy, p.GetValue(this));
+            foreach (var p in SavedProperties())
+                p.SetValue(copy, p.GetValue(this));
             return copy;
         }
 

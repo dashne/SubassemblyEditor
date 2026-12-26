@@ -53,6 +53,7 @@
             <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
             <behaviors:NodeEditorConnect/>
             <behaviors:NodeEditorBoxSelect Host="{Binding ElementName=NodesHost}"/>
+            <behaviors:NodeEditorFiles/>
         </b:Interaction.Behaviors>
 
         <Rectangle>
