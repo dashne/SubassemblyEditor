@@ -38,6 +38,8 @@
     <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
         <Grid.InputBindings>
             <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
+            <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}"/>
+            <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}"/>
         </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>

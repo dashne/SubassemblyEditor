@@ -48,19 +48,15 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes) node.IsSelected = false;
         });
 
+        private readonly History _history = new();
+
+        public RelayCommand UndoCommand => new(() => _history.Undo());
+        public RelayCommand RedoCommand => new(() => _history.Redo());
+
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
-            var doomed = Nodes.Where(n => n.IsSelected).ToList();
-
-            // first their wires, then the nodes
-            foreach (var wire in Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList())
-                Links.Remove(wire);
-            foreach (var wire in DataLinks.Where(l => doomed.Contains(l.From.Node) || doomed.Contains(l.To.Node)).ToList())
-                RemoveData(wire);
-            foreach (var node in doomed)
-                Nodes.Remove(node);
-
-            RefreshFlowPins();
+            foreach (var node in Nodes.Where(n => n.IsSelected).ToList())
+                RemoveNode(node);
         });
 
         // where the right-click happened (canvas position)
@@ -83,7 +79,9 @@ namespace Subassembly_Editor.Vm
             foreach (var other in Nodes) other.IsSelected = false;
             node.IsSelected = true;
 
-            Nodes.Add(node);
+            _history.Do(
+                redo: () => Nodes.Add(node),
+                undo: () => RemoveNode(node));
         });
 
         // "Point P" gives "Point P5" when the highest one is P4
@@ -101,7 +99,10 @@ namespace Subassembly_Editor.Vm
             Nodes.CollectionChanged += (_, e) =>
             {
                 foreach (NodeVm node in e.NewItems ?? Array.Empty<NodeVm>())
+                {
+                    node.PropertyChanged -= OnNodeChanged;   // redo adds the same node again
                     node.PropertyChanged += OnNodeChanged;
+                }
             };
 
 
@@ -230,6 +231,15 @@ namespace Subassembly_Editor.Vm
             if (e.PropertyName != nameof(NodeVm.OutputText)) return;
             foreach (var wire in DataLinks.Where(l => l.From.Node == sender).ToList())
                 RefreshSource(wire.To);
+        }
+        private void RemoveNode(NodeVm node)
+        {
+            foreach (var wire in Links.Where(l => l.From == node || l.To == node).ToList())
+                Links.Remove(wire);
+            foreach (var wire in DataLinks.Where(l => l.From.Node == node || l.To.Node == node).ToList())
+                RemoveData(wire);
+            Nodes.Remove(node);
+            RefreshFlowPins();
         }
     }
 }

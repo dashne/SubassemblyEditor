@@ -93,6 +93,7 @@ namespace Subassembly_Editor.Behaviors
         {
             if (Vm is null) return;
             Vm.MenuPoint = ToCanvas(e);
+            if (e.OriginalSource is System.Windows.Shapes.Rectangle) AssociatedObject.Focus();
             // data pin: field dot or output ring
             if (e.OriginalSource is DependencyObject source && PinAnchor.GetPin(source) is { } pin)
             {
