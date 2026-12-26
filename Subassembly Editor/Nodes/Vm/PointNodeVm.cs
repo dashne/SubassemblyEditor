@@ -22,7 +22,10 @@ namespace Subassembly_Editor.Nodes.Vm
                 pin.PropertyChanged += (_, e) =>
                 {
                     if (e.PropertyName is nameof(PinVm.Source) or nameof(PinVm.IsConnected))
+                    {
                         OnPropertyChanged(nameof(Summary));
+                        RefreshWarning();
+                    }
                 };
         }
 
@@ -45,10 +48,47 @@ namespace Subassembly_Editor.Nodes.Vm
         ];
 
         // Sample list; later it will hold the points that come before this node
-        public IReadOnlyList<string> Points { get; } = ["Origin", "P1"];
+        // "Origin" + the points before this node; the editor fills it
+        private IReadOnlyList<string> _points = ["Origin"];
+        public IReadOnlyList<string> Points
+        {
+            get => _points;
+            set
+            {
+                if (_points.SequenceEqual(value)) return;
+                _points = value;
+                OnPropertyChanged(nameof(Points));
+
+                // select the values again in the new lists
+                OnPropertyChanged(nameof(From));
+                OnPropertyChanged(nameof(ReferencePoint));
+                OnPropertyChanged(nameof(DestinationPoint));
+                RefreshWarning();
+            }
+        }
+
+        public string Warning
+        {
+            get
+            {
+                var missing = new List<string>();
+                if (!FromPin.IsConnected && !Points.Contains(From)) missing.Add(From);
+                if (UsesAngle && !Points.Contains(ReferencePoint)) missing.Add(ReferencePoint);
+                if (UsesInterpolate && !Points.Contains(DestinationPoint)) missing.Add(DestinationPoint);
+
+                return missing.Count == 0 ? "" : $"Not before this node: {string.Join(", ", missing.Distinct())}";
+            }
+        }
+        public bool HasWarning => Warning.Length > 0;
+
+        private void RefreshWarning()
+        {
+            OnPropertyChanged(nameof(Warning));
+            OnPropertyChanged(nameof(HasWarning));
+        }
 
         private string _type = "Delta X and Delta Y";
-        private string _from = "P1";
+        private string _from = "Origin";
         private string _referencePoint = "Origin";
         private string _destinationPoint = "Origin";
         private bool _reverseAngle;
@@ -66,15 +106,27 @@ namespace Subassembly_Editor.Nodes.Vm
             }
         }
 
-        public string From { get => _from; set { SetProperty(ref _from, value); OnPropertyChanged(nameof(Summary)); } }
+        public string From
+        {
+            get => _from;
+            set { if (value is null) return; SetProperty(ref _from, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
+        }
+        public string ReferencePoint
+        {
+            get => _referencePoint;
+            set { if (value is null) return; SetProperty(ref _referencePoint, value); RefreshWarning(); }
+        }
+        public string DestinationPoint
+        {
+            get => _destinationPoint;
+            set { if (value is null) return; SetProperty(ref _destinationPoint, value); RefreshWarning(); }
+        }
         public string Dx { get => _dx; set { SetProperty(ref _dx, value); OnPropertyChanged(nameof(Summary)); } }
         public string Dy { get => _dy; set { SetProperty(ref _dy, value); OnPropertyChanged(nameof(Summary)); } }
         public string Angle { get => _angle; set { SetProperty(ref _angle, value); OnPropertyChanged(nameof(Summary)); } }
         public string Distance { get => _distance; set { SetProperty(ref _distance, value); OnPropertyChanged(nameof(Summary)); } }
         public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
         public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
-        public string ReferencePoint { get => _referencePoint; set => SetProperty(ref _referencePoint, value); }
-        public string DestinationPoint { get => _destinationPoint; set => SetProperty(ref _destinationPoint, value); }
         public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
         public string Code { get => _code; set => SetProperty(ref _code, value); }
         public bool AddLink { get => _addLink; set => SetProperty(ref _addLink, value); }
@@ -106,5 +158,8 @@ namespace Subassembly_Editor.Nodes.Vm
         }
         public override string OutputText => Title.Replace("Point ", "");
         public override string TextFor(PinVm pin) => pin == LinkPin ? "L" + Title.Replace("Point P", "") : OutputText;
+
+        // each Point gets the list of points that are on every path before it
+        
     }
 }

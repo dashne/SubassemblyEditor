@@ -19,6 +19,8 @@
             <c:PinRow Label="From" Pin="{Binding FromPin}" IsConnected="{Binding FromPin.IsConnected}">
                 <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding From}"/>
             </c:PinRow>
+            <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
+                       Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <c:PinRow Label="Reference" PinVisibility="Hidden" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding ReferencePoint}"/>
             </c:PinRow>

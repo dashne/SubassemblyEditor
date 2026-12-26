@@ -255,6 +255,7 @@ namespace Subassembly_Editor.Vm
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
             ValidateData();
+            RefreshPoints();
         }
 
         public void DisconnectData(PinVm pin)
@@ -341,6 +342,13 @@ namespace Subassembly_Editor.Vm
                 RefreshSource(wire.To);
             }
             RefreshFlowPins();
+        }
+
+        private void RefreshPoints()
+        {
+            var points = Nodes.OfType<PointNodeVm>().ToList();
+            foreach (var node in points)
+                node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
         }
     }
 }
