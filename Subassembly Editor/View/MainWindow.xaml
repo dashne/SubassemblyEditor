@@ -19,7 +19,7 @@
             <ColumnDefinition Width="*" MinWidth="320"/>
         </Grid.ColumnDefinitions>
         <controls:ParameterPanel Grid.Column="0" DataContext="{Binding NodeEditor}"/>
-        <GridSplitter Grid.Column="1" Width="5" Background="#2C313B"/>
+        <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#2C313B"/>
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>

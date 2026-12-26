@@ -24,6 +24,7 @@ namespace Subassembly_Editor.Vm
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
         public SideVm Side { get; } = new();
+        public ParametersVm Parameters { get; } = new();
         public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
 
@@ -147,6 +148,7 @@ namespace Subassembly_Editor.Vm
             Nodes.CollectionChanged += (_, _) => StopDebug();
             Links.CollectionChanged += (_, _) => StopDebug();
             Side.PropertyChanged += (_, _) => StopDebug();
+            Parameters.Changed += StopDebug;
         }
 
         private void AddSampleNodes()

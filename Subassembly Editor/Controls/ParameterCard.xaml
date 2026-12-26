@@ -1,0 +1,82 @@
+﻿<UserControl x:Class="Subassembly_Editor.Controls.ParameterCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:p="clr-namespace:Subassembly_Editor.Parameters"
+             xmlns:b="clr-namespace:Subassembly_Editor.Behaviors"
+             mc:Ignorable="d" d:DesignWidth="300" Foreground="White"
+             d:DataContext="{d:DesignInstance Type=p:ParameterVm, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show"/>
+            <Style x:Key="Label" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#9AA3B2"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0,3"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Background="#20242E" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="8" Padding="10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Name" Style="{StaticResource Label}"/>
+            <TextBox Grid.Column="1" Margin="0,3" Text="{Binding Name}" b:CommitOnEnter.IsOn="True"/>
+            <Button Grid.Column="2" Content="✕" Command="{Binding DeleteCommand}" Margin="8,0,0,0" Width="22"
+                    Background="Transparent" Foreground="#9AA3B2" BorderThickness="0" Cursor="Hand" ToolTip="Delete"/>
+
+            <TextBlock Grid.Row="1" Text="Shown as" Style="{StaticResource Label}"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3" Text="{Binding DisplayName}"
+                     b:CommitOnEnter.IsOn="True" ToolTip="The name the user sees in Civil 3D"/>
+
+            <TextBlock Grid.Row="2" Text="Type" Style="{StaticResource Label}"/>
+            <ComboBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3" ItemsSource="{Binding Types}"
+                      SelectedValuePath="Value" SelectedValue="{Binding Type}"/>
+
+            <TextBlock Grid.Row="3" Text="Direction" Style="{StaticResource Label}"/>
+            <ComboBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3"
+                      ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}"/>
+
+            <TextBlock Grid.Row="4" Text="Value" Style="{StaticResource Label}"/>
+            <!-- only one of the three is visible; an Out parameter is disabled -->
+            <Grid Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3">
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsInput}" Value="False">
+                                <Setter Property="IsEnabled" Value="False"/>
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <TextBox Text="{Binding ValueText}" b:CommitOnEnter.IsOn="True"
+                         Visibility="{Binding IsText, Converter={StaticResource Show}}"/>
+                <CheckBox Content="True" IsChecked="{Binding BoolValue}"
+                          Visibility="{Binding IsBool, Converter={StaticResource Show}}"/>
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}"
+                          Visibility="{Binding IsChoice, Converter={StaticResource Show}}"/>
+            </Grid>
+
+            <TextBlock Grid.Row="5" Grid.ColumnSpan="3" Text="{Binding Error}" Foreground="#FF7B7B"
+                       TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </Grid>
+    </Border>
+</UserControl>

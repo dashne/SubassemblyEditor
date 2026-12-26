@@ -1,5 +1,6 @@
 ﻿using SEdit.Core;
 using Subassembly_Editor.Nodes.Vm;
+using Subassembly_Editor.Parameters;
 using System.IO;
 using System.Text.Json;
 
@@ -11,7 +12,8 @@ namespace Subassembly_Editor.Vm
         private sealed record FlowData(int From, int To, bool IsNo);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
         private sealed record GraphData(int Version, List<NodeData> Nodes,
-                                                    List<FlowData>? Flow, List<WireData>? Wires, string? Side = null);
+                                                    List<FlowData>? Flow, List<WireData>? Wires, string? Side = null,
+                                        List<Parameter>? Parameters = null);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -25,6 +27,7 @@ namespace Subassembly_Editor.Vm
             Nodes.Clear();
             _history.Clear();
             Side.Value = SASide.None;
+            Parameters.Reset([]);
             FilePath = null;
             _savedText = Serialize();
         }
@@ -50,7 +53,11 @@ namespace Subassembly_Editor.Vm
                 .Select(w => (new DataLinkVm(nodes[w.From].Pin(w.FromPin), nodes[w.To].Pin(w.ToPin)), int.MaxValue))
                 .ToList();
 
+            // check the parameters before the old graph is removed
+            new ParametersVm().Reset(graph.Parameters ?? []);
+
             New();
+            Parameters.Reset(graph.Parameters ?? []);
             Restore(nodes, flow, wires);
             Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
             FilePath = path;
@@ -74,7 +81,7 @@ namespace Subassembly_Editor.Vm
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
             var options = new JsonSerializerOptions { WriteIndented = true };
-            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString()), options);
+            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString(), [.. Parameters.Models]), options);
         }
 
         private static NodeVm CreateNode(NodeData data)

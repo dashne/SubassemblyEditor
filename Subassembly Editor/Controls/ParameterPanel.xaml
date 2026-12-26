@@ -4,51 +4,256 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
-             mc:Ignorable="d" d:DesignWidth="320" Foreground="White"
+             xmlns:p="clr-namespace:Subassembly_Editor.Parameters"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+             mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="420" Foreground="White"
              d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
     <UserControl.Resources>
-        <!-- one part of the three-way switch -->
-        <Style x:Key="Segment" TargetType="RadioButton">
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Foreground" Value="#9AA3B2"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="0,5">
-                            <ContentPresenter HorizontalAlignment="Center"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- one part of the three-way switch -->
+            <Style x:Key="Segment" TargetType="RadioButton">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Foreground" Value="#9AA3B2"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="0,5">
+                                <ContentPresenter HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
+                                    <Setter Property="Foreground" Value="#0F1115"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <BooleanToVisibilityConverter x:Key="Visible"/>
+
+            <!-- the dark look of the table -->
+            <Style x:Key="Header" TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="#333B4B"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="8,7"/>
+                <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                <Setter Property="BorderBrush" Value="#2DD4A7"/>
+            </Style>
+            <Style x:Key="Cell" TargetType="DataGridCell">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridCell">
+                            <Border Background="Transparent" Padding="2,2">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- a plain dark button: no light blue hover -->
+            <Style x:Key="FlatButton" TargetType="Button">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Box" Background="#252A34" CornerRadius="6" Padding="10,6">
+                                <ContentPresenter HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- the right-click menu of a row -->
+            <ContextMenu x:Key="RowMenu" Background="#252A34" Foreground="White" BorderBrush="#3A4252">
+                <ContextMenu.Template>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#252A34" BorderBrush="#3A4252" BorderThickness="1" CornerRadius="6" Padding="3">
+                            <ItemsPresenter/>
                         </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#323946"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
-                                <Setter Property="Foreground" Value="#0F1115"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
                     </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+                </ContextMenu.Template>
+                <MenuItem Header="Delete this parameter" Command="{Binding DeleteCommand}">
+                    <MenuItem.Template>
+                        <ControlTemplate TargetType="MenuItem">
+                            <Border x:Name="Box" Background="Transparent" CornerRadius="4" Padding="14,6">
+                                <TextBlock Text="{TemplateBinding Header}" Foreground="#FF7B7B"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="#3A4252"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </MenuItem.Template>
+                </MenuItem>
+            </ContextMenu>
+
+            <Style x:Key="Row" TargetType="DataGridRow">
+                <Setter Property="Background" Value="#1A1D24"/>
+                <Setter Property="ContextMenu" Value="{StaticResource RowMenu}"/>
+                <Style.Triggers>
+                    <!-- every second row -->
+                    <Trigger Property="AlternationIndex" Value="1">
+                        <Setter Property="Background" Value="#272C38"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter Property="Background" Value="#2C5A50"/>
+                    </Trigger>
+                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                        <Setter Property="Background" Value="#4A252B"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Border Background="#1A1D24" Padding="12">
-        <StackPanel>
-            <TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>
-
+        <DockPanel>
             <!-- Side: built in, only the value changes -->
-            <DockPanel Margin="0,0,0,6">
-                <TextBlock DockPanel.Dock="Right" Text="🔒" Opacity="0.6" ToolTip="Built-in parameter"/>
-                <TextBlock Text="Side" FontWeight="SemiBold"/>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <DockPanel>
+                    <TextBlock Text="Side 🔒" FontWeight="SemiBold" Width="70" VerticalAlignment="Center"/>
+                    <Border Background="#252A34" CornerRadius="7" Padding="2">
+                        <UniformGrid Rows="1">
+                            <RadioButton Style="{StaticResource Segment}" Content="None" IsChecked="{Binding Side.IsNone}"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Right" IsChecked="{Binding Side.IsRight}"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="Left" IsChecked="{Binding Side.IsLeft}"/>
+                        </UniformGrid>
+                    </Border>
+                </DockPanel>
+            </StackPanel>
+
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="↶ Undo delete" Command="{Binding Parameters.UndoDeleteCommand}"
+                        Style="{StaticResource FlatButton}" Margin="6,0,0,0"
+                        Visibility="{Binding Parameters.CanUndoDelete, Converter={StaticResource Visible}}"/>
+                <Button Content="+ Add parameter" Command="{Binding Parameters.AddCommand}" Style="{StaticResource FlatButton}"/>
             </DockPanel>
-            <Border Background="#252A34" CornerRadius="7" Padding="2">
-                <UniformGrid Rows="1">
-                    <RadioButton Style="{StaticResource Segment}" Content="None" IsChecked="{Binding Side.IsNone}"/>
-                    <RadioButton Style="{StaticResource Segment}" Content="Right" IsChecked="{Binding Side.IsRight}"/>
-                    <RadioButton Style="{StaticResource Segment}" Content="Left" IsChecked="{Binding Side.IsLeft}"/>
-                </UniformGrid>
-            </Border>
-        </StackPanel>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Parameters.LastError}" Foreground="#FF7B7B"
+                       TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+            <!-- your own parameters: one row each -->
+            <DataGrid Margin="0,10,0,0" ItemsSource="{Binding Parameters.Items}"
+                      d:ItemsSource="{x:Static p:ParameterVm.Samples}"
+                      AutoGenerateColumns="False" HeadersVisibility="Column" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                      CanUserReorderColumns="False" EnableRowVirtualization="False"
+                      Background="#1A1D24" BorderThickness="0" Foreground="White"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C313B"
+                      ColumnHeaderStyle="{StaticResource Header}" CellStyle="{StaticResource Cell}"
+                      RowStyle="{StaticResource Row}" AlternationCount="2"
+                      SelectionMode="Extended" SelectionUnit="FullRow">
+                <DataGrid.Resources>
+                    <!-- in the table a box is drawn only where you type -->
+                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Background" Value="#0F1115"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                </DataGrid.Resources>
+                <b:Interaction.Behaviors>
+                    <behaviors:RowDragReorder MoveCommand="{Binding Parameters.MoveCommand}"/>
+                    <behaviors:RowDelete DeleteCommand="{Binding Parameters.DeleteRowsCommand}"/>
+                </b:Interaction.Behaviors>
+
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="22">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="⋮⋮" Tag="DragHandle" Background="Transparent" Foreground="#6B7385"
+                                           TextAlignment="Center" Padding="0,4" Cursor="SizeNS" ToolTip="Click to select (Ctrl+click for more), Delete key removes · drag to move"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- inside a DataGrid, UpdateSourceTrigger must be written, or nothing is saved -->
+                    <DataGridTemplateColumn Header="Name" Width="1.2*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Type" Width="1.1*" MinWidth="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding Types}" SelectedValuePath="Value"
+                                          SelectedValue="{Binding Type, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Value" Width="*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- only one of the three is visible; an Out parameter is disabled -->
+                                <Grid x:Name="Value">
+                                    <Grid.Resources>
+                                        <BooleanToVisibilityConverter x:Key="Show"/>
+                                    </Grid.Resources>
+                                    <TextBox Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"
+                                             Visibility="{Binding IsText, Converter={StaticResource Show}}"/>
+                                    <CheckBox Content="True" IsChecked="{Binding BoolValue, UpdateSourceTrigger=PropertyChanged}"
+                                              Visibility="{Binding IsBool, Converter={StaticResource Show}}"/>
+                                    <ComboBox ItemsSource="{Binding Choices}"
+                                              SelectedItem="{Binding Choice, UpdateSourceTrigger=PropertyChanged}"
+                                              Visibility="{Binding IsChoice, Converter={StaticResource Show}}"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsInput}" Value="False">
+                                        <Setter TargetName="Value" Property="IsEnabled" Value="False"/>
+                                        <Setter TargetName="Value" Property="Opacity" Value="0.4"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Dir" Width="62">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding Directions}"
+                                          SelectedItem="{Binding Direction, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Display Name" Width="1.2*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
     </Border>
 </UserControl>

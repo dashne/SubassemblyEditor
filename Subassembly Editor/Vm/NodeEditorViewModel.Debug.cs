@@ -1,4 +1,5 @@
-﻿using Subassembly_Editor.Debugging;
+﻿using SEdit.Core;
+using Subassembly_Editor.Debugging;
 using Subassembly_Editor.Nodes.Vm;
 using WPFLib.Common;
 
@@ -16,7 +17,8 @@ namespace Subassembly_Editor.Vm
             {
                 var start = FindStart();
                 if (start == null) return;
-                _run = DebugRun.Start(start, Links, Side.Value);
+                _run = DebugRun.Start(start, Links,
+                    [Parameter.CreateSide(Side.Value), .. Parameters.Models]);
             }
             ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
         });
