@@ -10,14 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Vm\NodeEditorViewModel.Clipboard.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Vm\NodeEditorViewModel.Clipboard.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Subassembly.Core\Subassembly.Core.csproj" />
     <ProjectReference Include="..\WPFLib\WPFLib.csproj" />
   </ItemGroup>

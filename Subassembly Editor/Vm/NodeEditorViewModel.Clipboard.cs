@@ -19,14 +19,27 @@ namespace Subassembly_Editor.Vm
             DeleteSelectedCommand.Execute(null);
         });
 
-        public RelayCommand PasteCommand => new(() =>
+		public RelayCommand PasteCommand => new(() =>
         {
             if (_clipboard is not { } clip) return;
-            var copy = Duplicate(clip.Nodes, clip.Flow, clip.Data);
 
             // the top-left of the group goes to the mouse
-            var offset = MousePoint - new Point(copy.Nodes.Min(n => n.Location.X),
-                                                copy.Nodes.Min(n => n.Location.Y));
+            var corner = new Point(clip.Nodes.Min(n => n.Location.X), clip.Nodes.Min(n => n.Location.Y));
+            Insert(clip, MousePoint - corner);
+        });
+
+        public RelayCommand DuplicateCommand => new(() =>
+        {
+            var selected = Nodes.Where(n => n.IsSelected).ToList();
+            if (selected.Count > 0)
+                Insert(new Clip(selected, Links.ToList(), DataLinks.ToList()), new Vector(40, 40));
+        });
+
+        // add a copy of the nodes, moved by 'offset', as one undo step
+        private void Insert(Clip source, Vector offset)
+        {
+            var copy = Duplicate(source.Nodes, source.Flow, source.Data);
+
             foreach (var node in Nodes) node.IsSelected = false;
             foreach (var node in copy.Nodes)
             {
@@ -39,9 +52,9 @@ namespace Subassembly_Editor.Vm
             _history.Do(
                 redo: () => Restore(copy.Nodes, copy.Flow, data),
                 undo: () => { foreach (var node in copy.Nodes) RemoveNode(node); });
-        });
+        }
 
-        private void Copy()
+		private void Copy()
         {
             var selected = Nodes.Where(n => n.IsSelected).ToList();
             if (selected.Count > 0) _clipboard = Duplicate(selected, Links, DataLinks);
