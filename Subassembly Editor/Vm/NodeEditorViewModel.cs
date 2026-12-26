@@ -138,7 +138,15 @@ namespace Subassembly_Editor.Vm
                 }
             };
 
+            if (DesignerProperties.GetIsInDesignMode(new DependencyObject()))
+                AddSampleNodes();
 
+            _savedText = Serialize();
+        }
+
+        private void AddSampleNodes()
+        {
+            // paste the cut lines here
             var p2 = new PointNodeVm { Location = new Point(360, 60) };
             var p3 = new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(700, 140) };
             var number = new NumberNodeVm { Location = new Point(40, 220) };

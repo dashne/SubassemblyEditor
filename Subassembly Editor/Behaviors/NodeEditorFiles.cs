@@ -1,6 +1,7 @@
 ﻿using Microsoft.Win32;
 using Microsoft.Xaml.Behaviors;
 using Subassembly_Editor.Vm;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 
@@ -8,35 +9,88 @@ namespace Subassembly_Editor.Behaviors
 {
     public class NodeEditorFiles : Behavior<FrameworkElement>
     {
-        protected override void OnAttached() => AssociatedObject.PreviewKeyDown += OnKey;
-        protected override void OnDetaching() => AssociatedObject.PreviewKeyDown -= OnKey;
+        private const string Filter = "Subassembly graph (*.sagraph)|*.sagraph";
+        private Window? _window;
+
+        private NodeEditorViewModel? Vm => AssociatedObject.DataContext as NodeEditorViewModel;
+
+        protected override void OnAttached()
+        {
+            AssociatedObject.PreviewKeyDown += OnKey;
+            AssociatedObject.Loaded += OnLoaded;
+        }
+
+        protected override void OnDetaching()
+        {
+            AssociatedObject.PreviewKeyDown -= OnKey;
+            AssociatedObject.Loaded -= OnLoaded;
+            if (_window != null) _window.Closing -= OnClosing;
+        }
+
+        // the window exists only after loading
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            if (_window != null) _window.Closing -= OnClosing;
+            _window = Window.GetWindow(AssociatedObject);
+            if (_window != null) _window.Closing += OnClosing;
+        }
+
+        private void OnClosing(object? sender, CancelEventArgs e)
+        {
+            if (Vm is { } vm && !CanLeave(vm)) e.Cancel = true;
+        }
 
         private void OnKey(object sender, KeyEventArgs e)
         {
-            if (AssociatedObject.DataContext is not NodeEditorViewModel vm) return;
-            if (Keyboard.Modifiers != ModifierKeys.Control || e.Key is not (Key.S or Key.O)) return;
-            e.Handled = true;
+            if (Vm is not { } vm || !Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) return;
 
-            const string filter = "Subassembly graph (*.sagraph)|*.sagraph";
-            try
+            if (e.Key == Key.S)
+                Save(vm, askName: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
+            else if (e.Key == Key.N)
             {
-                if (e.Key == Key.O)
-                {
-                    var open = new OpenFileDialog { Filter = filter };
-                    if (open.ShowDialog() == true) vm.Load(open.FileName);
-                    return;
-                }
-
-                var path = vm.FilePath;
-                if (path is null)   // ask only the first time
-                {
-                    var save = new SaveFileDialog { Filter = filter };
-                    if (save.ShowDialog() != true) return;
-                    path = save.FileName;
-                }
-                vm.Save(path);
+                if (CanLeave(vm)) vm.New();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "File error"); }
+            else if (e.Key == Key.O)
+                Open(vm);
+            else
+                return;
+
+            e.Handled = true;
+        }
+
+        // true = we can go on: nothing to lose, saved, or the user said No
+        private bool CanLeave(NodeEditorViewModel vm)
+        {
+            if (!vm.IsModified) return true;
+
+            var answer = MessageBox.Show("Save your changes?", "Unsaved changes", MessageBoxButton.YesNoCancel);
+            if (answer == MessageBoxResult.Cancel) return false;
+            return answer == MessageBoxResult.No || Save(vm, askName: false);
+        }
+
+        private bool Save(NodeEditorViewModel vm, bool askName)
+        {
+            var path = askName ? null : vm.FilePath;
+            if (path is null)
+            {
+                var dialog = new SaveFileDialog { Filter = Filter };
+                if (dialog.ShowDialog() != true) return false;
+                path = dialog.FileName;
+            }
+
+            try { vm.Save(path); return true; }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Save failed"); return false; }
+        }
+
+        private void Open(NodeEditorViewModel vm)
+        {
+            if (!CanLeave(vm)) return;
+
+            var dialog = new OpenFileDialog { Filter = Filter };
+            if (dialog.ShowDialog() != true) return;
+
+            try { vm.Load(dialog.FileName); }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Open failed"); }
         }
     }
 }
