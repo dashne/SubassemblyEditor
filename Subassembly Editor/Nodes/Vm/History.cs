@@ -6,9 +6,16 @@
         private readonly Stack<(Action Undo, Action Redo)> _redo = new();
 
         // do the action now, and remember it
+        // do the action now, and remember it
         public void Do(Action redo, Action undo)
         {
             redo();
+            Add(redo, undo);
+        }
+
+        // remember an action that is already done
+        public void Add(Action redo, Action undo)
+        {
             _undo.Push((undo, redo));
             _redo.Clear();   // a new action removes the old redo list
         }

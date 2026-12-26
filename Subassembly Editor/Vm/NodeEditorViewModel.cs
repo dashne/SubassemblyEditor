@@ -266,5 +266,39 @@ namespace Subassembly_Editor.Vm
 
             RefreshFlowPins();   // this also checks the data wires
         }
+        // run a wire change and put it in the history
+        public void RecordWires(Action change)
+        {
+            var flowBefore = Links.ToList();
+            var dataBefore = DataLinks.ToList();
+            change();
+            var flowAfter = Links.ToList();
+            var dataAfter = DataLinks.ToList();
+
+            // a refused connection changes nothing, so don't record it
+            if (flowBefore.SequenceEqual(flowAfter) && dataBefore.SequenceEqual(dataAfter)) return;
+
+            _history.Add(
+                redo: () => LoadWires(flowAfter, dataAfter),
+                undo: () => LoadWires(flowBefore, dataBefore));
+        }
+
+        private void LoadWires(List<LinkVm> flow, List<DataLinkVm> data)
+        {
+            var touched = DataLinks.Concat(data).ToList();   // old and new wires
+
+            Links.Clear();
+            foreach (var link in flow) Links.Add(link);
+            DataLinks.Clear();
+            foreach (var wire in data) DataLinks.Add(wire);
+
+            foreach (var wire in touched)
+            {
+                wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
+                wire.To.IsConnected = DataLinks.Any(l => l.To == wire.To);
+                RefreshSource(wire.To);
+            }
+            RefreshFlowPins();
+        }
     }
 }

@@ -70,13 +70,13 @@ namespace Subassembly_Editor.Behaviors
             if (Vm.PendingPin is { } output)
             {
                 if (hit is DependencyObject target && PinAnchor.GetPin(target) is { } input)
-                    Vm.ConnectData(output, input);
+                    ChangeWires(() => Vm.ConnectData(output, input));
                 AssociatedObject.ReleaseMouseCapture();
                 return;
             }
 
             if (Vm.PendingFrom is not { } from) return;
-            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) Vm.Connect(from, to);
+            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) ChangeWires(() => Vm.Connect(from, to));
             AssociatedObject.ReleaseMouseCapture();
         }
 
@@ -97,7 +97,7 @@ namespace Subassembly_Editor.Behaviors
             // data pin: field dot or output ring
             if (e.OriginalSource is DependencyObject source && PinAnchor.GetPin(source) is { } pin)
             {
-                Vm.DisconnectData(pin);
+                ChangeWires(() => Vm.DisconnectData(pin));
                 e.Handled = true;
                 return;
             }
@@ -105,9 +105,14 @@ namespace Subassembly_Editor.Behaviors
             // flow circle
             if (e.OriginalSource is FrameworkElement { DataContext: NodeVm node, Tag: "FlowIn" or "FlowOut" } circle)
             {
-                Vm.Disconnect(node, (string)circle.Tag == "FlowOut");
+                ChangeWires(() => Vm.Disconnect(node, (string)circle.Tag == "FlowOut"));
                 e.Handled = true;
             }
+        }
+        private void ChangeWires(Action change)
+        {
+            AssociatedObject.Focus();   // so Ctrl+Z works right after
+            Vm!.RecordWires(change);
         }
     }
 }
