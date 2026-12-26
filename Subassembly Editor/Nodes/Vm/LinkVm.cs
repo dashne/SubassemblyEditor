@@ -1,13 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public class LinkVm(NodeVm from, NodeVm to, bool isNo = false)
+    public class LinkVm(NodeVm from, NodeVm to, bool isNo = false) : ViewModelBase
     {
+        private bool _isHighlighted, _isDimmed;
+
         public NodeVm From { get; } = from;
         public NodeVm To { get; } = to;
         public bool IsNo { get; } = isNo;
+        public bool IsHighlighted { get => _isHighlighted; set => SetProperty(ref _isHighlighted, value); }
+        public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
     }
 }

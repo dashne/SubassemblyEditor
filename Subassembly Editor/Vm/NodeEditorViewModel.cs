@@ -350,5 +350,18 @@ namespace Subassembly_Editor.Vm
             foreach (var node in points)
                 node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
         }
+
+        // light up the wires of the pin under the mouse, fade the others
+        public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null)
+        {
+            bool Flow(LinkVm l) => flowTag == "FlowIn" ? l.To == node
+                : flowTag != null && l.From == node && l.IsNo == (flowTag == "FlowNo");
+            bool Data(DataLinkVm l) => l.From == pin || l.To == pin;
+
+            bool any = Links.Any(Flow) || DataLinks.Any(Data);
+
+            foreach (var l in Links) { l.IsHighlighted = Flow(l); l.IsDimmed = any && !l.IsHighlighted; }
+            foreach (var l in DataLinks) { l.IsHighlighted = Data(l); l.IsDimmed = any && !l.IsHighlighted; }
+        }
     }
 }

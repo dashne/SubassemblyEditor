@@ -61,7 +61,18 @@ namespace Subassembly_Editor.Behaviors
         private void OnMove(object sender, MouseEventArgs e)
         {
             if (Vm != null) Vm.MousePoint = ToCanvas(e);
+            if (Vm is { IsWiring: false, IsDataWiring: false }) Hover(e.OriginalSource);
             if (Vm is { IsWiring: true } or { IsDataWiring: true }) Vm.PendingEnd = ToCanvas(e);
+        }
+
+        private void Hover(object source)
+        {
+            var pin = source is DependencyObject d ? PinAnchor.GetPin(d) : null;
+
+            if (source is FrameworkElement { Tag: "FlowIn" or "FlowOut" or "FlowNo", DataContext: NodeVm node } circle)
+                Vm!.Highlight(pin, node, (string)circle.Tag);
+            else
+                Vm!.Highlight(pin);
         }
 
         private void OnUp(object sender, MouseButtonEventArgs e)

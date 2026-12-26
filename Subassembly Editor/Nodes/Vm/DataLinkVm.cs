@@ -9,5 +9,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public PinVm From { get; } = from;
         public PinVm To { get; } = to;
         public bool IsValid { get => _isValid; set => SetProperty(ref _isValid, value); }
+
+        private bool _isHighlighted, _isDimmed;
+        public bool IsHighlighted { get => _isHighlighted; set => SetProperty(ref _isHighlighted, value); }
+        public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
     }
 }
