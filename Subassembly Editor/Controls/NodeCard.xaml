@@ -171,6 +171,7 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFlowOutConnected}" Value="True">
                     <Setter TargetName="FlowOut" Property="Fill" Value="White"/>
+                    <Setter TargetName="FlowYes" Property="Fill" Value="White"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="False">
                     <Setter TargetName="Body" Property="Visibility" Value="Collapsed"/>
@@ -189,7 +190,6 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFlowNoConnected}" Value="True">
                     <Setter TargetName="FlowNo" Property="Fill" Value="White"/>
-                    <Setter TargetName="FlowYes" Property="Fill" Value="White"/>
                 </DataTrigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
