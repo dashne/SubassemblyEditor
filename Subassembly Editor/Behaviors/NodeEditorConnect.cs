@@ -50,8 +50,9 @@ namespace Subassembly_Editor.Behaviors
                 return;
             }
 
-            if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut", DataContext: NodeVm node }) return;
+            if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut" or "FlowNo", DataContext: NodeVm node } circle) return;
             Vm.PendingEnd = ToCanvas(e);
+            Vm.PendingIsNo = (string)circle.Tag == "FlowNo";
             Vm.PendingFrom = node;
             AssociatedObject.CaptureMouse();
             e.Handled = true;   // don't drag the node
@@ -76,7 +77,8 @@ namespace Subassembly_Editor.Behaviors
             }
 
             if (Vm.PendingFrom is not { } from) return;
-            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) ChangeWires(() => Vm.Connect(from, to));
+            var isNo = Vm.PendingIsNo;
+            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) ChangeWires(() => Vm.Connect(from, to, isNo));
             AssociatedObject.ReleaseMouseCapture();
         }
 
@@ -103,9 +105,10 @@ namespace Subassembly_Editor.Behaviors
             }
 
             // flow circle
-            if (e.OriginalSource is FrameworkElement { DataContext: NodeVm node, Tag: "FlowIn" or "FlowOut" } circle)
+            if (e.OriginalSource is FrameworkElement { DataContext: NodeVm node, Tag: "FlowIn" or "FlowOut" or "FlowNo" } circle)
             {
-                ChangeWires(() => Vm.Disconnect(node, (string)circle.Tag == "FlowOut"));
+                var tag = (string)circle.Tag;
+                ChangeWires(() => Vm.Disconnect(node, tag != "FlowIn", tag == "FlowNo"));
                 e.Handled = true;
             }
         }

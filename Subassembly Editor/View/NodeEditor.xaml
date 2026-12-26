@@ -119,8 +119,13 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <controls:Wire Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
+                    <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
                                    Stroke="White" StrokeThickness="3"/>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsNo}" Value="True">
+                            <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -154,7 +159,7 @@
             <Canvas.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>
             </Canvas.RenderTransform>
-            <controls:Wire Start="{Binding PendingFrom.FlowOutPoint}" End="{Binding PendingEnd}"
+            <controls:Wire Start="{Binding PendingStart}" End="{Binding PendingEnd}"
                            Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
                            Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
             <controls:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"

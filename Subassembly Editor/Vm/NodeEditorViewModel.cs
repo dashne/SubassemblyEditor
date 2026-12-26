@@ -26,12 +26,21 @@ namespace Subassembly_Editor.Vm
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
 
         // flow wire being dragged
+        public bool PendingIsNo { get; set; }   // set it BEFORE PendingFrom
+
         public NodeVm? PendingFrom
         {
             get => _pendingFrom;
-            set { SetProperty(ref _pendingFrom, value); OnPropertyChanged(nameof(IsWiring)); }
+            set
+            {
+                SetProperty(ref _pendingFrom, value);
+                OnPropertyChanged(nameof(IsWiring));
+                OnPropertyChanged(nameof(PendingStart));
+            }
         }
         public bool IsWiring => PendingFrom != null;
+        public Point PendingStart => PendingFrom is not { } node ? default
+            : PendingIsNo ? node.FlowNoPoint : node.FlowOutPoint;
 
         // data wire being dragged
         public PinVm? PendingPin
@@ -218,21 +227,21 @@ namespace Subassembly_Editor.Vm
             foreach (var wire in DataLinks)
                 wire.IsValid = IsInOrder(wire.From.Node, wire.To.Node);
         }
-        public void Connect(NodeVm from, NodeVm to)
+        public void Connect(NodeVm from, NodeVm to, bool isNo = false)
         {
             // refuse loops: 'to' must not already lead back to 'from'
             if (from == to || Reaches(to, from, skip: null)) return;
 
-            // a flow output has one wire: replace the old one
-            foreach (var old in Links.Where(l => l.From == from).ToList()) Links.Remove(old);
-            Links.Add(new LinkVm(from, to));
+            // each output has one wire: replace the old one
+            foreach (var old in Links.Where(l => l.From == from && l.IsNo == isNo).ToList()) Links.Remove(old);
+            Links.Add(new LinkVm(from, to, isNo));
 
             RefreshFlowPins();
         }
 
-        public void Disconnect(NodeVm node, bool isOutput)
+        public void Disconnect(NodeVm node, bool isOutput, bool isNo = false)
         {
-            var wires = Links.Where(l => isOutput ? l.From == node : l.To == node).ToList();
+            var wires = Links.Where(l => isOutput ? l.From == node && l.IsNo == isNo : l.To == node).ToList();
             foreach (var wire in wires) Links.Remove(wire);
             RefreshFlowPins();
         }
@@ -241,7 +250,8 @@ namespace Subassembly_Editor.Vm
         {
             foreach (var node in Nodes)
             {
-                node.IsFlowOutConnected = Links.Any(l => l.From == node);
+                node.IsFlowOutConnected = Links.Any(l => l.From == node && !l.IsNo);
+                node.IsFlowNoConnected = Links.Any(l => l.From == node && l.IsNo);
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
             ValidateData();
