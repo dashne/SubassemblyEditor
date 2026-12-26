@@ -37,7 +37,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public virtual string TextFor(PinVm pin) => OutputText;
 
         public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
-        public Point FlowOutPoint => new(Location.X + 239, Location.Y + 18.5);
+        public Point FlowOutPoint => new(Location.X + 239, Location.Y + (HasNoOutput ? 48.5 : 18.5));
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
@@ -53,6 +53,7 @@ namespace Subassembly_Editor.Nodes.Vm
         private bool _isFlowNoConnected;
         public bool IsFlowNoConnected { get => _isFlowNoConnected; set => SetProperty(ref _isFlowNoConnected, value); }
 
-        public Point FlowNoPoint => new(Location.X + 239, Location.Y + 49.5);
+        
+        public Point FlowNoPoint => new(Location.X + 239, Location.Y + 74.5);
     }
 }
