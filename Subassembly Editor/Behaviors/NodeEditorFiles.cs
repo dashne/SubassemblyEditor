@@ -14,19 +14,29 @@ namespace Subassembly_Editor.Behaviors
         private void OnKey(object sender, KeyEventArgs e)
         {
             if (AssociatedObject.DataContext is not NodeEditorViewModel vm) return;
-            if (Keyboard.Modifiers != ModifierKeys.Control || e.Key != Key.S) return;
+            if (Keyboard.Modifiers != ModifierKeys.Control || e.Key is not (Key.S or Key.O)) return;
             e.Handled = true;
 
-            var path = vm.FilePath;
-            if (path is null)   // ask only the first time
+            const string filter = "Subassembly graph (*.sagraph)|*.sagraph";
+            try
             {
-                var dialog = new SaveFileDialog { Filter = "Subassembly graph (*.sagraph)|*.sagraph" };
-                if (dialog.ShowDialog() != true) return;
-                path = dialog.FileName;
-            }
+                if (e.Key == Key.O)
+                {
+                    var open = new OpenFileDialog { Filter = filter };
+                    if (open.ShowDialog() == true) vm.Load(open.FileName);
+                    return;
+                }
 
-            try { vm.Save(path); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Save failed"); }
+                var path = vm.FilePath;
+                if (path is null)   // ask only the first time
+                {
+                    var save = new SaveFileDialog { Filter = filter };
+                    if (save.ShowDialog() != true) return;
+                    path = save.FileName;
+                }
+                vm.Save(path);
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "File error"); }
         }
     }
 }

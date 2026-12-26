@@ -33,5 +33,10 @@
             step.Redo();
             _undo.Push(step);
         }
+        public void Clear()
+        {
+            _undo.Clear();
+            _redo.Clear();
+        }
     }
 }
