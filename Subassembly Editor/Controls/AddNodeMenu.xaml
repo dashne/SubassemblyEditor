@@ -37,6 +37,7 @@
             <Button Content="Property" CommandParameter="Property" BorderBrush="#B98CFF"/>
             <Button Content="Method" CommandParameter="Method" BorderBrush="#FF7AA2"/>
             <Button Content="Math" CommandParameter="Math" BorderBrush="#F2C94C"/>
+            <Button Content="Decision" CommandParameter="Decision" BorderBrush="#F78C6C"/>
         </StackPanel>
     </Border>
 </UserControl>

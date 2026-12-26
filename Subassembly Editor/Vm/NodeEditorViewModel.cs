@@ -81,6 +81,7 @@ namespace Subassembly_Editor.Vm
                 "Text" => new TextNodeVm { Title = NextTitle("Text T") },
                 "Property" => new PropertyNodeVm(),
                 "Method" => new MethodNodeVm(),
+                "Decision" => new DecisionNodeVm { Title = NextTitle("Decision D") },
                 _ => new MathNodeVm()
             };
             node.Location = MenuPoint;

@@ -26,6 +26,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 SetProperty(ref _location, value);
                 OnPropertyChanged(nameof(FlowInPoint));
                 OnPropertyChanged(nameof(FlowOutPoint));
+                OnPropertyChanged(nameof(FlowNoPoint));
             }
         }
 
@@ -46,5 +47,12 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public bool IsFlowInConnected { get => _isFlowInConnected; set => SetProperty(ref _isFlowInConnected, value); }
         public bool IsFlowOutConnected { get => _isFlowOutConnected; set => SetProperty(ref _isFlowOutConnected, value); }
+
+        public virtual bool HasNoOutput => false;   // only a Decision has a "No" output
+
+        private bool _isFlowNoConnected;
+        public bool IsFlowNoConnected { get => _isFlowNoConnected; set => SetProperty(ref _isFlowNoConnected, value); }
+
+        public Point FlowNoPoint => new(Location.X + 239, Location.Y + 49.5);
     }
 }
