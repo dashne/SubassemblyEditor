@@ -23,6 +23,12 @@
         <DataTemplate DataType="{x:Type vm:TextNodeVm}">
             <view1:TextNodeView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PropertyNodeVm}">
+            <view1:PropertyNodeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MethodNodeVm}">
+            <view1:MethodNodeView/>
+        </DataTemplate>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 

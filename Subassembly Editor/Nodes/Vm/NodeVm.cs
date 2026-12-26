@@ -33,6 +33,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public virtual string OutputText => Title;
         /// <summary>One line shown when the node is collapsed.</summary>
         public virtual string Summary => "";
+        public virtual string TextFor(PinVm pin) => OutputText;
 
         public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
         public Point FlowOutPoint => new(Location.X + 239, Location.Y + 18.5);

@@ -83,14 +83,15 @@ namespace Subassembly_Editor.Vm
             Connect(p2, p3);
             ConnectData(number.Output, p2.DxPin);
             Nodes.Add(new TextNodeVm { Location = new Point(40, 400) });
+            Nodes.Add(new PropertyNodeVm { Location = new Point(360, 520) });
+            Nodes.Add(new MethodNodeVm { Location = new Point(700, 520) });
         }
 
         public void ConnectData(PinVm from, PinVm to)
         {
             if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
-            if (from.Type != to.Type) return;
-            // a node can only use nodes that come before it in the flow
-            if (from.Node.HasFlow && !IsBefore(from.Node, to.Node)) return;
+            if (!to.Accepts(from.Type)) return;
+            if (Targets(to.Node).Any(t => Sources(from.Node).Any(s => !IsBefore(s, t)))) return;
 
             // text inputs keep many wires; the others keep one
             foreach (var old in DataLinks.Where(l => l.To == to && (to.Type != PinType.Text || l.From == from)).ToList())
@@ -101,6 +102,11 @@ namespace Subassembly_Editor.Vm
 
             RefreshSource(to);
         }
+        private IEnumerable<NodeVm> Sources(NodeVm n) => n.HasFlow
+            ? [n] : DataLinks.Where(l => l.To.Node == n).SelectMany(l => Sources(l.From.Node));
+
+        private IEnumerable<NodeVm> Targets(NodeVm n) => n.HasFlow
+            ? [n] : DataLinks.Where(l => l.From.Node == n).SelectMany(l => Targets(l.To.Node));
 
         private void RemoveData(DataLinkVm wire)
         {
@@ -153,13 +159,25 @@ namespace Subassembly_Editor.Vm
                 RemoveData(wire);
         }
 
-        private void RefreshSource(PinVm to) =>
-            to.Source = string.Join(",", DataLinks.Where(l => l.To == to).Select(l => l.From.Node.OutputText));
+        private void RefreshSource(PinVm to)
+        {
+            var wires = DataLinks.Where(l => l.To == to).ToList();
+            to.IsLiteral = wires.Count > 0 && wires[0].From.Node is TextNodeVm;
+            to.SourceType = wires.Count > 0 ? wires[0].From.Type : null;
+            to.Source = string.Join(",", wires.Select(l => l.From.Node.TextFor(l.From)));
+        }
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (e.PropertyName == nameof(PointNodeVm.AddLink) && sender is PointNodeVm { AddLink: false } point)
+                DisconnectData(point.LinkPin);
+            // a new output type drops the wires that no longer fit
+            if (sender is PropertyNodeVm property && e.PropertyName == nameof(PropertyNodeVm.Property))
+                foreach (var wire in DataLinks.Where(l => l.From == property.Output && !l.To.Accepts(l.From.Type)).ToList())
+                    RemoveData(wire);
+
             if (e.PropertyName != nameof(NodeVm.OutputText)) return;
-            foreach (var wire in DataLinks.Where(l => l.From.Node == sender))
+            foreach (var wire in DataLinks.Where(l => l.From.Node == sender).ToList())
                 RefreshSource(wire.To);
         }
     }
