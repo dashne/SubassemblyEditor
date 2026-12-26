@@ -93,6 +93,19 @@ namespace Subassembly_Editor.Vm
                 redo: () => Nodes.Add(node),
                 undo: () => RemoveNode(node));
         });
+        // the nodes are already moved; only remember it
+        public RelayCommand<Vector> NodesMovedCommand => new(delta =>
+        {
+            var moved = Nodes.Where(n => n.IsSelected).ToList();
+            _history.Add(
+                redo: () => Move(moved, delta),
+                undo: () => Move(moved, -delta));
+        });
+
+        private static void Move(List<NodeVm> nodes, Vector delta)
+        {
+            foreach (var node in nodes) node.Location += delta;
+        }
 
         // "Point P" gives "Point P5" when the highest one is P4
         private string NextTitle(string prefix)

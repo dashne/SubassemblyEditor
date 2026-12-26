@@ -35,6 +35,7 @@ namespace Subassembly_Editor.Controls
         private readonly TranslateTransform _position = new();
 
         private Point? _last;
+        private Point _start;
         private bool _moved;
 
         public NodeContainer() => RenderTransform = _position;
@@ -64,9 +65,10 @@ namespace Subassembly_Editor.Controls
             {
                 Owner.SelectOnly(this);
             }
-            
-            _last = MouseOnCanvas(e);
-            _moved= false;
+
+            _start = MouseOnCanvas(e);
+            _last = _start;
+            _moved = false;
             CaptureMouse();
             
         }
@@ -91,7 +93,15 @@ namespace Subassembly_Editor.Controls
             ReleaseMouseCapture();
         }
 
-        protected override void OnLostMouseCapture(MouseEventArgs e) => _last = null;
+        // the drag is finished: report the total distance one time
+        protected override void OnLostMouseCapture(MouseEventArgs e)
+        {
+            if (_last is { } end && _moved)
+                Owner.MovedCommand?.Execute(end - _start);
+
+            _last = null;
+            _moved = false;
+        }
 
     }
 }

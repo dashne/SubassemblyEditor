@@ -1,10 +1,19 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Subassembly_Editor.Controls
 {
     public class NodeItemsControl : ItemsControl
     {
+        public static readonly DependencyProperty MovedCommandProperty =
+            DependencyProperty.Register(nameof(MovedCommand), typeof(ICommand), typeof(NodeItemsControl));
+
+        public ICommand? MovedCommand
+        {
+            get => (ICommand?)GetValue(MovedCommandProperty);
+            set => SetValue(MovedCommandProperty, value);
+        }
         protected override DependencyObject GetContainerForItemOverride() => new NodeContainer();
 
         protected override bool IsItemItsOwnContainerOverride(object item) => item is NodeContainer;

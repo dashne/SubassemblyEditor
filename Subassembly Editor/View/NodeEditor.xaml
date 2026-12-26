@@ -75,7 +75,9 @@
         </Rectangle>
 
         <controls:NodeItemsControl x:Name="NodesHost" 
-                                   ItemsSource="{Binding Nodes}">
+                                   ItemsSource="{Binding Nodes}"
+                                   MovedCommand="{Binding NodesMovedCommand}"
+                                   >
             
             <controls:NodeItemsControl.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>
