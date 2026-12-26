@@ -1,0 +1,39 @@
+﻿<UserControl x:Class="Subassembly_Editor.Controls.DebugBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" Foreground="White">
+    <UserControl.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="#252A34" CornerRadius="6" Padding="10,5">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#3A4252"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="10" Padding="8">
+        <StackPanel Orientation="Horizontal">
+            <Button Content="◀ Back  F9" Command="{Binding StepBackCommand}"/>
+            <Button Content="Next  F10 ▶" Command="{Binding StepNextCommand}"/>
+            <TextBlock Text="{Binding StepText}" d:Text="Step 3 of 6 · Point P2"
+                       VerticalAlignment="Center" FontWeight="SemiBold" Margin="8,0,16,0"/>
+            <Button Content="■ Stop  Esc" Command="{Binding StopDebugCommand}" Margin="0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

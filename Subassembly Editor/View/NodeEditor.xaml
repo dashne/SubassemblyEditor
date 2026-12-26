@@ -37,7 +37,8 @@
         </DataTemplate>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
-
+    <Grid>
+        
     <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
         <Grid.InputBindings>
             <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
@@ -107,6 +108,9 @@
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsDimmed}" Value="True">
                             <Setter TargetName="Flow" Property="Opacity" Value="0.2"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsTaken}" Value="True">
+                            <Setter TargetName="Flow" Property="Stroke" Value="#2DD4A7"/>
                         </DataTrigger>
                     </DataTemplate.Triggers>
                 </DataTemplate>
@@ -200,4 +204,8 @@
                        Fill="#222DD4A7" Stroke="#2DD4A7" StrokeThickness="1"/>
         </Canvas>
     </Grid>
+        <controls:DebugBar HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"
+                           Visibility="{Binding IsDebugging, Converter={StaticResource Show}}"
+                           d:Visibility="Visible"/>
+        </Grid>
 </UserControl>

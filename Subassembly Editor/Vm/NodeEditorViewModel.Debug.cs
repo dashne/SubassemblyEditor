@@ -8,6 +8,14 @@ namespace Subassembly_Editor.Vm
         private List<NodeVm> _path = [];
         private int _step = -1;
 
+        private readonly List<LinkVm> _taken = [];
+
+        public bool IsDebugging => _step >= 0;
+        public string StepText => _step < 0 ? ""
+            : $"Step {_step + 1} of {_path.Count} · {_path[_step].Title}";
+
+        
+
         public RelayCommand StepNextCommand => new(() =>
         {
             if (_path.Count == 0) _path = BuildPath();
@@ -44,6 +52,14 @@ namespace Subassembly_Editor.Vm
                 _path[i].DebugState = i < step ? DebugState.Done
                     : i == step ? DebugState.Now
                     : DebugState.None;
+            ClearTaken();
+            for (int i = 0; i < step; i++)
+            {
+                var link = Links.First(l => l.From == _path[i] && l.To == _path[i + 1]);
+                link.IsTaken = true;
+                _taken.Add(link);
+            }
+            RefreshBar();
         }
 
         private void StopDebug()
@@ -51,6 +67,18 @@ namespace Subassembly_Editor.Vm
             foreach (var node in _path) node.DebugState = DebugState.None;
             _path = [];
             _step = -1;
+            ClearTaken();
+            RefreshBar();
+        }
+        private void ClearTaken()
+        {
+            foreach (var link in _taken) link.IsTaken = false;
+            _taken.Clear();
+        }
+        private void RefreshBar()
+        {
+            OnPropertyChanged(nameof(IsDebugging));
+            OnPropertyChanged(nameof(StepText));
         }
     }
 }
