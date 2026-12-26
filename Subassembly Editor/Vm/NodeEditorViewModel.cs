@@ -142,6 +142,8 @@ namespace Subassembly_Editor.Vm
                 AddSampleNodes();
 
             _savedText = Serialize();
+            Nodes.CollectionChanged += (_, _) => StopDebug();
+            Links.CollectionChanged += (_, _) => StopDebug();
         }
 
         private void AddSampleNodes()

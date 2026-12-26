@@ -7,11 +7,13 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
+    public enum DebugState { None, Done, Now }
     public class NodeVm : ViewModelBase
     {
         private string _title = "Node";
 
-        
+        private DebugState _debugState;
+        public DebugState DebugState { get => _debugState; set => SetProperty(ref _debugState, value); }
 
         private Point _location;
         private bool _isSelected;
@@ -59,7 +61,7 @@ namespace Subassembly_Editor.Nodes.Vm
         // the values that describe a node (for copy and save)
         public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
             .Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
-                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points"));
+                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points" or "DebugState"));
 
         // a new node of the same type with the same values
         public NodeVm Clone()

@@ -47,6 +47,9 @@
             <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
             <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>
             <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}"/>
+            <KeyBinding Key="F10" Command="{Binding StepNextCommand}"/>
+            <KeyBinding Key="F9" Command="{Binding StepBackCommand}"/>
+            <KeyBinding Key="Escape" Command="{Binding StopDebugCommand}"/>
         </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
