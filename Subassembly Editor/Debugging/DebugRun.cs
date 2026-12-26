@@ -1,0 +1,123 @@
+﻿using SEdit.Core;
+using Subassembly_Editor.Nodes.Vm;
+using System.Globalization;
+using static System.FormattableString;
+
+namespace Subassembly_Editor.Debugging
+{
+    public sealed record DebugStep(NodeVm Node, string Text);
+
+    /// <summary>Runs the flow once with SEdit.Core and keeps what happened at every step.</summary>
+    public sealed class DebugRun
+    {
+        public List<DebugStep> Steps { get; } = [];
+        public string Error { get; private set; } = "";
+
+        public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links)
+        {
+            var run = new DebugRun();
+            var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
+            var core = new List<Node>();
+
+            // 1. turn every node that the flow can reach into a Core node
+            var todo = new Queue<NodeVm>([start]);
+            var seen = new HashSet<NodeVm> { start };
+            while (todo.TryDequeue(out var node))
+            {
+                if (!nodes.TryAdd(Id(node), node))
+                {
+                    run.Error = $"Two nodes are named {Id(node)}";
+                    return run;
+                }
+                core.Add(Convert(node, links));
+
+                foreach (var link in links.Where(l => l.From == node))
+                    if (seen.Add(link.To)) todo.Enqueue(link.To);
+            }
+
+            // 2. run it
+            Result? result;
+            try
+            {
+                result = Executor.Run(new Graph { Entry = Id(start), Nodes = core });
+            }
+            catch (GraphException ex)
+            {
+                result = ex.PartialResult;
+                run.Error = ex.InnerException?.Message ?? ex.Message;
+            }
+            if (result == null) return run;
+
+            // 3. keep what each step made
+            for (int i = 0; i < result.Trace.Count; i++)
+            {
+                string id = result.Trace[i].NodeId;
+                bool failed = run.Error.Length > 0 && i == result.Trace.Count - 1;
+                string? next = i + 1 < result.Trace.Count ? result.Trace[i + 1].NodeId : null;
+
+                string text = failed ? run.Error : core.First(n => n.Id == id) switch
+                {
+                    PointNode => PointText(result, id),
+                    BranchNode { Then: null, Else: null } => "",
+                    BranchNode b => next == b.Then ? "True" : "False",
+                    _ => ""
+                };
+                run.Steps.Add(new DebugStep(nodes[id], text));
+            }
+            return run;
+        }
+
+        // "Point P2" gives "P2"
+        private static string Id(NodeVm node) => node.Title[(node.Title.LastIndexOf(' ') + 1)..];
+
+        private static string PointText(Result result, string id) =>
+            result.Points.LastOrDefault(p => p.Name == id) is { } p ? Invariant($"X {p.X:0.000}   Y {p.Y:0.000}") : "";
+
+        // a wired field gives the wired expression, otherwise the typed text
+        private static string Value(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
+
+        // "-2%" gives "-0.02"; in an expression "%" means remainder, so only a plain number is changed
+        private static string Percent(string text) =>
+            text.Trim() is [.. var number, '%']
+            && double.TryParse(number, CultureInfo.InvariantCulture, out double value)
+                ? Invariant($"{value / 100}")
+                : text;
+
+        private static Node Convert(NodeVm node, IReadOnlyCollection<LinkVm> links)
+        {
+            string? Target(bool isNo) =>
+                links.FirstOrDefault(l => l.From == node && l.IsNo == isNo) is { } wire ? Id(wire.To) : null;
+
+            return node switch
+            {
+                PointNodeVm p => new PointNode
+                {
+                    Id = Id(p),
+                    Next = Target(false),
+                    GeometryType = p.Type,
+                    From = Value(p.FromPin, p.From),
+                    ReferencePoint = p.ReferencePoint,
+                    DestinationPoint = p.DestinationPoint,
+                    ReverseAngleReference = p.ReverseAngle,
+                    InterpolateParameter = p.InterpolateParameter,
+                    // only the fields this type uses: a Slope that is not null changes the type
+                    Dx = p.UsesDx ? Value(p.DxPin, p.Dx) : "0",
+                    Dy = p.UsesDy ? Value(p.DyPin, p.Dy) : "0",
+                    Angle = p.UsesAngle ? Value(p.AnglePin, p.Angle) : null,
+                    Distance = p.UsesDistance ? Value(p.DistancePin, p.Distance) : null,
+                    Slope = p.UsesSlope ? Percent(Value(p.SlopePin, p.Slope)) : null,
+                    Code = Value(p.CodePin, p.Code),
+                    LinkCode = p.AddLink ? Value(p.LinkCodePin, p.LinkCode) : null
+                },
+                DecisionNodeVm d => new BranchNode
+                {
+                    Id = Id(d),
+                    Condition = Value(d.ConditionPin, d.Condition),
+                    Then = Target(false),
+                    Else = Target(true)
+                },
+                _ => throw new NotSupportedException($"{node.Title} cannot be debugged yet")
+            };
+        }
+    }
+}

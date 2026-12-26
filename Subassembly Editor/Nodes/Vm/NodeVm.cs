@@ -7,13 +7,16 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public enum DebugState { None, Done, Now }
+    public enum DebugState { None, Done, Now, Error }
     public class NodeVm : ViewModelBase
     {
         private string _title = "Node";
 
         private DebugState _debugState;
         public DebugState DebugState { get => _debugState; set => SetProperty(ref _debugState, value); }
+
+        private string _debugText = "";
+        public string DebugText { get => _debugText; set => SetProperty(ref _debugText, value); }
 
         private Point _location;
         private bool _isSelected;

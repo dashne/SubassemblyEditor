@@ -1,80 +1,89 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using Subassembly_Editor.Debugging;
+using Subassembly_Editor.Nodes.Vm;
 using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
 {
     public partial class NodeEditorViewModel
     {
-        private List<NodeVm> _path = [];
+        private DebugRun? _run;
         private int _step = -1;
-
         private readonly List<LinkVm> _taken = [];
-
-        public bool IsDebugging => _step >= 0;
-        public string StepText => _step < 0 ? ""
-            : $"Step {_step + 1} of {_path.Count} · {_path[_step].Title}";
-
-        
 
         public RelayCommand StepNextCommand => new(() =>
         {
-            if (_path.Count == 0) _path = BuildPath();
-            ShowStep(Math.Min(_step + 1, _path.Count - 1));
+            if (_run == null)
+            {
+                var start = FindStart();
+                if (start == null) return;
+                _run = DebugRun.Start(start, Links);
+            }
+            ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
         });
 
         public RelayCommand StepBackCommand => new(() => ShowStep(Math.Max(_step - 1, 0)));
 
         public RelayCommand StopDebugCommand => new(StopDebug);
 
-        // the flow nodes in the order they run
-        private List<NodeVm> BuildPath()
-        {
-            // a start node has a wire going out and none coming in; a selected one wins
-            var node = Nodes.Where(n => Links.Any(l => l.From == n) && !Links.Any(l => l.To == n))
-                .OrderByDescending(n => n.IsSelected)
-                .FirstOrDefault();
+        public bool IsDebugging => _run != null;
 
-            var path = new List<NodeVm>();
-            while (node != null)
-            {
-                path.Add(node);
-                // for now a Decision always takes the first (True) output
-                node = Links.FirstOrDefault(l => l.From == node && !l.IsNo)?.To;
-            }
-            return path;
-        }
+        public string StepText => _run switch
+        {
+            null => "",
+            { Steps.Count: 0 } => _run.Error,
+            _ when _step < 0 => "",
+            _ => $"Step {_step + 1} of {_run.Steps.Count} · {_run.Steps[_step].Node.Title}"
+        };
+
+        // a start node has a wire going out and none coming in; a selected one wins
+        private NodeVm? FindStart() => Nodes
+            .Where(n => Links.Any(l => l.From == n) && !Links.Any(l => l.To == n))
+            .OrderByDescending(n => n.IsSelected)
+            .FirstOrDefault();
 
         private void ShowStep(int step)
         {
-            if (_path.Count == 0) return;
+            if (_run == null) return;
+            if (_run.Steps.Count == 0) { RefreshBar(); return; }   // only an error to show
+            ClearMarks();
             _step = step;
-            for (int i = 0; i < _path.Count; i++)
-                _path[i].DebugState = i < step ? DebugState.Done
-                    : i == step ? DebugState.Now
-                    : DebugState.None;
-            ClearTaken();
-            for (int i = 0; i < step; i++)
+
+            for (int i = 0; i <= step; i++)
             {
-                var link = Links.First(l => l.From == _path[i] && l.To == _path[i + 1]);
-                link.IsTaken = true;
-                _taken.Add(link);
+                var (node, text) = _run.Steps[i];
+                bool failed = _run.Error.Length > 0 && i == _run.Steps.Count - 1;
+                node.DebugState = failed ? DebugState.Error : i == step ? DebugState.Now : DebugState.Done;
+                node.DebugText = text;
+
+                // the wire that brought us to this node
+                if (i > 0 && Links.FirstOrDefault(l => l.From == _run.Steps[i - 1].Node && l.To == node) is { } link)
+                {
+                    link.IsTaken = true;
+                    _taken.Add(link);
+                }
             }
             RefreshBar();
+        }
+
+        private void ClearMarks()
+        {
+            foreach (var step in _run?.Steps ?? [])
+            {
+                step.Node.DebugState = DebugState.None;
+                step.Node.DebugText = "";
+            }
+            foreach (var link in _taken) link.IsTaken = false;
+            _taken.Clear();
         }
 
         private void StopDebug()
         {
-            foreach (var node in _path) node.DebugState = DebugState.None;
-            _path = [];
+            ClearMarks();
+            _run = null;
             _step = -1;
-            ClearTaken();
             RefreshBar();
         }
-        private void ClearTaken()
-        {
-            foreach (var link in _taken) link.IsTaken = false;
-            _taken.Clear();
-        }
+
         private void RefreshBar()
         {
             OnPropertyChanged(nameof(IsDebugging));

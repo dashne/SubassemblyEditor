@@ -144,15 +144,15 @@
                     <!-- the two outputs of a Decision -->
                     <StackPanel x:Name="Outputs" Visibility="Collapsed">
                         <Grid Height="26">
-                            <TextBlock Text="Yes" Foreground="#6EE787" Margin="0,0,14,0"
+                            <TextBlock Text="True" Foreground="#6EE787" Margin="0,0,14,0"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            <Ellipse x:Name="FlowYes" Tag="FlowOut" Width="15" Height="15" Stroke="White" StrokeThickness="2"
+                            <Ellipse x:Name="FlowTrue" Tag="FlowOut" Width="15" Height="15" Stroke="White" StrokeThickness="2"
                                      Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid Height="26">
-                            <TextBlock Text="No" Foreground="#FF7B7B" Margin="0,0,14,0"
+                            <TextBlock Text="False" Foreground="#FF7B7B" Margin="0,0,14,0"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            <Ellipse x:Name="FlowNo" Tag="FlowNo" Width="15" Height="15" Stroke="White" StrokeThickness="2"
+                            <Ellipse x:Name="FlowFalse" Tag="FlowNo" Width="15" Height="15" Stroke="White" StrokeThickness="2"
                                      Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
@@ -163,6 +163,8 @@
 
                     <!-- body: whatever each node puts inside -->
                     <ContentPresenter x:Name="Body" Margin="10,4,10,10"/>
+                    <TextBlock x:Name="Values" Text="{Binding DebugText}" Foreground="#FFD24A"
+                               Margin="12,0,12,8" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
             <ControlTemplate.Triggers>
@@ -171,7 +173,7 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFlowOutConnected}" Value="True">
                     <Setter TargetName="FlowOut" Property="Fill" Value="White"/>
-                    <Setter TargetName="FlowYes" Property="Fill" Value="White"/>
+                    <Setter TargetName="FlowTrue" Property="Fill" Value="White"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="False">
                     <Setter TargetName="Body" Property="Visibility" Value="Collapsed"/>
@@ -191,6 +193,13 @@
                         </Setter.Value>
                     </Setter>
                 </DataTrigger>
+                <DataTrigger Binding="{Binding DebugText}" Value="">
+                    <Setter TargetName="Values" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DebugState}" Value="Error">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="#FF5C5C"/>
+                    <Setter TargetName="Values" Property="Foreground" Value="#FF5C5C"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding HasFlow}" Value="False">
                     <Setter TargetName="FlowIn" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="FlowOut" Property="Visibility" Value="Collapsed"/>
@@ -200,7 +209,7 @@
                     <Setter TargetName="FlowOut" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFlowNoConnected}" Value="True">
-                    <Setter TargetName="FlowNo" Property="Fill" Value="White"/>
+                    <Setter TargetName="FlowFalse" Property="Fill" Value="White"/>
                 </DataTrigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
