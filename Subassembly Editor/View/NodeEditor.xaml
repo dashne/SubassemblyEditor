@@ -47,6 +47,17 @@
         </b:Interaction.Behaviors>
 
         <Rectangle>
+            <Rectangle.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Point" Command="{Binding AddNodeCommand}" CommandParameter="Point"/>
+                    <MenuItem Header="Number" Command="{Binding AddNodeCommand}" CommandParameter="Number"/>
+                    <MenuItem Header="Text" Command="{Binding AddNodeCommand}" CommandParameter="Text"/>
+                    <Separator/>
+                    <MenuItem Header="Property" Command="{Binding AddNodeCommand}" CommandParameter="Property"/>
+                    <MenuItem Header="Method" Command="{Binding AddNodeCommand}" CommandParameter="Method"/>
+                    <MenuItem Header="Math" Command="{Binding AddNodeCommand}" CommandParameter="Math"/>
+                </ContextMenu>
+            </Rectangle.ContextMenu>
             <Rectangle.Fill>
                 <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
                     <DrawingBrush.Transform>

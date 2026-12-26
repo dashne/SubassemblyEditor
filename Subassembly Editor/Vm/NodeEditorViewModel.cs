@@ -63,6 +63,39 @@ namespace Subassembly_Editor.Vm
             RefreshFlowPins();
         });
 
+        // where the right-click happened (canvas position)
+        public Point MenuPoint { get; set; }
+
+        public RelayCommand<string> AddNodeCommand => new(kind =>
+        {
+            NodeVm node = kind switch
+            {
+                "Point" => new PointNodeVm { Title = NextTitle("Point P") },
+                "Number" => new NumberNodeVm { Title = NextTitle("Number N") },
+                "Text" => new TextNodeVm { Title = NextTitle("Text T") },
+                "Property" => new PropertyNodeVm(),
+                "Method" => new MethodNodeVm(),
+                _ => new MathNodeVm()
+            };
+            node.Location = MenuPoint;
+
+            // select only the new node
+            foreach (var other in Nodes) other.IsSelected = false;
+            node.IsSelected = true;
+
+            Nodes.Add(node);
+        });
+
+        // "Point P" gives "Point P5" when the highest one is P4
+        private string NextTitle(string prefix)
+        {
+            int last = 0;
+            foreach (var node in Nodes)
+                if (node.Title.StartsWith(prefix) && int.TryParse(node.Title[prefix.Length..], out int n))
+                    last = Math.Max(last, n);
+            return prefix + (last + 1);
+        }
+
         public NodeEditorViewModel()
         {
             Nodes.CollectionChanged += (_, e) =>

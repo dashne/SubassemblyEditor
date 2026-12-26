@@ -92,7 +92,7 @@ namespace Subassembly_Editor.Behaviors
         private void OnRightDown(object sender, MouseButtonEventArgs e)
         {
             if (Vm is null) return;
-
+            Vm.MenuPoint = ToCanvas(e);
             // data pin: field dot or output ring
             if (e.OriginalSource is DependencyObject source && PinAnchor.GetPin(source) is { } pin)
             {
