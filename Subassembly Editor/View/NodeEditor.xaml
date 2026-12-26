@@ -125,7 +125,12 @@
                         <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                             <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
                         </DataTrigger>
+                        <DataTrigger Binding="{Binding IsValid}" Value="False">
+                            <Setter TargetName="Line" Property="Stroke" Value="#FF5C5C"/>
+                            <Setter TargetName="Line" Property="StrokeDashArray" Value="6 3"/>
+                        </DataTrigger>
                     </DataTemplate.Triggers>
+                    
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

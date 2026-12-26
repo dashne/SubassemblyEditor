@@ -95,7 +95,7 @@ namespace Subassembly_Editor.Vm
             if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
             if (!to.Accepts(from.Type)) return;
             if (!to.Node.HasFlow && DependsOn(from.Node, to.Node)) return;
-            if (Targets(to.Node).Any(t => Sources(from.Node).Any(s => !IsBefore(s, t)))) return;
+            if (!IsInOrder(from.Node, to.Node)) return;
 
             // text inputs keep many wires; the others keep one
             foreach (var old in DataLinks.Where(l => l.To == to && (to.Type != PinType.Text || l.From == from)).ToList())
@@ -105,6 +105,7 @@ namespace Subassembly_Editor.Vm
             from.IsConnected = to.IsConnected = true;
 
             RefreshSource(to);
+            ValidateData();
         }
         // true if 'node' already gets a value from 'other', directly or through other value nodes
         private bool DependsOn(NodeVm node, NodeVm other) => DataLinks.Any(l => l.To.Node == node
@@ -122,6 +123,7 @@ namespace Subassembly_Editor.Vm
             wire.From.IsConnected = DataLinks.Any(l => l.From == wire.From);
 
             RefreshSource(wire.To);
+            ValidateData();
         }
 
         private bool IsBefore(NodeVm first, NodeVm later)
@@ -130,7 +132,15 @@ namespace Subassembly_Editor.Vm
                 if (n == later) return true;
             return false;
         }
+        // every flow node that gives the value must be before every flow node that uses it
+        private bool IsInOrder(NodeVm from, NodeVm to) =>
+            Targets(to).All(t => Sources(from).All(s => IsBefore(s, t)));
 
+        private void ValidateData()
+        {
+            foreach (var wire in DataLinks)
+                wire.IsValid = IsInOrder(wire.From.Node, wire.To.Node);
+        }
         public void Connect(NodeVm from, NodeVm to)
         {
             // refuse loops: follow the flow from 'to'; it must not reach 'from'
@@ -158,6 +168,7 @@ namespace Subassembly_Editor.Vm
                 node.IsFlowOutConnected = Links.Any(l => l.From == node);
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
+            ValidateData();
         }
 
         public void DisconnectData(PinVm pin)
