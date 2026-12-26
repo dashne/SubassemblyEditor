@@ -43,6 +43,9 @@
             <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
             <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}"/>
             <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}"/>
+            <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
+            <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
+            <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>
         </Grid.InputBindings>
         <b:Interaction.Behaviors>
             <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>

@@ -60,6 +60,7 @@ namespace Subassembly_Editor.Behaviors
 
         private void OnMove(object sender, MouseEventArgs e)
         {
+            if (Vm != null) Vm.MousePoint = ToCanvas(e);
             if (Vm is { IsWiring: true } or { IsDataWiring: true }) Vm.PendingEnd = ToCanvas(e);
         }
 

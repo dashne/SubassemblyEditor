@@ -8,7 +8,7 @@ using WPFLib.CustomClasses;
 
 namespace Subassembly_Editor.Vm
 {
-    public class NodeEditorViewModel : ViewModelBase
+    public partial class NodeEditorViewModel : ViewModelBase
     {
         private Matrix _viewMatrix;
         private Rect _selectionBox;
@@ -118,10 +118,10 @@ namespace Subassembly_Editor.Vm
         }
 
         // "Point P" gives "Point P5" when the highest one is P4
-        private string NextTitle(string prefix)
+        private string NextTitle(string prefix, IEnumerable<NodeVm>? more = null)
         {
             int last = 0;
-            foreach (var node in Nodes)
+            foreach (var node in Nodes.Concat(more ?? []))
                 if (node.Title.StartsWith(prefix) && int.TryParse(node.Title[prefix.Length..], out int n))
                     last = Math.Max(last, n);
             return prefix + (last + 1);

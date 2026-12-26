@@ -55,5 +55,22 @@ namespace Subassembly_Editor.Nodes.Vm
 
         
         public Point FlowNoPoint => new(Location.X + 239, Location.Y + 74.5);
+
+        // a new node of the same type with the same values
+        public NodeVm Clone()
+        {
+            var copy = (NodeVm)Activator.CreateInstance(GetType())!;
+            foreach (var p in GetType().GetProperties())
+                if (p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
+                        or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points"))
+                    p.SetValue(copy, p.GetValue(this));
+            return copy;
+        }
+
+        // my pin that matches a pin of the original node
+        public PinVm SamePin(PinVm other) =>
+            (PinVm)GetType().GetProperties()
+                .First(p => p.PropertyType == typeof(PinVm) && p.GetValue(other.Node) == other)
+                .GetValue(this)!;
     }
 }

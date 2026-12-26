@@ -158,8 +158,5 @@ namespace Subassembly_Editor.Nodes.Vm
         }
         public override string OutputText => Title.Replace("Point ", "");
         public override string TextFor(PinVm pin) => pin == LinkPin ? "L" + Title.Replace("Point P", "") : OutputText;
-
-        // each Point gets the list of points that are on every path before it
-        
     }
 }
