@@ -7,7 +7,10 @@ namespace Subassembly_Editor.Vm
     public partial class NodeEditorViewModel
     {
         private sealed record NodeData(string Type, Dictionary<string, JsonElement> Values);
-        private sealed record GraphData(int Version, List<NodeData> Nodes);
+        private sealed record FlowData(int From, int To, bool IsNo);
+        private sealed record WireData(int From, string FromPin, int To, string ToPin);
+        private sealed record GraphData(int Version, List<NodeData> Nodes,
+                                        List<FlowData>? Flow, List<WireData>? Wires);
 
         public string? FilePath { get; private set; }   // the file we are working on
 
@@ -19,26 +22,39 @@ namespace Subassembly_Editor.Vm
                     p => p.Name,
                     p => JsonSerializer.SerializeToElement(p.GetValue(node), p.PropertyType)))).ToList();
 
+            // a wire stores the NUMBER of each node in the list
+            var flow = Links.Select(l => new FlowData(
+                Nodes.IndexOf(l.From), Nodes.IndexOf(l.To), l.IsNo)).ToList();
+
+            var wires = DataLinks.Select(w => new WireData(
+                Nodes.IndexOf(w.From.Node), w.From.Node.PinName(w.From),
+                Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
+
             var options = new JsonSerializerOptions { WriteIndented = true };
-            File.WriteAllText(path, JsonSerializer.Serialize(new GraphData(1, nodes), options));
+            File.WriteAllText(path, JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires), options));
             FilePath = path;
         }
+
         public void Load(string path)
         {
             var graph = JsonSerializer.Deserialize<GraphData>(File.ReadAllText(path))
                         ?? throw new InvalidDataException("The file is empty.");
 
-            // build all nodes FIRST: if the file is bad, your graph stays as it is
-            var loaded = graph.Nodes.Select(CreateNode).ToList();
+            // build everything FIRST: if the file is bad, your graph stays as it is
+            var nodes = graph.Nodes.Select(CreateNode).ToList();
+            var flow = (graph.Flow ?? [])
+                .Select(f => new LinkVm(nodes[f.From], nodes[f.To], f.IsNo)).ToList();
+            var wires = (graph.Wires ?? [])
+                .Select(w => (new DataLinkVm(nodes[w.From].Pin(w.FromPin), nodes[w.To].Pin(w.ToPin)), int.MaxValue))
+                .ToList();
 
             Links.Clear();
             DataLinks.Clear();
             Nodes.Clear();
-            foreach (var node in loaded) Nodes.Add(node);
+            Restore(nodes, flow, wires);   // the same method that undo uses
 
-            _history.Clear();   // no undo back into the old graph
+            _history.Clear();
             FilePath = path;
-            RefreshFlowPins();
         }
 
         private static NodeVm CreateNode(NodeData data)

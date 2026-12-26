@@ -70,10 +70,14 @@ namespace Subassembly_Editor.Nodes.Vm
             return copy;
         }
 
+        private IEnumerable<PropertyInfo> PinProperties() =>
+            GetType().GetProperties().Where(p => p.PropertyType == typeof(PinVm));
+
+        public string PinName(PinVm pin) => PinProperties().First(p => Equals(p.GetValue(this), pin)).Name;
+
+        public PinVm Pin(string name) => (PinVm)PinProperties().First(p => p.Name == name).GetValue(this)!;
+
         // my pin that matches a pin of the original node
-        public PinVm SamePin(PinVm other) =>
-            (PinVm)GetType().GetProperties()
-                .First(p => p.PropertyType == typeof(PinVm) && p.GetValue(other.Node) == other)
-                .GetValue(this)!;
+        public PinVm SamePin(PinVm other) => Pin(other.Node.PinName(other));
     }
 }
