@@ -81,37 +81,6 @@
             </Rectangle.Fill>
         </Rectangle>
 
-        <controls:NodeItemsControl x:Name="NodesHost" 
-                                   ItemsSource="{Binding Nodes}"
-                                   MovedCommand="{Binding NodesMovedCommand}"
-                                   >
-            
-            <controls:NodeItemsControl.RenderTransform>
-                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-            </controls:NodeItemsControl.RenderTransform>
-
-            <controls:NodeItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <Canvas/>
-                </ItemsPanelTemplate>
-            </controls:NodeItemsControl.ItemsPanel>
-
-            <controls:NodeItemsControl.ItemContainerStyle>
-                <Style TargetType="controls:NodeContainer">
-                    <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
-                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                </Style>
-            </controls:NodeItemsControl.ItemContainerStyle>
-
-            <!-- Visuals only: no drag code here --><!--
-            <controls:NodeItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <controls:NodeCard>
-                        <TextBlock Text="Body"/>
-                    </controls:NodeCard>
-                </DataTemplate>
-            </controls:NodeItemsControl.ItemTemplate>-->
-        </controls:NodeItemsControl>
         <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
             <ItemsControl.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>
@@ -124,7 +93,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
-                                   Stroke="White" StrokeThickness="3"/>
+                           Stroke="White" StrokeThickness="3"/>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsNo}" Value="True">
                             <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
@@ -145,7 +114,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
-                                   Stroke="{Binding From.Color}" StrokeThickness="2"/>
+                           Stroke="{Binding From.Color}" StrokeThickness="2"/>
                     <DataTemplate.Triggers>
                         <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                             <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
@@ -155,10 +124,48 @@
                             <Setter TargetName="Line" Property="StrokeDashArray" Value="6 3"/>
                         </DataTrigger>
                     </DataTemplate.Triggers>
-                    
+
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <controls:NodeItemsControl x:Name="NodesHost" 
+                                   ItemsSource="{Binding Nodes}"
+                                   MovedCommand="{Binding NodesMovedCommand}"
+                                   >
+            
+            <controls:NodeItemsControl.RenderTransform>
+                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+            </controls:NodeItemsControl.RenderTransform>
+
+            <controls:NodeItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </controls:NodeItemsControl.ItemsPanel>
+
+            <controls:NodeItemsControl.ItemContainerStyle>
+                <Style TargetType="controls:NodeContainer">
+                    <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
+                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Panel.ZIndex" Value="1"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+                
+            </controls:NodeItemsControl.ItemContainerStyle>
+
+            <!-- Visuals only: no drag code here --><!--
+            <controls:NodeItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <controls:NodeCard>
+                        <TextBlock Text="Body"/>
+                    </controls:NodeCard>
+                </DataTemplate>
+            </controls:NodeItemsControl.ItemTemplate>-->
+        </controls:NodeItemsControl>
         <Canvas IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <MatrixTransform Matrix="{Binding ViewMatrix}"/>
