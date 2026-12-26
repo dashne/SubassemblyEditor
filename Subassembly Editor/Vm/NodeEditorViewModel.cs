@@ -85,12 +85,16 @@ namespace Subassembly_Editor.Vm
             Nodes.Add(new TextNodeVm { Location = new Point(40, 400) });
             Nodes.Add(new PropertyNodeVm { Location = new Point(360, 520) });
             Nodes.Add(new MethodNodeVm { Location = new Point(700, 520) });
+            Nodes.Add(new PropertyNodeVm { Location = new Point(360, 720) });
+            Nodes.Add(new MathNodeVm { Location = new Point(40, 620) });
+            Nodes.Add(new MathNodeVm { Location = new Point(700, 720) });
         }
 
         public void ConnectData(PinVm from, PinVm to)
         {
             if (!from.IsOutput || to.IsOutput || from.Node == to.Node) return;
             if (!to.Accepts(from.Type)) return;
+            if (!to.Node.HasFlow && DependsOn(from.Node, to.Node)) return;
             if (Targets(to.Node).Any(t => Sources(from.Node).Any(s => !IsBefore(s, t)))) return;
 
             // text inputs keep many wires; the others keep one
@@ -102,6 +106,9 @@ namespace Subassembly_Editor.Vm
 
             RefreshSource(to);
         }
+        // true if 'node' already gets a value from 'other', directly or through other value nodes
+        private bool DependsOn(NodeVm node, NodeVm other) => DataLinks.Any(l => l.To.Node == node
+            && (l.From.Node == other || (!l.From.Node.HasFlow && DependsOn(l.From.Node, other))));
         private IEnumerable<NodeVm> Sources(NodeVm n) => n.HasFlow
             ? [n] : DataLinks.Where(l => l.To.Node == n).SelectMany(l => Sources(l.From.Node));
 
