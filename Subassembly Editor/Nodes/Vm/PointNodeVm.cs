@@ -16,6 +16,14 @@ namespace Subassembly_Editor.Nodes.Vm
             FromPin = new(this, type: PinType.Point);
             CodePin = new(this, type: PinType.Text);
             LinkCodePin = new(this, type: PinType.Text);
+
+            // refresh the collapsed text when a wired value changes
+            foreach (var pin in new[] { FromPin, AnglePin, SlopePin, DistancePin, DxPin, DyPin })
+                pin.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName is nameof(PinVm.Source) or nameof(PinVm.IsConnected))
+                        OnPropertyChanged(nameof(Summary));
+                };
         }
 
         public PinVm DxPin { get; }
@@ -81,18 +89,19 @@ namespace Subassembly_Editor.Nodes.Vm
                                    or "Slope and Delta X" or "Slope to Surface";
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
                                    or "Slope and Delta Y";
-
+        // wired field: show the wired value; otherwise the typed value
+        private static string Shown(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
         public override string Summary
         {
             get
             {
                 var parts = new List<string>();
-                if (UsesAngle) parts.Add($"∠ {Angle}");
-                if (UsesSlope) parts.Add($"slope {Slope}");
-                if (UsesDistance) parts.Add($"dist {Distance}");
-                if (UsesDx) parts.Add($"Δx {Dx}");
-                if (UsesDy) parts.Add($"Δy {Dy}");
-                return $"from {From} · {string.Join(", ", parts)}";
+                if (UsesAngle) parts.Add($"∠ {Shown(AnglePin, Angle)}");
+                if (UsesSlope) parts.Add($"slope {Shown(SlopePin, Slope)}");
+                if (UsesDistance) parts.Add($"dist {Shown(DistancePin, Distance)}");
+                if (UsesDx) parts.Add($"Δx {Shown(DxPin, Dx)}");
+                if (UsesDy) parts.Add($"Δy {Shown(DyPin, Dy)}");
+                return $"from {Shown(FromPin, From)} · {string.Join(", ", parts)}";
             }
         }
         public override string OutputText => Title.Replace("Point ", "");
