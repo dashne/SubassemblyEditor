@@ -5,7 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:Subassembly_Editor.Vm"
         xmlns:view="clr-namespace:Subassembly_Editor.View"
+        xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
         mc:Ignorable="d"
+        Background="#14171D"
         Title="MainWindow" Height="600" Width="1200">
     <Window.DataContext>
         <vm:MainWindowViewModel/>
@@ -16,15 +18,15 @@
             <ColumnDefinition Width="5"/>
             <ColumnDefinition Width="*" MinWidth="320"/>
         </Grid.ColumnDefinitions>
-
-        <GridSplitter Grid.Column="1" Width="5" Background="LightGray"/>
+        <controls:ParameterPanel Grid.Column="0" DataContext="{Binding NodeEditor}"/>
+        <GridSplitter Grid.Column="1" Width="5" Background="#2C313B"/>
         <Grid Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="5"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <GridSplitter Grid.Row="1" Background="LightGray" Height="5" HorizontalAlignment="Stretch"/>
+            <GridSplitter Grid.Row="1" Background="#2C313B" Height="5" HorizontalAlignment="Stretch"/>
             <view:NodeEditor Grid.Row="2" DataContext="{Binding NodeEditor}"/>
         </Grid>
         

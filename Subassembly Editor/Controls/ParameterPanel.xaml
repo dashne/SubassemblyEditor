@@ -4,7 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
-             mc:Ignorable="d" Width="240" Foreground="White"
+             mc:Ignorable="d" d:DesignWidth="320" Foreground="White"
              d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
     <UserControl.Resources>
         <!-- one part of the three-way switch -->
@@ -33,7 +33,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="10" Padding="12">
+    <Border Background="#1A1D24" Padding="12">
         <StackPanel>
             <TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>
 
