@@ -55,8 +55,18 @@ namespace Subassembly_Editor.Vm
 
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
-            foreach (var node in Nodes.Where(n => n.IsSelected).ToList())
-                RemoveNode(node);
+            var doomed = Nodes.Where(n => n.IsSelected).ToList();
+            if (doomed.Count == 0) return;
+
+            // remember the wires BEFORE they are removed
+            var flow = Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList();
+            var data = DataLinks.Select((wire, index) => (wire, index))
+                .Where(x => doomed.Contains(x.wire.From.Node) || doomed.Contains(x.wire.To.Node))
+                .ToList();
+
+            _history.Do(
+                redo: () => { foreach (var node in doomed) RemoveNode(node); },
+                undo: () => Restore(doomed, flow, data));
         });
 
         // where the right-click happened (canvas position)
@@ -240,6 +250,21 @@ namespace Subassembly_Editor.Vm
                 RemoveData(wire);
             Nodes.Remove(node);
             RefreshFlowPins();
+        }
+        private void Restore(List<NodeVm> nodes, List<LinkVm> flow, List<(DataLinkVm Wire, int Index)> data)
+        {
+            foreach (var node in nodes) Nodes.Add(node);
+            foreach (var link in flow) Links.Add(link);
+
+            // put each data wire back in its old place
+            foreach (var (wire, index) in data)
+            {
+                DataLinks.Insert(Math.Min(index, DataLinks.Count), wire);
+                wire.From.IsConnected = wire.To.IsConnected = true;
+            }
+            foreach (var (wire, _) in data) RefreshSource(wire.To);
+
+            RefreshFlowPins();   // this also checks the data wires
         }
     }
 }
