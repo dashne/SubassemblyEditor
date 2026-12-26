@@ -46,9 +46,23 @@
             }
         }
 
-        // brackets keep the order of calculation: (P2.X + 1) * 2
-        private static string Group(string text) => text.Contains(' ') ? $"({text})" : text;
+        // brackets keep the order of calculation: (P1.X+1) * 2
+        private static string Group(string text) => HasOperator(text) ? $"({text})" : text;
 
+        // true if there is a math sign or a space outside brackets
+        private static bool HasOperator(string text)
+        {
+            int depth = 0;   // how many brackets we are inside
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '(') depth++;
+                else if (c == ')') depth--;
+                else if (depth == 0 && ("+*/^<>=& ".Contains(c) || (c == '-' && i > 0)))
+                    return true;
+            }
+            return false;
+        }
         private void Refresh()
         {
             OnPropertyChanged(nameof(OutputText));
