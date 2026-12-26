@@ -1,0 +1,54 @@
+﻿<UserControl x:Class="Subassembly_Editor.Controls.ParameterPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:root="clr-namespace:Subassembly_Editor.Vm"
+             mc:Ignorable="d" Width="240" Foreground="White"
+             d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <!-- one part of the three-way switch -->
+        <Style x:Key="Segment" TargetType="RadioButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="#9AA3B2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="0,5">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
+                                <Setter Property="Foreground" Value="#0F1115"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="10" Padding="12">
+        <StackPanel>
+            <TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+            <!-- Side: built in, only the value changes -->
+            <DockPanel Margin="0,0,0,6">
+                <TextBlock DockPanel.Dock="Right" Text="🔒" Opacity="0.6" ToolTip="Built-in parameter"/>
+                <TextBlock Text="Side" FontWeight="SemiBold"/>
+            </DockPanel>
+            <Border Background="#252A34" CornerRadius="7" Padding="2">
+                <UniformGrid Rows="1">
+                    <RadioButton Style="{StaticResource Segment}" Content="None" IsChecked="{Binding Side.IsNone}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="Right" IsChecked="{Binding Side.IsRight}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="Left" IsChecked="{Binding Side.IsLeft}"/>
+                </UniformGrid>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

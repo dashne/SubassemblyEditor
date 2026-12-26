@@ -1,4 +1,5 @@
 ﻿using Subassembly_Editor.Nodes.Vm;
+using Subassembly_Editor.Parameters;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
@@ -22,6 +23,7 @@ namespace Subassembly_Editor.Vm
         public bool IsBoxSelecting { get => _isBoxSelecting; set => SetProperty(ref _isBoxSelecting, value); }
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
+        public SideVm Side { get; } = new();
         public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
 
@@ -144,6 +146,7 @@ namespace Subassembly_Editor.Vm
             _savedText = Serialize();
             Nodes.CollectionChanged += (_, _) => StopDebug();
             Links.CollectionChanged += (_, _) => StopDebug();
+            Side.PropertyChanged += (_, _) => StopDebug();
         }
 
         private void AddSampleNodes()

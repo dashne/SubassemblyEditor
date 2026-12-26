@@ -207,6 +207,7 @@
         <controls:DebugBar HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"
                            Visibility="{Binding IsDebugging, Converter={StaticResource Show}}"
                            d:Visibility="Visible"/>
+        <controls:ParameterPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,70,0,0"/>
         <controls:DebugPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,70,12,0"
                              Visibility="{Binding IsDebugging, Converter={StaticResource Show}}"
                              d:Visibility="Visible"/>

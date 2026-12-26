@@ -16,7 +16,7 @@ namespace Subassembly_Editor.Vm
             {
                 var start = FindStart();
                 if (start == null) return;
-                _run = DebugRun.Start(start, Links);
+                _run = DebugRun.Start(start, Links, Side.Value);
             }
             ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
         });

@@ -64,7 +64,7 @@ namespace Subassembly_Editor.Nodes.Vm
         // the values that describe a node (for copy and save)
         public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
             .Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
-                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points" or "DebugState"));
+                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points" or "DebugState" or "DebugText"));
 
         // a new node of the same type with the same values
         public NodeVm Clone()

@@ -1,4 +1,5 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using SEdit.Core;
+using Subassembly_Editor.Nodes.Vm;
 using System.IO;
 using System.Text.Json;
 
@@ -10,7 +11,7 @@ namespace Subassembly_Editor.Vm
         private sealed record FlowData(int From, int To, bool IsNo);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
         private sealed record GraphData(int Version, List<NodeData> Nodes,
-                                        List<FlowData>? Flow, List<WireData>? Wires);
+                                                    List<FlowData>? Flow, List<WireData>? Wires, string? Side = null);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -23,6 +24,7 @@ namespace Subassembly_Editor.Vm
             DataLinks.Clear();
             Nodes.Clear();
             _history.Clear();
+            Side.Value = SASide.None;
             FilePath = null;
             _savedText = Serialize();
         }
@@ -50,6 +52,7 @@ namespace Subassembly_Editor.Vm
 
             New();
             Restore(nodes, flow, wires);
+            Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
             FilePath = path;
             _savedText = Serialize();
         }
@@ -71,7 +74,7 @@ namespace Subassembly_Editor.Vm
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
             var options = new JsonSerializerOptions { WriteIndented = true };
-            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires), options);
+            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString()), options);
         }
 
         private static NodeVm CreateNode(NodeData data)

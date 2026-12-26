@@ -13,7 +13,7 @@ namespace Subassembly_Editor.Debugging
         public List<DebugStep> Steps { get; } = [];
         public string Error { get; private set; } = "";
 
-        public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links)
+        public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links, SASide side)
         {
             var run = new DebugRun();
             var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
@@ -39,7 +39,12 @@ namespace Subassembly_Editor.Debugging
             Result? result;
             try
             {
-                result = Executor.Run(new Graph { Entry = Id(start), Nodes = core });
+                result = Executor.Run(new Graph
+                {
+                    Entry = Id(start), 
+                    Nodes = core,
+                    Parameters = [Parameter.CreateSide(side)]
+                });
             }
             catch (GraphException ex)
             {
