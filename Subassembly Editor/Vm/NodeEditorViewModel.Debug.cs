@@ -35,6 +35,16 @@ namespace Subassembly_Editor.Vm
             _ => $"Step {_step + 1} of {_run.Steps.Count} · {_run.Steps[_step].Node.Title}"
         };
 
+        // the points made up to the current step
+        public IReadOnlyList<DebugValue> DebugValues => _run == null || _step < 0 ? [] :
+        [
+            new DebugValue("Origin", "X 0.000   Y 0.000"),
+            .. _run.Steps.Take(_step + 1)
+                .Select((step, i) => (step, i))
+                .Where(x => x.step.Node is PointNodeVm && x.step.Node.DebugState != DebugState.Error)
+                .Select(x => new DebugValue(x.step.Node.OutputText, x.step.Text, x.i == _step))
+        ];
+
         // a start node has a wire going out and none coming in; a selected one wins
         private NodeVm? FindStart() => Nodes
             .Where(n => Links.Any(l => l.From == n) && !Links.Any(l => l.To == n))
@@ -88,6 +98,7 @@ namespace Subassembly_Editor.Vm
         {
             OnPropertyChanged(nameof(IsDebugging));
             OnPropertyChanged(nameof(StepText));
+            OnPropertyChanged(nameof(DebugValues));
         }
     }
 }
