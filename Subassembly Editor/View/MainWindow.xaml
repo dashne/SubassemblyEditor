@@ -28,7 +28,17 @@
                 <ColumnDefinition Width="5"/>
                 <ColumnDefinition Width="*" MinWidth="320"/>
             </Grid.ColumnDefinitions>
-            <controls:ParameterPanel Grid.Column="0" DataContext="{Binding NodeEditor}"/>
+            <!--<Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="5"/>
+                    <RowDefinition Height="220"/>
+                </Grid.RowDefinitions>
+                <controls:ParameterPanel DataContext="{Binding NodeEditor}"/>
+                <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#2C313B"/>
+                <controls:TargetPanel Grid.Row="2" DataContext="{Binding NodeEditor}"/>
+            </Grid>-->
+            <controls:SideTabs Grid.Column="0" DataContext="{Binding NodeEditor}"/>
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#2C313B"/>
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>

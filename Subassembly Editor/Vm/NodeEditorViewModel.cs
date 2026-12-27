@@ -27,9 +27,12 @@ namespace Subassembly_Editor.Vm
         public SideVm Side { get; } = new();
         public PreviewDataVm PreviewData { get; } = new();
         public ParametersVm Parameters { get; } = new();
+        private TargetsVm? _targetParameters;
+        public TargetsVm TargetParameters => _targetParameters ??= new(() => Parameters.Models.Select(p => p.Name));
         public PreviewSettings PreviewSettings { get; } = PreviewSettings.Load();
         public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
+
 
         // flow wire being dragged
         public bool PendingIsNo { get; set; }   // set it BEFORE PendingFrom
@@ -165,6 +168,8 @@ namespace Subassembly_Editor.Vm
             Side.PropertyChanged += (_, _) => GraphChanged();
             PreviewData.PropertyChanged += (_, _) => GraphChanged();
             Parameters.Changed += GraphChanged;
+            TargetParameters.Changed += GraphChanged;
+
             DataLinks.CollectionChanged += (_, _) => GraphChanged();
             RequestPreview();
         }

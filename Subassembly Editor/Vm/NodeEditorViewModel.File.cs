@@ -14,7 +14,8 @@ namespace Subassembly_Editor.Vm
         private sealed record GraphData(int Version, List<NodeData> Nodes,
                                                     List<FlowData>? Flow, List<WireData>? Wires, string? Side = null,
                                         List<Parameter>? Parameters = null,
-                                        PreviewDataVm.Saved? PreviewData = null);
+                                        PreviewDataVm.Saved? PreviewData = null,
+                                        List<TargetParameter>? Targets = null);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -29,6 +30,7 @@ namespace Subassembly_Editor.Vm
             Nodes.Clear();
             Side.Value = SASide.None;
             Parameters.Reset([]);
+            TargetParameters.Reset([]);
             PreviewData.Load(new());
             ForgetEdits();   // another graph: nothing to undo
             FilePath = null;
@@ -61,6 +63,7 @@ namespace Subassembly_Editor.Vm
 
             New();
             Parameters.Reset(graph.Parameters ?? []);
+            TargetParameters.Reset(graph.Targets ?? []);
             PreviewData.Load(graph.PreviewData ?? new());   // an old file has none
             Restore(nodes, flow, wires);
             Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
@@ -87,7 +90,7 @@ namespace Subassembly_Editor.Vm
 
             var options = new JsonSerializerOptions { WriteIndented = true };
             return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString(), [.. Parameters.Models],
-                PreviewData.Snapshot()), options);
+                PreviewData.Snapshot(), [.. TargetParameters.Models]), options);
         }
 
         private static NodeVm CreateNode(NodeData data)

@@ -107,7 +107,7 @@
         <DockPanel>
             <!-- Side: built in, only the value changes -->
             <StackPanel DockPanel.Dock="Top">
-                <TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <!--<TextBlock Text="Parameters" FontWeight="SemiBold" Margin="0,0,0,10"/>-->
                 <DockPanel>
                     <TextBlock Text="Side 🔒" FontWeight="SemiBold" Width="70" VerticalAlignment="Center"/>
                     <Border Background="#252A34" CornerRadius="7" Padding="2">
