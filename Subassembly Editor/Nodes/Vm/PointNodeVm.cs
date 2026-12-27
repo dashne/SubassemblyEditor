@@ -129,7 +129,7 @@ namespace Subassembly_Editor.Nodes.Vm
         [Formula] public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
         [Formula] public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
         public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
-        public string Code { get => _code; set => SetProperty(ref _code, value); }
+        [CodeList] public string Code { get => _code; set => SetProperty(ref _code, value); }
         // what the user wants; it is kept (and saved) even while a link is not possible
         public bool AddLink { get => _addLink; set { SetProperty(ref _addLink, value); RefreshLink(); } }
 
@@ -144,7 +144,7 @@ namespace Subassembly_Editor.Nodes.Vm
             OnPropertyChanged(nameof(CanAddLink));
             OnPropertyChanged(nameof(HasLink));
         }
-        public string LinkCode { get => _linkCode; set => SetProperty(ref _linkCode, value); }
+        [CodeList] public string LinkCode { get => _linkCode; set => SetProperty(ref _linkCode, value); }
 
         // Which rows each type needs (same rules as SEdit.Core)
         public bool UsesAngle => Type.StartsWith("Angle");

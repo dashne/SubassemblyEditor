@@ -11,6 +11,7 @@
         }
 
         public PinVm Output { get; }
+        [CodeList]
         public string Value
         {
             get => _value;

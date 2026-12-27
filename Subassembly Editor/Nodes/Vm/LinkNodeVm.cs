@@ -52,7 +52,7 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _end;
             set { if (value is null) return; SetProperty(ref _end, value); Refresh(); }
         }
-        public string Code { get => _code; set => SetProperty(ref _code, value); }
+        [CodeList] public string Code { get => _code; set => SetProperty(ref _code, value); }
 
         private static string Shown(PinVm pin, string chosen) => pin.IsConnected ? pin.Source : chosen;
 

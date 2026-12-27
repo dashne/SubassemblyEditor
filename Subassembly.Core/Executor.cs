@@ -408,17 +408,17 @@ public sealed class Executor
         Link? firstSegment = null, secondSegment = null;
         string? cornerName = null;
         foreach (Link a in firstSegments)
-        foreach (Link b in secondSegments)
-        {
-            string? shared = new[] { a.Start, a.End }.FirstOrDefault(name =>
-                string.Equals(name, b.Start, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(name, b.End, StringComparison.OrdinalIgnoreCase));
-            if (shared == null) continue;
-            firstSegment = a;
-            secondSegment = b;
-            cornerName = shared;
-            break;
-        }
+            foreach (Link b in secondSegments)
+            {
+                string? shared = new[] { a.Start, a.End }.FirstOrDefault(name =>
+                    string.Equals(name, b.Start, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(name, b.End, StringComparison.OrdinalIgnoreCase));
+                if (shared == null) continue;
+                firstSegment = a;
+                secondSegment = b;
+                cornerName = shared;
+                break;
+            }
         if (firstSegment == null || secondSegment == null || cornerName == null)
             throw new GraphException(node.Id, "First Link and Second Link must share an endpoint");
 
@@ -977,22 +977,22 @@ public sealed class Executor
             PointReference(node, "ArcPoint", node.ArcPoint, scope) ?? "",
             PointReference(node, "EndPoint", node.EndPoint, scope) ?? "",
             node.ArcTessellation, node.MidOrdinate, null, scope, isAuxiliary: true);
-        var links = new List<Link>();
-        for (int i = 0; i < points.Count - 1; i++)
-        {
-            var link = new Link(points[i].Name, points[i + 1].Name, "");
-            links.Add(link);
-        }
-        _auxiliaryCurveSegments[node.Id] = links;
-        if (links.Count > 0)
-        {
-            var composite = new Link(points[0].Name, points[^1].Name, "")
+            var links = new List<Link>();
+            for (int i = 0; i < points.Count - 1; i++)
             {
-                PathPoints = points.Skip(1).SkipLast(1).ToList(),
-                IsCurve = true
-            };
-            AddGeneratedAuxiliaryLinks(node.Id, links, composite);
-        }
+                var link = new Link(points[i].Name, points[i + 1].Name, "");
+                links.Add(link);
+            }
+            _auxiliaryCurveSegments[node.Id] = links;
+            if (links.Count > 0)
+            {
+                var composite = new Link(points[0].Name, points[^1].Name, "")
+                {
+                    PathPoints = points.Skip(1).SkipLast(1).ToList(),
+                    IsCurve = true
+                };
+                AddGeneratedAuxiliaryLinks(node.Id, links, composite);
+            }
         }
         catch (GraphException ex)
         {
@@ -1011,19 +1011,19 @@ public sealed class Executor
             PointReference(node, "ArcPoint", node.ArcPoint, scope) ?? "",
             PointReference(node, "EndPoint", node.EndPoint, scope) ?? "",
             node.ArcTessellation, node.MidOrdinate, node.PointCode, scope, isAuxiliary: false);
-        string code = Text(node.Code);
-        var segments = new List<Link>();
-        for (int i = 0; i < points.Count - 1; i++)
-            segments.Add(new Link(points[i].Name, points[i + 1].Name, code));
-        var composite = new Link(points[0].Name, points[^1].Name, code)
-        {
-            PathPoints = points.Skip(1).SkipLast(1).ToList(),
-            IsCurve = true
-        };
-        string linkId = node.LinkId ?? node.Id;
-        AddLink(linkId, composite, node.Id);
-        _auxiliaryLinkSegmentsByProducerId[node.Id] = segments;
-        _auxiliaryLinkSegmentsByProducerId[linkId] = segments;
+            string code = Text(node.Code);
+            var segments = new List<Link>();
+            for (int i = 0; i < points.Count - 1; i++)
+                segments.Add(new Link(points[i].Name, points[i + 1].Name, code));
+            var composite = new Link(points[0].Name, points[^1].Name, code)
+            {
+                PathPoints = points.Skip(1).SkipLast(1).ToList(),
+                IsCurve = true
+            };
+            string linkId = node.LinkId ?? node.Id;
+            AddLink(linkId, composite, node.Id);
+            _auxiliaryLinkSegmentsByProducerId[node.Id] = segments;
+            _auxiliaryLinkSegmentsByProducerId[linkId] = segments;
         }
         catch (GraphException ex)
         {
@@ -1434,19 +1434,19 @@ public sealed class Executor
         bool extendFirst, bool extendSecond, bool firstIsRay = false, bool secondIsRay = false)
     {
         for (int firstIndex = 0; firstIndex < first.Count; firstIndex++)
-        for (int secondIndex = 0; secondIndex < second.Count; secondIndex++)
-        {
-            Link a = first[firstIndex];
-            Link b = second[secondIndex];
-            Point a1 = LookupPoint(a.Start), a2 = LookupPoint(a.End);
-            Point b1 = LookupPoint(b.Start), b2 = LookupPoint(b.End);
-            bool extendFirstStart = extendFirst && (firstIsRay || firstIndex == 0);
-            bool extendFirstEnd = extendFirst && (firstIsRay || firstIndex == first.Count - 1);
-            bool extendSecondStart = extendSecond && (secondIsRay || secondIndex == 0);
-            bool extendSecondEnd = extendSecond && (secondIsRay || secondIndex == second.Count - 1);
-            if (TryIntersect(a1, a2, b1, b2, extendFirstStart, extendFirstEnd, extendSecondStart, extendSecondEnd,
-                    firstIsRay, secondIsRay, out double x, out double y)) return (x, y);
-        }
+            for (int secondIndex = 0; secondIndex < second.Count; secondIndex++)
+            {
+                Link a = first[firstIndex];
+                Link b = second[secondIndex];
+                Point a1 = LookupPoint(a.Start), a2 = LookupPoint(a.End);
+                Point b1 = LookupPoint(b.Start), b2 = LookupPoint(b.End);
+                bool extendFirstStart = extendFirst && (firstIsRay || firstIndex == 0);
+                bool extendFirstEnd = extendFirst && (firstIsRay || firstIndex == first.Count - 1);
+                bool extendSecondStart = extendSecond && (secondIsRay || secondIndex == 0);
+                bool extendSecondEnd = extendSecond && (secondIsRay || secondIndex == second.Count - 1);
+                if (TryIntersect(a1, a2, b1, b2, extendFirstStart, extendFirstEnd, extendSecondStart, extendSecondEnd,
+                        firstIsRay, secondIsRay, out double x, out double y)) return (x, y);
+            }
         throw new GraphException(node.Id, "the selected geometry does not intersect with the specified extensions");
     }
 
@@ -1647,7 +1647,16 @@ public sealed class Executor
     }
 
     /// <summary>A String parameter's name gives its value; any other text is used as written.</summary>
-    private string Text(string? text) => text != null && _strings.TryGetValue(text, out var value) ? value : text ?? "";
+    // A code is one word or a list ("code1,Datum"). Every item that is the name of a
+    // String parameter gives that parameter's content; the other items stay as written.
+    private string Text(string? text)
+    {
+        if (string.IsNullOrEmpty(text) || _strings.Count == 0) return text ?? "";
+        if (!text.Contains(',')) return _strings.GetValueOrDefault(text.Trim(), text);
+
+        return string.Join(",", text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Select(item => _strings.GetValueOrDefault(item, item)));
+    }
 
     private void AddShape(ShapeNode node, Scope scope)
     {
@@ -2188,9 +2197,9 @@ public sealed class Executor
         Link other = otherOutput.Link ?? throw new InvalidOperationException($"'{otherId}' is not a Link");
         List<Point> otherPath = LinkPathPoints(other, scope);
         for (int i = 0; i < path.Count - 1; i++)
-        for (int j = 0; j < otherPath.Count - 1; j++)
-            if (SegmentsIntersect(path[i], path[i + 1], otherPath[j], otherPath[j + 1], property.ExtendLink1, property.ExtendLink2))
-                return true;
+            for (int j = 0; j < otherPath.Count - 1; j++)
+                if (SegmentsIntersect(path[i], path[i + 1], otherPath[j], otherPath[j + 1], property.ExtendLink1, property.ExtendLink2))
+                    return true;
         return false;
     }
 

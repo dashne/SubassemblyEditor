@@ -158,17 +158,28 @@ namespace Subassembly_Editor.Vm
 
         private List<FieldChange> RenameInNodes(string oldName, string newName)
         {
-            // the old name as a whole word: not "Width2", not "P1.Width", and not inside "quotes".
-            // Expressions ignore upper and lower case, so we do too.
-            var pattern = new Regex($@"""[^""]*""|(?<![\w.]){Regex.Escape(oldName)}(?![\w.(])",
-                                    RegexOptions.IgnoreCase);
+            string old = Regex.Escape(oldName);
+
+            // in an expression: the old name as a whole word: not "Width2", not "P1.Width",
+            // and not inside "quotes"
+            var inFormula = new Regex($@"""[^""]*""|(?<![\w.]){old}(?![\w.(])", RegexOptions.IgnoreCase);
+
+            // in a list of codes: a whole item between commas
+            var inCodes = new Regex($@"(?<=(^|,)\s*){old}(?=\s*(,|$))", RegexOptions.IgnoreCase);
+
+            // codes can only name a String parameter
+            bool isText = Parameters.Models.Any(p => p.Name == newName && p.Type == ParamType.String);
 
             var changes = new List<FieldChange>();
             _system++;   // not typed by the user: no undo step of its own
             foreach (var node in Nodes)
-                foreach (var field in node.GetType().GetProperties()
-                             .Where(p => p.IsDefined(typeof(FormulaAttribute))))
+                foreach (var field in node.GetType().GetProperties())
                 {
+                    var pattern = field.IsDefined(typeof(FormulaAttribute)) ? inFormula
+                        : isText && field.IsDefined(typeof(CodeListAttribute)) ? inCodes
+                        : null;
+                    if (pattern == null) continue;
+
                     var before = (string)field.GetValue(node)!;
                     var after = pattern.Replace(before, m => m.Value.StartsWith('"') ? m.Value : newName);
                     if (after == before) continue;
