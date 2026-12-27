@@ -27,10 +27,16 @@ namespace Subassembly_Editor.Parameters
         // the order here is the order Civil 3D shows
         private void Move(RowMove move)
         {
-            if (move.Item is not ParameterVm row) return;
+            if (MoveRow(move)) Changed?.Invoke();
+        }
+
+        // move without telling anyone; true if the order changed
+        private bool MoveRow(RowMove move)
+        {
+            if (move.Item is not ParameterVm row) return false;
             int from = Items.IndexOf(row);
             int to = Math.Clamp(move.NewIndex, 0, Items.Count - 1);
-            if (from < 0 || from == to) return;
+            if (from < 0 || from == to) return false;
 
             var list = _graph.Parameters.ToList();
             var parameter = list[from];
@@ -39,7 +45,7 @@ namespace Subassembly_Editor.Parameters
             _graph = _graph with { Parameters = list };
 
             Items.Move(from, to);
-            Changed?.Invoke();
+            return true;
         }
 
         public RelayCommand AddCommand => new(() =>
@@ -86,7 +92,7 @@ namespace Subassembly_Editor.Parameters
                 _graph = GraphEditor.AddParameter(_graph, parameter);   // goes to the end
                 var row = new ParameterVm(this, parameter);
                 Items.Add(row);
-                Move(new RowMove(row, index));                          // back to its place
+                MoveRow(new RowMove(row, index));                       // back to its place
             }
             Forget();
             Changed?.Invoke();

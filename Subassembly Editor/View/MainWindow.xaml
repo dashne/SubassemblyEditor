@@ -6,12 +6,19 @@
         xmlns:vm="clr-namespace:Subassembly_Editor.Vm"
         xmlns:view="clr-namespace:Subassembly_Editor.View"
         xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
+        xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
         mc:Ignorable="d"
         Background="#14171D"
         Title="MainWindow" Height="600" Width="1200">
     <Window.DataContext>
         <vm:MainWindowViewModel/>
     </Window.DataContext>
+    <!-- Ctrl+Z and Ctrl+Y for the whole window: nodes and parameters -->
+    <b:Interaction.Behaviors>
+        <behaviors:UndoKeys UndoCommand="{Binding NodeEditor.UndoCommand}"
+                            RedoCommand="{Binding NodeEditor.RedoCommand}"/>
+    </b:Interaction.Behaviors>
     <Grid >
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="450" MinWidth="320"/>
@@ -30,6 +37,6 @@
             <GridSplitter Grid.Row="1" Background="#2C313B" Height="5" HorizontalAlignment="Stretch"/>
             <view:NodeEditor Grid.Row="2" DataContext="{Binding NodeEditor}"/>
         </Grid>
-        
+
     </Grid>
 </Window>

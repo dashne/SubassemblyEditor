@@ -48,8 +48,6 @@
         <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
             <Grid.InputBindings>
                 <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
-                <KeyBinding Key="Z" Modifiers="Control" Command="{Binding UndoCommand}"/>
-                <KeyBinding Key="Y" Modifiers="Control" Command="{Binding RedoCommand}"/>
                 <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
                 <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
                 <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>

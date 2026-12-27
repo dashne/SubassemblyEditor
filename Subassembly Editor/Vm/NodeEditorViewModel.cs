@@ -64,8 +64,8 @@ namespace Subassembly_Editor.Vm
 
         private readonly History _history = new();
 
-        public RelayCommand UndoCommand => new(() => _history.Undo());
-        public RelayCommand RedoCommand => new(() => _history.Redo());
+        public RelayCommand UndoCommand => new(() => Replay(_history.Undo));
+        public RelayCommand RedoCommand => new(() => Replay(_history.Redo));
 
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
@@ -148,11 +148,15 @@ namespace Subassembly_Editor.Vm
                 {
                     node.PropertyChanged -= OnNodeChanged;   // redo adds the same node again
                     node.PropertyChanged += OnNodeChanged;
+                    RememberValues(node);                    // to know the old value later
                 }
             };
 
             if (DesignerProperties.GetIsInDesignMode(new DependencyObject()))
                 AddSampleNodes();
+
+            WatchEdits();        // Side and parameters
+            ForgetEdits();       // the undo list starts empty
 
             _savedText = Serialize();
             Nodes.CollectionChanged += (_, _) => GraphChanged();
@@ -294,13 +298,18 @@ namespace Subassembly_Editor.Vm
         private void RefreshSource(PinVm to)
         {
             var wires = DataLinks.Where(l => l.To == to).ToList();
+            _system++;   // what a node changes by itself here is not a typed value
             to.IsLiteral = wires.Count > 0 && wires[0].From.Node is TextNodeVm;
             to.SourceType = wires.Count > 0 ? wires[0].From.Type : null;
             to.Source = string.Join(",", wires.Select(l => l.From.Node.TextFor(l.From)));
+            _system--;
         }
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
+            // FIRST: the wires are still as they were before this value
+            if (sender is NodeVm changed) ValueChanged(changed, e.PropertyName);
+
             if (!ScreenOnly.Contains(e.PropertyName ?? "")) GraphChanged();   // run again and redraw
 
             if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm { HasLink: false } point)

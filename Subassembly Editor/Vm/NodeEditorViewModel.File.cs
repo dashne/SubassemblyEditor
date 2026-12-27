@@ -26,9 +26,9 @@ namespace Subassembly_Editor.Vm
             Links.Clear();
             DataLinks.Clear();
             Nodes.Clear();
-            _history.Clear();
             Side.Value = SASide.None;
             Parameters.Reset([]);
+            ForgetEdits();   // another graph: nothing to undo
             FilePath = null;
             _savedText = Serialize();
         }
@@ -61,6 +61,7 @@ namespace Subassembly_Editor.Vm
             Parameters.Reset(graph.Parameters ?? []);
             Restore(nodes, flow, wires);
             Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
+            ForgetEdits();   // loading is not something to undo
             FilePath = path;
             _savedText = Serialize();
         }
