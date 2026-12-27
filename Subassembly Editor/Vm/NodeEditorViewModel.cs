@@ -163,6 +163,7 @@ namespace Subassembly_Editor.Vm
             Nodes.CollectionChanged += (_, _) => GraphChanged();
             Links.CollectionChanged += (_, _) => GraphChanged();
             Side.PropertyChanged += (_, _) => GraphChanged();
+            PreviewData.PropertyChanged += (_, _) => GraphChanged();
             Parameters.Changed += GraphChanged;
             DataLinks.CollectionChanged += (_, _) => GraphChanged();
             RequestPreview();

@@ -3,8 +3,14 @@ namespace SEdit.Core;
 public sealed record Target(double? Offset = null, double? Elevation = null,
     IReadOnlyList<SurfaceVertex>? SurfaceVertices = null, double? SurfaceElevation = null);
 public sealed record BaselineValues(double Station = 0, double Elevation = 0, double RegionStart = 0,
-    double RegionEnd = 0, double Grade = 0, int TurnDirection = 0)
+    double RegionEnd = 0, double Grade = 0, int TurnDirection = 0,
+    // where this subassembly's origin is, measured from the baseline point of the assembly
+    double OriginOffset = 0, double OriginHeight = 0)
 {
+    // X and Y are from the subassembly origin; these two are from the corridor
+    public double OffsetOf(double x) => OriginOffset + x;
+    public double ElevationOf(double y) => Elevation + OriginHeight + y;
+
     public double Get(string property) => property switch
     {
         "Station" => Station,
@@ -2089,8 +2095,8 @@ public sealed class Executor
             {
                 "X" => new DataOutput(DataType.Number, Number: point.X),
                 "Y" => new DataOutput(DataType.Number, Number: point.Y),
-                "Offset" => new DataOutput(DataType.Number, Number: point.X),
-                "Elevation" => new DataOutput(DataType.Number, Number: point.Y),
+                "Offset" => new DataOutput(DataType.Number, Number: _baseline.OffsetOf(point.X)),
+                "Elevation" => new DataOutput(DataType.Number, Number: _baseline.ElevationOf(point.Y)),
                 "Code" => new DataOutput(DataType.String, Text: point.Code ?? ""),
                 "HasCode" => new DataOutput(DataType.Boolean, Boolean: !string.IsNullOrEmpty(point.Code)),
                 "DistanceTo" => new DataOutput(DataType.Number, Number: DistanceTo(property, point, scope)),
@@ -2483,6 +2489,8 @@ public sealed class Executor
             {
                 if (member == "X") return point.X;
                 if (member == "Y") return point.Y;
+                if (member == "Offset") return _baseline.OffsetOf(point.X);
+                if (member == "Elevation") return _baseline.ElevationOf(point.Y);
             }
         }
         throw new KeyNotFoundException($"unknown name '{name}'");

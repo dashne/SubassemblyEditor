@@ -17,7 +17,7 @@ namespace Subassembly_Editor.Debugging
         public string Issues => string.Join("; ", Result?.ExecutionIssues.Select(i => $"{i.NodeId}: {i.Message}") ?? []);
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
-                                     List<Parameter> parameters)
+                                     List<Parameter> parameters, BaselineValues baseline)
         {
             var run = new DebugRun();
             var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
@@ -40,7 +40,7 @@ namespace Subassembly_Editor.Debugging
             }
 
             // 2. run it
-            var (result, error) = Execute(new Graph { Entry = Id(start), Nodes = core, Parameters = parameters });
+            var (result, error) = Execute(new Graph { Entry = Id(start), Nodes = core, Parameters = parameters }, baseline);
             run.Error = error;
             if (result == null) return run;
             run.Result = result;
@@ -71,14 +71,14 @@ namespace Subassembly_Editor.Debugging
         private static (Result? Result, string Error) _lastOutput;
 
         // the same input gives the same output, so Core runs (and can throw) only after a real change
-        private static (Result? Result, string Error) Execute(Graph graph)
+        private static (Result? Result, string Error) Execute(Graph graph, BaselineValues baseline)
         {
-            string input = GraphJson.Save(graph);   // the whole input as one text
+            string input = GraphJson.Save(graph) + baseline;   // the whole input as one text
             if (input == _lastInput) return _lastOutput;
 
             try
             {
-                _lastOutput = (Executor.Run(graph), "");
+                _lastOutput = (Executor.Run(graph, baseline: baseline), "");
             }
             catch (GraphException ex)
             {

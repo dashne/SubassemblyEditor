@@ -127,7 +127,13 @@ namespace Subassembly_Editor.Vm
 
         // the whole graph, run once
         private DebugRun Run(NodeVm start) =>
-            DebugRun.Start(start, Links, [Parameter.CreateSide(Side.Value), .. Parameters.Models]);
+            DebugRun.Start(start, Links, [Parameter.CreateSide(Side.Value), .. Parameters.Models], Baseline());
+
+        // the sample corridor values from the Preview Data panel
+        private BaselineValues Baseline() => new(
+            PreviewData.Station, PreviewData.Elevation, PreviewData.RegionStart, PreviewData.RegionEnd,
+            PreviewData.GradeValue, PreviewData.TurnDirection,
+            PreviewData.OriginOffset, PreviewData.OriginHeight);
 
         // a start node has no wire coming in; a chain wins over a lonely node, then the selected one
         private NodeVm? FindStart() => Nodes
