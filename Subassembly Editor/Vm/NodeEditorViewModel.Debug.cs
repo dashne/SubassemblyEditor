@@ -127,7 +127,8 @@ namespace Subassembly_Editor.Vm
 
         // the whole graph, run once
         private DebugRun Run(NodeVm start) =>
-            DebugRun.Start(start, Links, [Parameter.CreateSide(Side.Value), .. Parameters.Models], Baseline());
+            DebugRun.Start(start, Links, [Parameter.CreateSide(Side.Value), .. Parameters.Models], Baseline(),
+                TargetParameters.Models);
 
         // the sample corridor values from the Preview Data panel
         private BaselineValues Baseline() => new(

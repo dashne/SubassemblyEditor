@@ -18,12 +18,13 @@ namespace Subassembly_Editor.Debugging
         public string Issues => string.Join("; ", Result?.ExecutionIssues.Select(i => $"{i.NodeId}: {i.Message}") ?? []);
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
-                                     List<Parameter> parameters, BaselineValues baseline)
+                                     List<Parameter> parameters, BaselineValues baseline,
+                                     IReadOnlyList<TargetParameter> targets)
         {
             var run = new DebugRun { Baseline = baseline };
 
             // 1. the Core graph, the same one that is exported
-            var (graph, nodes, problem) = Build(start, links, parameters);
+            var (graph, nodes, problem) = Build(start, links, parameters, targets);
             run.Error = problem;
             if (graph == null) return run;
             var core = graph.Nodes;
@@ -58,7 +59,7 @@ namespace Subassembly_Editor.Debugging
 
         // turn every node that the flow can reach into a Core node
         public static (Graph? Graph, Dictionary<string, NodeVm> Nodes, string Error) Build(
-            NodeVm start, IReadOnlyCollection<LinkVm> links, List<Parameter> parameters)
+            NodeVm start, IReadOnlyCollection<LinkVm> links, List<Parameter> parameters, IReadOnlyList<TargetParameter>? targets = null)
         {
             var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
             var core = new List<Node>();
@@ -74,7 +75,14 @@ namespace Subassembly_Editor.Debugging
                 foreach (var link in links.Where(l => l.From == node))
                     if (seen.Add(link.To)) todo.Enqueue(link.To);
             }
-            return (new Graph { Entry = Id(start), Nodes = core, Parameters = parameters }, nodes, "");
+            return (new Graph
+            {
+                Entry = Id(start),
+                Nodes = core,
+                Parameters = parameters,
+                TargetParameters = [.. targets ?? []],
+                Targets = [.. (targets ?? []).Select(t => t.Name)]
+            }, nodes, "");
         }
 
         private static string _lastInput = "";
@@ -88,7 +96,7 @@ namespace Subassembly_Editor.Debugging
 
             try
             {
-                _lastOutput = (Executor.Run(graph, baseline: baseline), "");
+                _lastOutput = (Executor.Run(graph, targets: TargetValues(graph), baseline: baseline), "");
             }
             catch (GraphException ex)
             {
@@ -97,6 +105,17 @@ namespace Subassembly_Editor.Debugging
             _lastInput = input;
             return _lastOutput;
         }
+        // the preview values of the targets; a target that is off is not there at all
+        private static Dictionary<string, Target> TargetValues(Graph graph) =>
+            graph.TargetParameters.Where(t => t.IsEnabled).ToDictionary(
+                t => t.Name,
+                t => t.Type switch
+                {
+                    TargetParameterType.Offset => new Target(Offset: t.Value),
+                    TargetParameterType.Elevation => new Target(Elevation: t.Value),
+                    _ => new Target()   // surface profile comes in step 5
+                },
+                StringComparer.OrdinalIgnoreCase);
 
         // "Point P2" gives "P2"
         private static string Id(NodeVm node) => node.Title[(node.Title.LastIndexOf(' ') + 1)..];
