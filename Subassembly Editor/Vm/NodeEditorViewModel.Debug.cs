@@ -11,18 +11,29 @@ namespace Subassembly_Editor.Vm
         private int _step = -1;
         private readonly List<LinkVm> _taken = [];
 
+        private NodeVm? _start;     // where the run began
+        private NodeVm? _wanted;    // the node YOU stepped to; kept while the graph changes
+        private int _wantedStep;
+        private bool _stale;        // the graph changed, so the run is old
+
         public RelayCommand StepNextCommand => new(() =>
         {
             if (_run == null)
             {
-                var start = FindStart();
-                if (start == null) return;
-                _run = Run(start);
+                _start = FindStart();
+                if (_start == null) return;
+                _run = Run(_start);
             }
-            ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
+            else Rerun();   // step through the graph as it is now
+
+            if (_run != null) ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
         });
 
-        public RelayCommand StepBackCommand => new(() => ShowStep(Math.Max(_step - 1, 0)));
+        public RelayCommand StepBackCommand => new(() =>
+        {
+            Rerun();
+            if (_run != null) ShowStep(Math.Max(_step - 1, 0));
+        });
 
         public RelayCommand StopDebugCommand => new(StopDebug);
 
@@ -57,10 +68,21 @@ namespace Subassembly_Editor.Vm
             .ThenByDescending(n => n.IsSelected)
             .FirstOrDefault();
 
+        // you chose this step
         private void ShowStep(int step)
         {
             if (_run == null) return;
-            if (_run.Steps.Count == 0) { RefreshBar(); return; }   // only an error to show
+            if (step < 0 || _run.Steps.Count == 0) { RefreshBar(); return; }   // only an error to show
+
+            _wanted = _run.Steps[step].Node;
+            _wantedStep = step;
+            Paint(step);
+        }
+
+        // mark the nodes and wires up to this step
+        private void Paint(int step)
+        {
+            if (_run == null) return;
             ClearMarks();
             _step = step;
 
@@ -81,6 +103,53 @@ namespace Subassembly_Editor.Vm
             RefreshBar();
         }
 
+        // something that changes the result was edited
+        private void GraphChanged()
+        {
+            if (_run != null) _stale = true;
+            RequestPreview();
+        }
+
+        // run again and come back to the same node
+        private void Rerun()
+        {
+            if (!_stale || _run == null) return;
+            _stale = false;
+
+            ClearMarks();   // the old marks, before the old run is gone
+            _start = StartAbove(_start);
+            if (_start == null) { StopDebug(); return; }
+            _run = Run(_start);
+
+            if (_run.Steps.Count == 0) { _step = -1; RefreshBar(); return; }
+            Paint(WantedIndex());
+        }
+
+        // the first node of the old start's chain (you may have put a node in front of it)
+        private NodeVm? StartAbove(NodeVm? node)
+        {
+            if (node == null || !Nodes.Contains(node)) return FindStart();
+
+            var seen = new HashSet<NodeVm> { node };
+            while (Links.FirstOrDefault(l => l.To == node) is { } wire && seen.Add(wire.From))
+                node = wire.From;
+            return node;
+        }
+
+        // where your node is in the new run; if the flow does not reach it, stay at the same step number
+        private int WantedIndex()
+        {
+            var found = _run!.Steps
+                .Select((s, i) => (s.Node, Index: i))
+                .Where(x => x.Node == _wanted)
+                .OrderBy(x => Math.Abs(x.Index - _wantedStep))
+                .Select(x => (int?)x.Index)
+                .FirstOrDefault();
+
+            if (found is { } at) return _wantedStep = at;   // remember where it is now
+            return Math.Min(_wantedStep, _run.Steps.Count - 1);
+        }
+
         private void ClearMarks()
         {
             foreach (var step in _run?.Steps ?? [])
@@ -97,6 +166,9 @@ namespace Subassembly_Editor.Vm
             ClearMarks();
             _run = null;
             _step = -1;
+            _start = _wanted = null;
+            _wantedStep = 0;
+            _stale = false;
             RefreshBar();
         }
 

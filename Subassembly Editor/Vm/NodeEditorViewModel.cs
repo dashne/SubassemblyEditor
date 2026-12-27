@@ -147,11 +147,11 @@ namespace Subassembly_Editor.Vm
                 AddSampleNodes();
 
             _savedText = Serialize();
-            Nodes.CollectionChanged += (_, _) => StopDebug();
-            Links.CollectionChanged += (_, _) => StopDebug();
-            Side.PropertyChanged += (_, _) => StopDebug();
-            Parameters.Changed += StopDebug;
-            DataLinks.CollectionChanged += (_, _) => StopDebug();
+            Nodes.CollectionChanged += (_, _) => GraphChanged();
+            Links.CollectionChanged += (_, _) => GraphChanged();
+            Side.PropertyChanged += (_, _) => GraphChanged();
+            Parameters.Changed += GraphChanged;
+            DataLinks.CollectionChanged += (_, _) => GraphChanged();
             RequestPreview();
         }
 
@@ -293,7 +293,7 @@ namespace Subassembly_Editor.Vm
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (!ScreenOnly.Contains(e.PropertyName ?? "")) StopDebug();   // also redraws the preview
+            if (!ScreenOnly.Contains(e.PropertyName ?? "")) GraphChanged();   // run again and redraw
 
             if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm { HasLink: false } point)
                 DisconnectData(point.LinkPin);

@@ -22,6 +22,7 @@ namespace Subassembly_Editor.Vm
 
         public void New()
         {
+            StopDebug();   // another graph: nothing to stay on
             Links.Clear();
             DataLinks.Clear();
             Nodes.Clear();
