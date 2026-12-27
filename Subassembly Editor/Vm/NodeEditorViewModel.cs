@@ -375,7 +375,7 @@ namespace Subassembly_Editor.Vm
                 node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
         }
 
-        // light up the wires of the pin under the mouse, fade the others
+        //light up the wires of the pin under the mouse, fade the others
         public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null)
         {
             bool Flow(LinkVm l) => flowTag == "FlowIn" ? l.To == node
