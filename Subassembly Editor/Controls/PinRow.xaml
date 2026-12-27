@@ -33,6 +33,10 @@
                 </Border>
             </Grid>
             <ControlTemplate.Triggers>
+                <!-- a disabled row looks faded -->
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
                 <Trigger Property="local:PinRow.IsConnected" Value="True">
                     <Setter TargetName="Dot" Property="Fill" Value="{Binding Pin.Color, RelativeSource={RelativeSource TemplatedParent}, FallbackValue=#FFA53D}"/>
                     <Setter TargetName="Editor" Property="Visibility" Value="Collapsed"/>

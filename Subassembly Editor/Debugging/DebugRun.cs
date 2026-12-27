@@ -38,21 +38,8 @@ namespace Subassembly_Editor.Debugging
             }
 
             // 2. run it
-            Result? result;
-            try
-            {
-                result = Executor.Run(new Graph
-                {
-                    Entry = Id(start),
-                    Nodes = core,
-                    Parameters = parameters
-                });
-            }
-            catch (GraphException ex)
-            {
-                result = ex.PartialResult;
-                run.Error = ex.InnerException?.Message ?? ex.Message;
-            }
+            var (result, error) = Execute(new Graph { Entry = Id(start), Nodes = core, Parameters = parameters });
+            run.Error = error;
             if (result == null) return run;
             run.Result = result;
 
@@ -73,6 +60,27 @@ namespace Subassembly_Editor.Debugging
                 run.Steps.Add(new DebugStep(nodes[id], text));
             }
             return run;
+        }
+
+        private static string _lastInput = "";
+        private static (Result? Result, string Error) _lastOutput;
+
+        // the same input gives the same output, so Core runs (and can throw) only after a real change
+        private static (Result? Result, string Error) Execute(Graph graph)
+        {
+            string input = GraphJson.Save(graph);   // the whole input as one text
+            if (input == _lastInput) return _lastOutput;
+
+            try
+            {
+                _lastOutput = (Executor.Run(graph), "");
+            }
+            catch (GraphException ex)
+            {
+                _lastOutput = (ex.PartialResult, ex.InnerException?.Message ?? ex.Message);
+            }
+            _lastInput = input;
+            return _lastOutput;
         }
 
         // "Point P2" gives "P2"
@@ -115,7 +123,7 @@ namespace Subassembly_Editor.Debugging
                     Distance = p.UsesDistance ? Value(p.DistancePin, p.Distance) : null,
                     Slope = p.UsesSlope ? Percent(Value(p.SlopePin, p.Slope)) : null,
                     Code = Value(p.CodePin, p.Code),
-                    LinkCode = p.AddLink ? Value(p.LinkCodePin, p.LinkCode) : null
+                    LinkCode = p.HasLink ? Value(p.LinkCodePin, p.LinkCode) : null
                 },
                 DecisionNodeVm d => new BranchNode
                 {

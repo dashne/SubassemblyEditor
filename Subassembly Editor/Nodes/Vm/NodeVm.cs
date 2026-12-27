@@ -46,7 +46,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
-        
+
 
         private bool _isFlowInConnected, _isFlowOutConnected;
 
@@ -58,13 +58,13 @@ namespace Subassembly_Editor.Nodes.Vm
         private bool _isFlowNoConnected;
         public bool IsFlowNoConnected { get => _isFlowNoConnected; set => SetProperty(ref _isFlowNoConnected, value); }
 
-        
+
         public Point FlowNoPoint => new(Location.X + 239, Location.Y + 74.5);
 
         // the values that describe a node (for copy and save)
         public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
             .Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
-                or "IsFlowOutConnected" or "IsFlowNoConnected" or "Points" or "DebugState" or "DebugText"));
+                or "IsFlowOutConnected" or "IsFlowNoConnected" or "HasLink" or "Points" or "DebugState" or "DebugText"));
 
         // a new node of the same type with the same values
         public NodeVm Clone()

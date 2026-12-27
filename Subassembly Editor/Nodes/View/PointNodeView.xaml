@@ -67,15 +67,15 @@
             <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-            <CheckBox Content="Add link" IsChecked="{Binding AddLink}"/>
-            <c:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" Visibility="{Binding AddLink, Converter={StaticResource Show}}">
+            <CheckBox Content="Add link" IsChecked="{Binding HasLink}" IsEnabled="{Binding CanAddLink}"/>
+            <c:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" IsEnabled="{Binding HasLink}">
                 <TextBox Text="{Binding LinkCode, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
 
             <!-- outputs (pictures only until the pins step) -->
             <c:OutputRow Label="Point" Pin="{Binding PointPin}"/>
             <c:OutputRow Label="Link" Pin="{Binding LinkPin}"
-                         Visibility="{Binding AddLink, Converter={StaticResource Show}}"/>
+                         Visibility="{Binding HasLink, Converter={StaticResource Show}}"/>
         </StackPanel>
     </c:NodeCard>
 </UserControl>

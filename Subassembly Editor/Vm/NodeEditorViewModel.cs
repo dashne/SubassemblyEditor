@@ -293,7 +293,7 @@ namespace Subassembly_Editor.Vm
         {
             if (!ScreenOnly.Contains(e.PropertyName ?? "")) StopDebug();   // also redraws the preview
 
-            if (e.PropertyName == nameof(PointNodeVm.AddLink) && sender is PointNodeVm { AddLink: false } point)
+            if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm { HasLink: false } point)
                 DisconnectData(point.LinkPin);
             // a new output type drops the wires that no longer fit
             if (sender is PropertyNodeVm property && e.PropertyName == nameof(PropertyNodeVm.Property))

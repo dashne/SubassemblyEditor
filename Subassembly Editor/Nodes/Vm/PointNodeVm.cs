@@ -25,6 +25,7 @@ namespace Subassembly_Editor.Nodes.Vm
                     {
                         OnPropertyChanged(nameof(Summary));
                         RefreshWarning();
+                        RefreshLink();
                     }
                 };
         }
@@ -109,7 +110,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public string From
         {
             get => _from;
-            set { if (value is null) return; SetProperty(ref _from, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
+            set { if (value is null) return; SetProperty(ref _from, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); RefreshLink(); }
         }
         public string ReferencePoint
         {
@@ -129,7 +130,20 @@ namespace Subassembly_Editor.Nodes.Vm
         public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
         public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
         public string Code { get => _code; set => SetProperty(ref _code, value); }
-        public bool AddLink { get => _addLink; set => SetProperty(ref _addLink, value); }
+        // what the user wants; it is kept (and saved) even while a link is not possible
+        public bool AddLink { get => _addLink; set { SetProperty(ref _addLink, value); RefreshLink(); } }
+
+        // no link can be made when the point starts from the Origin
+        public bool CanAddLink => FromPin.IsConnected || From != "Origin";
+
+        // what really happens: the check box, the link rows and the run use this
+        public bool HasLink { get => AddLink && CanAddLink; set => AddLink = value; }
+
+        private void RefreshLink()
+        {
+            OnPropertyChanged(nameof(CanAddLink));
+            OnPropertyChanged(nameof(HasLink));
+        }
         public string LinkCode { get => _linkCode; set => SetProperty(ref _linkCode, value); }
 
         // Which rows each type needs (same rules as SEdit.Core)
