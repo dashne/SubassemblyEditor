@@ -89,7 +89,10 @@ namespace Subassembly_Editor.Controls
         {
             // A plain click (no drag) on a selected group keeps only this node
             if (_last != null && !_moved && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            {
                 Owner.SelectOnly(this);
+                Owner.ClickedCommand?.Execute(DataContext);   // the debugger jumps to it
+            }
 
             ReleaseMouseCapture();
         }

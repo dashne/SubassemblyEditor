@@ -142,6 +142,9 @@
                                 <Setter TargetName="Line" Property="Stroke" Value="#FF5C5C"/>
                                 <Setter TargetName="Line" Property="StrokeDashArray" Value="6 3"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsTaken}" Value="True">
+                                <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                                 <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
                             </DataTrigger>
@@ -158,6 +161,7 @@
                                    ItemsSource="{Binding Nodes}"
                                    MovedCommand="{Binding NodesMovedCommand}"
                                    DraggingCommand="{Binding DraggingCommand}"
+                                   ClickedCommand="{Binding JumpCommand}"
                                    >
 
                 <controls:NodeItemsControl.RenderTransform>

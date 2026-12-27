@@ -10,6 +10,10 @@ namespace Subassembly_Editor.Vm
         private DebugRun? _run;
         private int _step = -1;
         private readonly List<LinkVm> _taken = [];
+        private readonly List<DataLinkVm> _takenData = [];   // lit data wires
+        private readonly List<NodeVm> _valueNodes = [];      // lit Number, Math... nodes
+        private bool _isPlaying;
+        private int _playNumber;    // a new number stops the old play loop
 
         private NodeVm? _start;     // where the run began
         private NodeVm? _wanted;    // the node YOU stepped to; kept while the graph changes
@@ -18,24 +22,86 @@ namespace Subassembly_Editor.Vm
 
         public RelayCommand StepNextCommand => new(() =>
         {
-            if (_run == null)
-            {
-                _start = FindStart();
-                if (_start == null) return;
-                _run = Run(_start);
-            }
-            else Rerun();   // step through the graph as it is now
-
-            if (_run != null) ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
+            Pause();
+            if (Ready()) ShowStep(Math.Min(_step + 1, _run!.Steps.Count - 1));
         });
 
         public RelayCommand StepBackCommand => new(() =>
         {
-            Rerun();
-            if (_run != null) ShowStep(Math.Max(_step - 1, 0));
+            Pause();
+            if (_run != null && Ready()) ShowStep(Math.Max(_step - 1, 0));
+        });
+
+        public RelayCommand FirstStepCommand => new(() =>
+        {
+            Pause();
+            if (Ready()) ShowStep(0);
+        });
+
+        public RelayCommand LastStepCommand => new(() =>
+        {
+            Pause();
+            if (Ready()) ShowStep(_run!.Steps.Count - 1);
+        });
+
+        public RelayCommand PlayCommand => new(Play);
+
+        // click a node while debugging: go to its step
+        public RelayCommand<NodeVm> JumpCommand => new(node =>
+        {
+            if (_run == null || !Ready()) return;
+            int step = _run!.Steps.FindIndex(s => s.Node == node);
+            if (step < 0) return;   // the flow does not reach it
+            Pause();
+            ShowStep(step);
         });
 
         public RelayCommand StopDebugCommand => new(StopDebug);
+
+        public bool IsPlaying { get => _isPlaying; private set => SetProperty(ref _isPlaying, value); }
+
+        // start debugging, or bring the run up to date
+        private bool Ready()
+        {
+            if (_run == null)
+            {
+                _start = FindStart();
+                if (_start == null) return false;
+                _run = Run(_start);
+            }
+            else Rerun();   // step through the graph as it is now
+
+            return _run != null;
+        }
+
+        // one step every 0.7 seconds until the end; a second click pauses
+        private async void Play()
+        {
+            if (IsPlaying) { Pause(); return; }
+            if (!Ready()) return;
+
+            // at the end: play again from the first step
+            ShowStep(_step >= _run!.Steps.Count - 1 ? 0 : _step + 1);
+
+            int mine = ++_playNumber;
+            IsPlaying = true;
+            while (true)
+            {
+                await Task.Delay(700);
+                if (mine != _playNumber) return;   // paused or stopped
+
+                Rerun();
+                if (_run == null || _step >= _run.Steps.Count - 1) break;
+                ShowStep(_step + 1);
+            }
+            IsPlaying = false;
+        }
+
+        private void Pause()
+        {
+            _playNumber++;
+            IsPlaying = false;
+        }
 
         public bool IsDebugging => _run != null;
 
@@ -92,6 +158,7 @@ namespace Subassembly_Editor.Vm
                 bool failed = _run.Error.Length > 0 && i == _run.Steps.Count - 1;
                 node.DebugState = failed ? DebugState.Error : i == step ? DebugState.Now : DebugState.Done;
                 node.DebugText = text;
+                LightInputs(node, i == step);
 
                 // the wire that brought us to this node
                 if (i > 0 && Links.FirstOrDefault(l => l.From == _run.Steps[i - 1].Node && l.To == node) is { } link)
@@ -101,6 +168,26 @@ namespace Subassembly_Editor.Vm
                 }
             }
             RefreshBar();
+        }
+
+        // the data that goes into this node: its wires and the value nodes behind them
+        private void LightInputs(NodeVm node, bool isNow)
+        {
+            foreach (var wire in DataLinks.Where(l => l.To.Node == node && !l.To.IsHidden))
+            {
+                if (!wire.IsTaken)
+                {
+                    wire.IsTaken = true;
+                    _takenData.Add(wire);
+                }
+
+                var source = wire.From.Node;
+                if (source.HasFlow) continue;   // a point has its own step
+
+                source.DebugState = isNow ? DebugState.Now : DebugState.Done;
+                _valueNodes.Add(source);
+                LightInputs(source, isNow);     // a Math node has inputs too
+            }
         }
 
         // something that changes the result was edited
@@ -159,10 +246,15 @@ namespace Subassembly_Editor.Vm
             }
             foreach (var link in _taken) link.IsTaken = false;
             _taken.Clear();
+            foreach (var wire in _takenData) wire.IsTaken = false;
+            _takenData.Clear();
+            foreach (var node in _valueNodes) node.DebugState = DebugState.None;
+            _valueNodes.Clear();
         }
 
         private void StopDebug()
         {
+            Pause();
             ClearMarks();
             _run = null;
             _step = -1;

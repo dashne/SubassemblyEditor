@@ -13,5 +13,8 @@ namespace Subassembly_Editor.Nodes.Vm
         private bool _isHighlighted, _isDimmed;
         public bool IsHighlighted { get => _isHighlighted; set => SetProperty(ref _isHighlighted, value); }
         public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
+
+        private bool _isTaken;   // the debugger passed data through this wire
+        public bool IsTaken { get => _isTaken; set => SetProperty(ref _isTaken, value); }
     }
 }
