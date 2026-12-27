@@ -22,6 +22,7 @@ namespace Subassembly_Editor.Parameters
         public IReadOnlyList<TargetParameter> Models => _graph.TargetParameters;
         public string LastError { get => _lastError; set => SetProperty(ref _lastError, value); }
         public event Action? Changed;
+        public event Action<string, string>? Renamed;   // old name, new name
 
         public RelayCommand AddCommand => new(() =>
         {
@@ -131,6 +132,7 @@ namespace Subassembly_Editor.Parameters
                 return old;
             }
             LastError = "";
+            if (wanted.Name != old.Name) Renamed?.Invoke(old.Name, wanted.Name);
             Changed?.Invoke();
             return _graph.TargetParameters.First(t => t.Name == wanted.Name);
         }

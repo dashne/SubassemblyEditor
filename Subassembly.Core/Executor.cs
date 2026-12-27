@@ -5,11 +5,15 @@ public sealed record Target(double? Offset = null, double? Elevation = null,
 public sealed record BaselineValues(double Station = 0, double Elevation = 0, double RegionStart = 0,
     double RegionEnd = 0, double Grade = 0, int TurnDirection = 0,
     // where this subassembly's origin is, measured from the baseline point of the assembly
-    double OriginOffset = 0, double OriginHeight = 0)
+    double OriginOffset = 0, double OriginHeight = 0, bool IsLeft = false)
 {
-    // X and Y are from the subassembly origin; these two are from the corridor
-    public double OffsetOf(double x) => OriginOffset + x;
+    // X and Y are from the subassembly origin (X is positive toward the side); these are from the corridor
+    public double OffsetOf(double x) => OriginOffset + (IsLeft ? -x : x);
     public double ElevationOf(double y) => Elevation + OriginHeight + y;
+
+    // the other way round, for targets
+    public double XOf(double offset) => IsLeft ? OriginOffset - offset : offset - OriginOffset;
+    public double YOf(double elevation) => elevation - Elevation - OriginHeight;
 
     public double Get(string property) => property switch
     {
@@ -931,7 +935,8 @@ public sealed class Executor
         if (_isLayoutMode || string.IsNullOrWhiteSpace(targetName)) return Eval(expression, scope);
         if (!_targets.TryGetValue(targetName, out Target? target) || target.Offset is not double offset)
             throw new GraphException(nodeId, $"offset target '{targetName}' is not enabled or available");
-        return offset;
+        //return offset;
+        return _baseline.XOf(offset);
     }
 
     private Target SurfaceTargetForLink(string targetName, string nodeId)
@@ -1770,11 +1775,13 @@ public sealed class Executor
         if (!_isLayoutMode && !string.IsNullOrWhiteSpace(node.OffsetTarget) &&
             _graph.Targets.Contains(node.OffsetTarget, StringComparer.OrdinalIgnoreCase) &&
             _targets.TryGetValue(node.OffsetTarget, out var offsetTarget))
-            targetX = offsetTarget.Offset;
+            //targetX = offsetTarget.Offset;
+            targetX = offsetTarget.Offset is double offset ? _baseline.XOf(offset) : null;
         if (!_isLayoutMode && !string.IsNullOrWhiteSpace(node.ElevationTarget) &&
             _graph.Targets.Contains(node.ElevationTarget, StringComparer.OrdinalIgnoreCase) &&
             _targets.TryGetValue(node.ElevationTarget, out var elevationTarget))
-            targetY = elevationTarget.Elevation;
+            //targetY = elevationTarget.Elevation;
+            targetY = elevationTarget.Elevation is double elevation ? _baseline.YOf(elevation) : null;
         if (!_isLayoutMode && !string.IsNullOrWhiteSpace(node.SurfaceTarget) &&
             _graph.Targets.Contains(node.SurfaceTarget, StringComparer.OrdinalIgnoreCase) &&
             _targets.TryGetValue(node.SurfaceTarget, out var foundSurface))

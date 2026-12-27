@@ -17,7 +17,8 @@ namespace Subassembly_Editor.Vm
         [
             "Location", "FlowInPoint", "FlowOutPoint", "FlowNoPoint", "IsSelected", "IsExpanded",
             "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
-            "Summary", "Points", "Warning", "HasWarning", "CanAddLink", "HasLink"
+            "Summary", "Points", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets", 
+            "ElevationTargets",
         ];
 
         // wait until the changes stop, then run and draw once
@@ -60,9 +61,9 @@ namespace Subassembly_Editor.Vm
             {
                 ["Origin"] = new("Origin", 0, 0)
             };
+            bool left = Side.Value == SEdit.Core.SASide.Left;
             foreach (var p in result.Points)
-                points[p.Name] = new(p.Name, p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
-
+                points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
             var links = new List<PreviewLink>();
             foreach (var link in result.Links)
                 if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))

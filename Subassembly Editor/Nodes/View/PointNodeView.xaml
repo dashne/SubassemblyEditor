@@ -63,7 +63,12 @@
             <c:PinRow Label="Parameter" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding InterpolateParameter, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
-
+            <c:PinRow Label="Offset target" PinVisibility="Hidden">
+                <ComboBox ItemsSource="{Binding OffsetTargets}" SelectedItem="{Binding OffsetTarget}"/>
+            </c:PinRow>
+            <c:PinRow Label="Elev. target" PinVisibility="Hidden">
+                <ComboBox ItemsSource="{Binding ElevationTargets}" SelectedItem="{Binding ElevationTarget}"/>
+            </c:PinRow>
             <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>

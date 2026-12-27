@@ -77,7 +77,11 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (UsesAngle && !Points.Contains(ReferencePoint)) missing.Add(ReferencePoint);
                 if (UsesInterpolate && !Points.Contains(DestinationPoint)) missing.Add(DestinationPoint);
 
-                return missing.Count == 0 ? "" : $"Not before this node: {string.Join(", ", missing.Distinct())}";
+                var problems = new List<string>();
+                if (missing.Count > 0) problems.Add($"Not before this node: {string.Join(", ", missing.Distinct())}");
+                if (!OffsetTargets.Contains(OffsetTarget)) problems.Add($"No offset target: {OffsetTarget}");
+                if (!ElevationTargets.Contains(ElevationTarget)) problems.Add($"No elevation target: {ElevationTarget}");
+                return string.Join("; ", problems);
             }
         }
         public bool HasWarning => Warning.Length > 0;
@@ -167,10 +171,54 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (UsesDistance) parts.Add($"dist {Shown(DistancePin, Distance)}");
                 if (UsesDx) parts.Add($"Δx {Shown(DxPin, Dx)}");
                 if (UsesDy) parts.Add($"Δy {Shown(DyPin, Dy)}");
+                if (OffsetTarget != NoTarget) parts.Add($"offset → {OffsetTarget}");
+                if (ElevationTarget != NoTarget) parts.Add($"elev → {ElevationTarget}");
                 return $"from {Shown(FromPin, From)} · {string.Join(", ", parts)}";
             }
         }
         public override string OutputText => Title.Replace("Point ", "");
         public override string TextFor(PinVm pin) => pin == LinkPin ? "L" + Title.Replace("Point P", "") : OutputText;
+
+
+
+        public const string NoTarget = "(none)";
+
+        private IReadOnlyList<string> _offsetTargets = [NoTarget], _elevationTargets = [NoTarget];
+        private string _offsetTarget = NoTarget, _elevationTarget = NoTarget;
+
+        public IReadOnlyList<string> OffsetTargets
+        {
+            get => _offsetTargets;
+            internal set
+            {
+                if (_offsetTargets.SequenceEqual(value)) return;
+                _offsetTargets = value;
+                OnPropertyChanged(nameof(OffsetTargets));
+                OnPropertyChanged(nameof(OffsetTarget));   // select it again in the new list
+                RefreshWarning();
+            }
+        }
+        public IReadOnlyList<string> ElevationTargets
+        {
+            get => _elevationTargets;
+            internal set
+            {
+                if (_elevationTargets.SequenceEqual(value)) return;
+                _elevationTargets = value;
+                OnPropertyChanged(nameof(ElevationTargets));
+                OnPropertyChanged(nameof(ElevationTarget));
+                RefreshWarning();
+            }
+        }
+        public string OffsetTarget
+        {
+            get => _offsetTarget;
+            set { if (value is null) return; SetProperty(ref _offsetTarget, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
+        }
+        public string ElevationTarget
+        {
+            get => _elevationTarget;
+            set { if (value is null) return; SetProperty(ref _elevationTarget, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
+        }
     }
 }

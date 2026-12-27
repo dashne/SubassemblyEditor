@@ -134,7 +134,8 @@ namespace Subassembly_Editor.Vm
         private BaselineValues Baseline() => new(
             PreviewData.Station, PreviewData.Elevation, PreviewData.RegionStart, PreviewData.RegionEnd,
             PreviewData.GradeValue, PreviewData.TurnDirection,
-            PreviewData.OriginOffset, PreviewData.OriginHeight);
+            PreviewData.OriginOffset, PreviewData.OriginHeight,
+            Side.Value == SEdit.Core.SASide.Left);
 
         // a start node has no wire coming in; a chain wins over a lonely node, then the selected one
         private NodeVm? FindStart() => Nodes

@@ -169,6 +169,7 @@ namespace Subassembly_Editor.Vm
             PreviewData.PropertyChanged += (_, _) => GraphChanged();
             Parameters.Changed += GraphChanged;
             TargetParameters.Changed += GraphChanged;
+            WatchTargets();
 
             DataLinks.CollectionChanged += (_, _) => GraphChanged();
             RequestPreview();
