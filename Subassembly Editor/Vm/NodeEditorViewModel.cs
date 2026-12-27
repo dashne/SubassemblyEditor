@@ -112,6 +112,15 @@ namespace Subassembly_Editor.Vm
         public RelayCommand<Vector> NodesMovedCommand => new(delta =>
         {
             var moved = Nodes.Where(n => n.IsSelected).ToList();
+
+            var wire = _dropWire;
+            SetDropWire(null);
+            if (wire != null && NodeToInsert() is { } node && Links.Contains(wire))
+            {
+                InsertIntoWire(wire, node, delta);
+                return;
+            }
+
             _history.Add(
                 redo: () => Move(moved, delta),
                 undo: () => Move(moved, -delta));

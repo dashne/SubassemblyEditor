@@ -112,6 +112,11 @@
                             <DataTrigger Binding="{Binding IsTaken}" Value="True">
                                 <Setter TargetName="Flow" Property="Stroke" Value="#2DD4A7"/>
                             </DataTrigger>
+                            <!-- last, so it wins: a dragged node can be dropped here -->
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Flow" Property="Stroke" Value="#FFD24A"/>
+                                <Setter TargetName="Flow" Property="StrokeThickness" Value="6"/>
+                            </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -152,6 +157,7 @@
             <controls:NodeItemsControl x:Name="NodesHost" 
                                    ItemsSource="{Binding Nodes}"
                                    MovedCommand="{Binding NodesMovedCommand}"
+                                   DraggingCommand="{Binding DraggingCommand}"
                                    >
 
                 <controls:NodeItemsControl.RenderTransform>

@@ -14,6 +14,16 @@ namespace Subassembly_Editor.Controls
             get => (ICommand?)GetValue(MovedCommandProperty);
             set => SetValue(MovedCommandProperty, value);
         }
+
+        public static readonly DependencyProperty DraggingCommandProperty =
+            DependencyProperty.Register(nameof(DraggingCommand), typeof(ICommand), typeof(NodeItemsControl));
+
+        public ICommand? DraggingCommand
+        {
+            get => (ICommand?)GetValue(DraggingCommandProperty);
+            set => SetValue(DraggingCommandProperty, value);
+        }
+
         protected override DependencyObject GetContainerForItemOverride() => new NodeContainer();
 
         protected override bool IsItemItsOwnContainerOverride(object item) => item is NodeContainer;

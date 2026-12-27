@@ -8,7 +8,7 @@ using System.Windows.Media;
 
 namespace Subassembly_Editor.Controls
 {
-    public class NodeContainer: ContentControl
+    public class NodeContainer : ContentControl
     {
         public Point Location
         {
@@ -18,9 +18,9 @@ namespace Subassembly_Editor.Controls
 
         public static readonly DependencyProperty LocationProperty =
             DependencyProperty.Register(nameof(Location), typeof(Point), typeof(NodeContainer),
-                new FrameworkPropertyMetadata(default(Point), 
+                new FrameworkPropertyMetadata(default(Point),
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-                    (d,e) => ((NodeContainer)d).Move((Point)e.NewValue)));
+                    (d, e) => ((NodeContainer)d).Move((Point)e.NewValue)));
 
         public bool IsSelected
         {
@@ -50,7 +50,7 @@ namespace Subassembly_Editor.Controls
         }
 
         // Position in canvas coordinates, so pan and zoom are already handled
-        private Point MouseOnCanvas(MouseEventArgs e) =>e.GetPosition((IInputElement)VisualTreeHelper.GetParent(this));
+        private Point MouseOnCanvas(MouseEventArgs e) => e.GetPosition((IInputElement)VisualTreeHelper.GetParent(this));
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
@@ -59,7 +59,7 @@ namespace Subassembly_Editor.Controls
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             {
                 SetCurrentValue(IsSelectedProperty, !IsSelected);
-                if(!IsSelected) return;
+                if (!IsSelected) return;
             }
             else if (!IsSelected)
             {
@@ -70,7 +70,7 @@ namespace Subassembly_Editor.Controls
             _last = _start;
             _moved = false;
             CaptureMouse();
-            
+
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -82,6 +82,7 @@ namespace Subassembly_Editor.Controls
             Owner.MoveSelected(pos - last);
             _last = pos;
             _moved = true;
+            Owner.DraggingCommand?.Execute(new Rect(Location, RenderSize));   // light the wire under me
         }
 
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
