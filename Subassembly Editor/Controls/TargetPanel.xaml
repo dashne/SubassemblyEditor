@@ -14,45 +14,31 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <Style x:Key="Flat" TargetType="Button">
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="Box" Background="#252A34" CornerRadius="6" Padding="8,4">
-                                <ContentPresenter HorizontalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Box" Property="Background" Value="#323946"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
+            <BooleanToVisibilityConverter x:Key="Visible"/>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Border Background="#1A1D24" Padding="12">
         <DockPanel>
-            <!--<TextBlock DockPanel.Dock="Top" Text="Targets" FontWeight="SemiBold" Margin="0,0,0,8"/>-->
-            <Button DockPanel.Dock="Bottom" Content="+ Add target" Style="{StaticResource Flat}"
-                    Command="{Binding TargetParameters.AddCommand}" Margin="0,8,0,0"/>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="↶ Undo delete" Command="{Binding TargetParameters.UndoDeleteCommand}"
+                        Style="{StaticResource FlatButton}" Margin="6,0,0,0"
+                        Visibility="{Binding TargetParameters.CanUndoDelete, Converter={StaticResource Visible}}"/>
+                <Button Content="+ Add target" Command="{Binding TargetParameters.AddCommand}" Style="{StaticResource FlatButton}"/>
+            </DockPanel>
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding TargetParameters.LastError}" Foreground="#FF7B7B"
-                       TextWrapping="Wrap"/>
+                       TextWrapping="Wrap" Margin="0,6,0,0"/>
+
             <DataGrid Margin="0,10,0,0" ItemsSource="{Binding TargetParameters.Items}"
                       d:ItemsSource="{x:Static p:TargetsVm.Samples}"
-          
-          AutoGenerateColumns="False" HeadersVisibility="Column" IsReadOnly="True"
-          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
-          CanUserReorderColumns="False" EnableRowVirtualization="False"
-          Background="#1A1D24" BorderThickness="0" Foreground="White"
-          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C313B"
-          ColumnHeaderStyle="{StaticResource Header}" CellStyle="{StaticResource Cell}"
-          RowStyle="{StaticResource Row}" AlternationCount="2"
-          SelectionMode="Extended" SelectionUnit="FullRow">
+                      AutoGenerateColumns="False" HeadersVisibility="Column" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+                      CanUserReorderColumns="False" EnableRowVirtualization="False"
+                      Background="#1A1D24" BorderThickness="0" Foreground="White"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C313B"
+                      ColumnHeaderStyle="{StaticResource Header}" CellStyle="{StaticResource Cell}"
+                      RowStyle="{StaticResource Row}" AlternationCount="2"
+                      SelectionMode="Extended" SelectionUnit="FullRow">
                 <DataGrid.Resources>
                     <!-- in the table a box is drawn only where you type -->
                     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -68,8 +54,8 @@
                     </Style>
                 </DataGrid.Resources>
                 <b:Interaction.Behaviors>
-                    <behaviors:RowDragReorder MoveCommand="{Binding Parameters.MoveCommand}"/>
-                    <behaviors:RowDelete DeleteCommand="{Binding Parameters.DeleteRowsCommand}"/>
+                    <behaviors:RowDragReorder MoveCommand="{Binding TargetParameters.MoveCommand}"/>
+                    <behaviors:RowDelete DeleteCommand="{Binding TargetParameters.DeleteRowsCommand}"/>
                 </b:Interaction.Behaviors>
 
                 <DataGrid.Columns>
@@ -77,7 +63,8 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Text="⋮⋮" Tag="DragHandle" Background="Transparent" Foreground="#6B7385"
-                               TextAlignment="Center" Padding="0,4" Cursor="SizeNS" ToolTip="Click to select (Ctrl+click for more), Delete key removes · drag to move"/>
+                                           TextAlignment="Center" Padding="0,4" Cursor="SizeNS"
+                                           ToolTip="Click to select (Ctrl+click for more), Delete key removes · drag to move"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -94,8 +81,8 @@
                     <DataGridTemplateColumn Header="Type" Width="1.1*" MinWidth="90">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <ComboBox ItemsSource="{Binding Types}" SelectedValuePath="Value"
-                              SelectedValue="{Binding Type, UpdateSourceTrigger=PropertyChanged}"/>
+                                <ComboBox ItemsSource="{Binding Types}"
+                                          SelectedItem="{Binding Type, UpdateSourceTrigger=PropertyChanged}"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -103,21 +90,20 @@
                     <DataGridTemplateColumn Header="Value" Width="*" MinWidth="80">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <!-- only one of the three is visible; an Out parameter is disabled -->
-                                <Grid x:Name="Value">
-                                    <TextBox Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"
-                                 />
-                                </Grid>
+                                <TextBox Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="On" Width="62">
+
+                    <DataGridTemplateColumn Header="On" Width="44">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>
+                                <CheckBox IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
+
                     <DataGridTemplateColumn Header="Display Name" Width="1.2*" MinWidth="80">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -127,33 +113,6 @@
                     </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
-            <!--<ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding TargetParameters.Items}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="0,2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="1.3*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="64"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
-                                          ToolTip="Assigned (preview)" Margin="0,0,6,0"/>
-                                <TextBox Grid.Column="1" behaviors:CommitOnEnter.IsOn="True" Margin="0,0,6,0"
-                                         Text="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
-                                <ComboBox Grid.Column="2" ItemsSource="{Binding Types}" Margin="0,0,6,0"
-                                          SelectedItem="{Binding Type}"/>
-                                <TextBox Grid.Column="3" behaviors:CommitOnEnter.IsOn="True" Margin="0,0,6,0"
-                                         Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}"/>
-                                <Button Grid.Column="4" Content="✕" Style="{StaticResource Flat}"
-                                        Command="{Binding DeleteCommand}"/>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>-->
         </DockPanel>
     </Border>
 </UserControl>
