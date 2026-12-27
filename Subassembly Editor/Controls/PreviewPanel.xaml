@@ -4,6 +4,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:p="clr-namespace:Subassembly_Editor.Preview"
              mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="360" Foreground="White">
     <UserControl.Resources>
@@ -16,14 +18,8 @@
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="Box" Property="Background" Value="#323946"/>
                 </Trigger>
-                <!-- the Settings button stays lit while the panel is open -->
-                <Trigger Property="ToggleButton.IsChecked" Value="True">
-                    <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
-                    <Setter Property="Foreground" Value="#0F1115"/>
-                </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
-        <BooleanToVisibilityConverter x:Key="Show"/>
 
         <!-- icons are drawn shapes: sharp at any screen scale -->
         <Geometry x:Key="FrameAllIcon">M1,5 L1,1 L5,1 M11,1 L15,1 L15,5 M15,11 L15,15 L11,15 M5,15 L1,15 L1,11 M9.5,8 A1.5,1.5 0 1 1 6.5,8 A1.5,1.5 0 1 1 9.5,8 Z</Geometry>
@@ -58,8 +54,7 @@
 
     <Grid>
         <c:PreviewCanvas x:Name="Drawing" Scene="{Binding Scene}" d:Scene="{x:Static p:PreviewScene.Sample}"
-                         MinorSpacing="{Binding GridSettings.PreviewMinor, FallbackValue=1}"
-                         MajorSpacing="{Binding GridSettings.PreviewMajor, FallbackValue=5}"/>
+                         Look="{Binding PreviewSettings.Look}"/>
 
         <TextBlock Text="Preview" FontWeight="SemiBold" Margin="12,8" IsHitTestVisible="False"
                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
@@ -71,18 +66,14 @@
                     CommandTarget="{Binding ElementName=Drawing}">
                 <Path Data="{StaticResource FrameAllIcon}" Style="{StaticResource Icon}"/>
             </Button>
-            <ToggleButton x:Name="SettingsButton" Template="{StaticResource TopButton}"
-                          Cursor="Hand" Foreground="White" Margin="6,0,0,0" ToolTip="Settings">
+            <Button Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White"
+                    Margin="6,0,0,0" ToolTip="Preview settings">
+                <b:Interaction.Behaviors>
+                    <behaviors:OpenPreviewSettings Settings="{Binding PreviewSettings}"/>
+                </b:Interaction.Behaviors>
                 <Path Data="{StaticResource SettingsIcon}" Style="{StaticResource Icon}"/>
-            </ToggleButton>
+            </Button>
         </StackPanel>
-
-        <!-- opened and closed by the Settings button -->
-        <ScrollViewer HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,40,8,8"
-                      VerticalScrollBarVisibility="Auto"
-                      Visibility="{Binding IsChecked, ElementName=SettingsButton, Converter={StaticResource Show}}">
-            <c:SettingsPanel DataContext="{Binding GridSettings}"/>
-        </ScrollViewer>
 
         <TextBlock Text="{Binding PreviewError}" Foreground="#FF7B7B" Margin="12,8" TextWrapping="Wrap"
                    HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False"/>

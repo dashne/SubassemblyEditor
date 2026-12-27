@@ -1,4 +1,5 @@
-﻿using Subassembly_Editor.Preview;
+﻿using Subassembly_Editor.Options;
+using Subassembly_Editor.Preview;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
@@ -20,24 +21,15 @@ namespace Subassembly_Editor.Controls
             set => SetValue(SceneProperty, value);
         }
 
-        public static readonly DependencyProperty MinorSpacingProperty = DependencyProperty.Register(
-            nameof(MinorSpacing), typeof(double), typeof(PreviewCanvas),
-            new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+        // colours, sizes and grid spacing, from the settings window
+        public static readonly DependencyProperty LookProperty = DependencyProperty.Register(
+            nameof(Look), typeof(PreviewLook), typeof(PreviewCanvas),
+            new FrameworkPropertyMetadata(new PreviewLook(), FrameworkPropertyMetadataOptions.AffectsRender));
 
-        public static readonly DependencyProperty MajorSpacingProperty = DependencyProperty.Register(
-            nameof(MajorSpacing), typeof(double), typeof(PreviewCanvas),
-            new FrameworkPropertyMetadata(5.0, FrameworkPropertyMetadataOptions.AffectsRender));
-
-        public double MinorSpacing
+        public PreviewLook? Look
         {
-            get => (double)GetValue(MinorSpacingProperty);
-            set => SetValue(MinorSpacingProperty, value);
-        }
-
-        public double MajorSpacing
-        {
-            get => (double)GetValue(MajorSpacingProperty);
-            set => SetValue(MajorSpacingProperty, value);
+            get => (PreviewLook?)GetValue(LookProperty);
+            set => SetValue(LookProperty, value);
         }
 
         public static readonly RoutedCommand FitCommand = new();
@@ -84,54 +76,60 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnRender(DrawingContext dc)
         {
+            var look = Look ?? new PreviewLook();
+            var back = Paint(look.BackgroundColor);
+
             // a filled background also makes the whole area receive the mouse
-            dc.DrawRectangle(Paint("#14171D"), null, new Rect(RenderSize));
+            dc.DrawRectangle(back, null, new Rect(RenderSize));
 
             var scene = Scene ?? PreviewScene.Empty;
             if (!_userMoved) Fit(scene);
-            DrawGrid(dc);
+            DrawGrid(dc, look);
 
             var grey = Paint("#5C6473");
             foreach (var link in scene.Links)
             {
-                var pen = link.IsBuilt ? new Pen(Paint("#2DD4A7"), 2.5) : new Pen(grey, 1.5) { DashStyle = DashStyles.Dash };
+                var pen = link.IsBuilt
+                    ? new Pen(Paint(look.LinkColor), look.LinkWidth)
+                    : new Pen(grey, 1.5) { DashStyle = DashStyles.Dash };
                 var a = ToScreen(link.Start.X, link.Start.Y);
                 var b = ToScreen(link.End.X, link.End.Y);
                 dc.DrawLine(pen, a, b);
 
                 if (link.Code.Length > 0 && (a - b).Length > 50)
-                    Write(dc, link.Code, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + 4), Paint("#6B7385"), 11);
+                    Write(dc, link.Code, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + 4),
+                          Paint(look.CodeColor), look.CodeSize);
             }
 
             foreach (var point in scene.Points)
             {
                 var at = ToScreen(point.X, point.Y);
-                var color = point.IsNew ? Paint("#FFD24A") : point.IsBuilt ? Brushes.White : grey;
-                dc.DrawEllipse(Paint("#14171D"), new Pen(color, 2), at, 4.5, 4.5);
+                var color = point.IsNew ? Paint("#FFD24A") : point.IsBuilt ? Paint(look.PointColor) : grey;
+                dc.DrawEllipse(back, new Pen(color, 2), at, look.PointSize, look.PointSize);
+
                 if (point.Name != "Origin")   // everybody knows where 0,0 is
-                    Write(dc, point.Name, new Point(at.X, at.Y - 22), color, 12);
+                    Write(dc, point.Name, new Point(at.X, at.Y - look.PointSize - look.NameSize - 6),
+                          color, look.NameSize);
             }
         }
 
         // minor lines, major lines, then the two axes on top
-        private void DrawGrid(DrawingContext dc)
+        private void DrawGrid(DrawingContext dc, PreviewLook look)
         {
             var min = ToWorld(new Point(0, ActualHeight));
             var max = ToWorld(new Point(ActualWidth, 0));
 
             // lines closer than 6 pixels only make noise
-            if (MinorSpacing * _scale >= 6) DrawLines(dc, MinorSpacing, new Pen(Paint("#1E222B"), 1), min, max);
+            if (look.MinorSpacing * _scale >= 6)
+                DrawLines(dc, look.MinorSpacing, new Pen(Paint(look.MinorColor), 1), min, max);
 
-            double major = MajorSpacing;
-            if (major > 0)
-            {
-                while (major * _scale < 20) major *= 5;
-                DrawLines(dc, major, new Pen(Paint("#323948"), 1), min, max);
-            }
+            double major = look.MajorSpacing;
+            while (major * _scale < 20) major *= 5;
+            DrawLines(dc, major, new Pen(Paint(look.MajorColor), 1), min, max);
 
             var zero = ToScreen(0, 0);
-            dc.DrawLine(new Pen(Paint("#E5484D"), 1.2), new Point(0, zero.Y), new Point(ActualWidth, zero.Y));    // X: red
-            dc.DrawLine(new Pen(Paint("#46A758"), 1.2), new Point(zero.X, 0), new Point(zero.X, ActualHeight));   // Y: green
+            dc.DrawLine(new Pen(Paint(look.XAxisColor), 1.2), new Point(0, zero.Y), new Point(ActualWidth, zero.Y));
+            dc.DrawLine(new Pen(Paint(look.YAxisColor), 1.2), new Point(zero.X, 0), new Point(zero.X, ActualHeight));
         }
 
         private void DrawLines(DrawingContext dc, double step, Pen pen, Point min, Point max)
@@ -181,7 +179,6 @@ namespace Subassembly_Editor.Controls
         {
             if (e.ClickCount == 2) { FitAll(); return; }
             _dragFrom = e.GetPosition(this);
-            Focus();   // a settings box you were typing in saves its value
             CaptureMouse();
             Cursor = Cursors.ScrollAll;   // same pan cursor as the node editor
             e.Handled = true;

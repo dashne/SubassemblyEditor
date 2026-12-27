@@ -1,0 +1,148 @@
+﻿<Window x:Class="Subassembly_Editor.View.PreviewSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:o="clr-namespace:Subassembly_Editor.Options"
+        xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+        mc:Ignorable="d" Title="Preview settings" Width="380" Height="640" MinWidth="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="#14171D" Foreground="White"
+        d:DataContext="{d:DesignInstance Type=o:PreviewSettings, IsDesignTimeCreatable=True}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="Title" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Margin" Value="0,12,0,4"/>
+            </Style>
+            <Style x:Key="Name" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#AEB6C4"/>
+                <Setter Property="Width" Value="130"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="Row" TargetType="DockPanel">
+                <Setter Property="Margin" Value="0,3"/>
+            </Style>
+
+            <!-- the colour square: click it to open the colour picker -->
+            <Style x:Key="Swatch" TargetType="Button">
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Margin" Value="0,0,8,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="ToolTip" Value="Pick a colour"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="5"
+                                    BorderBrush="#556070" BorderThickness="1"/>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <DockPanel>
+        <Button DockPanel.Dock="Bottom" Content="Reset to defaults" Command="{Binding ResetCommand}"
+                HorizontalAlignment="Right" Margin="16,8,16,12" Cursor="Hand" Foreground="White">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="#252A34" CornerRadius="6" Padding="12,6">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16,0,16,8">
+                <TextBlock Text="Grid" Style="{StaticResource Title}"/>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Minor spacing" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding MinorSpacing}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Major spacing" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding MajorSpacing}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Minor lines" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding MinorColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="MinorColor"/>
+                    <TextBox Text="{Binding MinorColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Major lines" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding MajorColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="MajorColor"/>
+                    <TextBox Text="{Binding MajorColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <TextBlock Text="Axes and background" Style="{StaticResource Title}"/>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="X axis" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding XAxisColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="XAxisColor"/>
+                    <TextBox Text="{Binding XAxisColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Y axis" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding YAxisColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="YAxisColor"/>
+                    <TextBox Text="{Binding YAxisColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Background" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding BackgroundColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="BackgroundColor"/>
+                    <TextBox Text="{Binding BackgroundColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <TextBlock Text="Points and links" Style="{StaticResource Title}"/>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link colour" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding LinkColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="LinkColor"/>
+                    <TextBox Text="{Binding LinkColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link width" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding LinkWidth}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Point colour" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding PointColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="PointColor"/>
+                    <TextBox Text="{Binding PointColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Point size" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding PointSize}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <TextBlock Text="Text" Style="{StaticResource Title}"/>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Point name size" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding NameSize}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link code size" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding CodeSize}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link code colour" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding CodeColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="CodeColor"/>
+                    <TextBox Text="{Binding CodeColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
