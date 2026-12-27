@@ -13,13 +13,14 @@ namespace Subassembly_Editor.Debugging
         public List<DebugStep> Steps { get; } = [];
         public string Error { get; private set; } = "";
         public Result? Result { get; private set; }   // points and links for the preview
+        public BaselineValues Baseline { get; private set; } = new();   // the values it ran with
         // problems that do not stop the run, such as a link that could not be made
         public string Issues => string.Join("; ", Result?.ExecutionIssues.Select(i => $"{i.NodeId}: {i.Message}") ?? []);
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
                                      List<Parameter> parameters, BaselineValues baseline)
         {
-            var run = new DebugRun();
+            var run = new DebugRun { Baseline = baseline };
             var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
             var core = new List<Node>();
 
@@ -54,7 +55,7 @@ namespace Subassembly_Editor.Debugging
 
                 string text = failed ? run.Error : core.First(n => n.Id == id) switch
                 {
-                    PointNode => PointText(result, id),
+                    PointNode => PointText(result, id, baseline),
                     LinkNode l => $"{(l.Start.Length == 0 ? "Origin" : l.Start)} → {l.End}",
                     BranchNode { Then: null, Else: null } => "",
                     BranchNode b => next == b.Then ? "True" : "False",
@@ -91,8 +92,12 @@ namespace Subassembly_Editor.Debugging
         // "Point P2" gives "P2"
         private static string Id(NodeVm node) => node.Title[(node.Title.LastIndexOf(' ') + 1)..];
 
-        private static string PointText(Result result, string id) =>
-            result.Points.LastOrDefault(p => p.Name == id) is { } p ? Invariant($"X {p.X:0.000}   Y {p.Y:0.000}") : "";
+        private static string PointText(Result result, string id, BaselineValues baseline) =>
+            result.Points.LastOrDefault(p => p.Name == id) is { } p ? Describe(p.X, p.Y, baseline) : "";
+
+        // X, Y from the subassembly origin; Offset, Elevation from the corridor
+        public static string Describe(double x, double y, BaselineValues baseline) =>
+            Invariant($"X {x:0.000}   Y {y:0.000}\nOffset {baseline.OffsetOf(x):0.000}   Elev {baseline.ElevationOf(y):0.000}");
 
         // a wired field gives the wired expression, otherwise the typed text
         private static string Value(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;

@@ -118,7 +118,7 @@ namespace Subassembly_Editor.Vm
         // the points made up to the current step
         public IReadOnlyList<DebugValue> DebugValues => _run == null || _step < 0 ? [] :
         [
-            new DebugValue("Origin", "X 0.000   Y 0.000"),
+            new DebugValue("Origin", DebugRun.Describe(0, 0, _run.Baseline)),
             .. _run.Steps.Take(_step + 1)
                 .Select((step, i) => (step, i))
                 .Where(x => x.step.Node is PointNodeVm && x.step.Node.DebugState != DebugState.Error)
@@ -237,11 +237,21 @@ namespace Subassembly_Editor.Vm
             {
                 if (variables.TryGetValue(name, out var value)) return value;   // parameters
 
-                if (name.Split('.') is [var owner, var member and ("X" or "Y")])
+                if (name.Split('.') is [var owner, var member and ("X" or "Y" or "Offset" or "Elevation")])
                 {
-                    if (owner.Equals("Origin", StringComparison.OrdinalIgnoreCase)) return 0;
                     var point = _run!.Result!.Points.LastOrDefault(p => p.Name.Equals(owner, StringComparison.OrdinalIgnoreCase));
-                    if (point != null) return member == "X" ? point.X : point.Y;
+                    bool origin = owner.Equals("Origin", StringComparison.OrdinalIgnoreCase);
+                    if (point != null || origin)
+                    {
+                        double x = point?.X ?? 0, y = point?.Y ?? 0;
+                        return member switch
+                        {
+                            "X" => x,
+                            "Y" => y,
+                            "Offset" => _run.Baseline.OffsetOf(x),
+                            _ => _run.Baseline.ElevationOf(y)
+                        };
+                    }
                 }
                 throw new KeyNotFoundException(name);
             }

@@ -13,7 +13,8 @@ namespace Subassembly_Editor.Vm
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
         private sealed record GraphData(int Version, List<NodeData> Nodes,
                                                     List<FlowData>? Flow, List<WireData>? Wires, string? Side = null,
-                                        List<Parameter>? Parameters = null);
+                                        List<Parameter>? Parameters = null,
+                                        PreviewDataVm.Saved? PreviewData = null);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -28,6 +29,7 @@ namespace Subassembly_Editor.Vm
             Nodes.Clear();
             Side.Value = SASide.None;
             Parameters.Reset([]);
+            PreviewData.Load(new());
             ForgetEdits();   // another graph: nothing to undo
             FilePath = null;
             _savedText = Serialize();
@@ -59,6 +61,7 @@ namespace Subassembly_Editor.Vm
 
             New();
             Parameters.Reset(graph.Parameters ?? []);
+            PreviewData.Load(graph.PreviewData ?? new());   // an old file has none
             Restore(nodes, flow, wires);
             Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
             ForgetEdits();   // loading is not something to undo
@@ -83,7 +86,8 @@ namespace Subassembly_Editor.Vm
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
             var options = new JsonSerializerOptions { WriteIndented = true };
-            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString(), [.. Parameters.Models]), options);
+            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString(), [.. Parameters.Models],
+                PreviewData.Snapshot()), options);
         }
 
         private static NodeVm CreateNode(NodeData data)
