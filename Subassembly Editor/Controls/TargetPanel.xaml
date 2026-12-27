@@ -37,11 +37,11 @@
         <DockPanel>
             <!--<TextBlock DockPanel.Dock="Top" Text="Targets" FontWeight="SemiBold" Margin="0,0,0,8"/>-->
             <Button DockPanel.Dock="Bottom" Content="+ Add target" Style="{StaticResource Flat}"
-                    Command="{Binding Targets.AddCommand}" Margin="0,8,0,0"/>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Targets.LastError}" Foreground="#FF7B7B"
+                    Command="{Binding TargetParameters.AddCommand}" Margin="0,8,0,0"/>
+            <TextBlock DockPanel.Dock="Bottom" Text="{Binding TargetParameters.LastError}" Foreground="#FF7B7B"
                        TextWrapping="Wrap"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Targets.Items}">
+                <ItemsControl ItemsSource="{Binding TargetParameters.Items}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,2">
