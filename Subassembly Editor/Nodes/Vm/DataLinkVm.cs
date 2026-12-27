@@ -17,6 +17,9 @@ namespace Subassembly_Editor.Nodes.Vm
         private bool _isDropTarget;   // a dragged node is over this wire
         public bool IsDropTarget { get => _isDropTarget; set => SetProperty(ref _isDropTarget, value); }
 
+        private string _value = "";   // the number on the wire while debugging
+        public string Value { get => _value; set => SetProperty(ref _value, value); }
+
         private bool _isTaken;   // the debugger passed data through this wire
         public bool IsTaken { get => _isTaken; set => SetProperty(ref _isTaken, value); }
     }

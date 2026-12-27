@@ -1,6 +1,7 @@
 ﻿using SEdit.Core;
 using Subassembly_Editor.Debugging;
 using Subassembly_Editor.Nodes.Vm;
+using System.Globalization;
 using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
@@ -12,6 +13,7 @@ namespace Subassembly_Editor.Vm
         private readonly List<LinkVm> _taken = [];
         private readonly List<DataLinkVm> _takenData = [];   // lit data wires
         private readonly List<NodeVm> _valueNodes = [];      // lit Number, Math... nodes
+        private readonly List<LinkVm> _skipped = [];         // wires of the path not taken
         private bool _isPlaying;
         private int _playNumber;    // a new number stops the old play loop
 
@@ -158,7 +160,7 @@ namespace Subassembly_Editor.Vm
                 bool failed = _run.Error.Length > 0 && i == _run.Steps.Count - 1;
                 node.DebugState = failed ? DebugState.Error : i == step ? DebugState.Now : DebugState.Done;
                 node.DebugText = text;
-                LightInputs(node, i == step);
+                LightInputs(node, i == step, _run.Result!.Trace[i].Variables);
 
                 // the wire that brought us to this node
                 if (i > 0 && Links.FirstOrDefault(l => l.From == _run.Steps[i - 1].Node && l.To == node) is { } link)
@@ -167,11 +169,39 @@ namespace Subassembly_Editor.Vm
                     _taken.Add(link);
                 }
             }
+            FadeSkipped(step);
+
+            // show where the next step goes
+            if (step + 1 < _run.Steps.Count) _run.Steps[step + 1].Node.DebugState = DebugState.Next;
             RefreshBar();
         }
 
+        // after a Decision, fade everything that only the other output leads to
+        private void FadeSkipped(int step)
+        {
+            var visited = _run!.Steps.Select(s => s.Node).ToHashSet();
+
+            foreach (var (node, text) in _run.Steps.Take(step + 1))
+            {
+                if (node is not DecisionNodeVm || text is not ("True" or "False")) continue;
+
+                var todo = new Queue<LinkVm>(Links.Where(l => l.From == node && l.IsNo == (text == "True")));
+                while (todo.TryDequeue(out var link))
+                {
+                    if (link.IsSkipped) continue;
+                    link.IsSkipped = true;
+                    _skipped.Add(link);
+
+                    if (visited.Contains(link.To)) continue;   // the two paths meet again here
+                    link.To.DebugState = DebugState.Skipped;
+                    _valueNodes.Add(link.To);                  // so the mark is cleared later
+                    foreach (var next in Links.Where(l => l.From == link.To)) todo.Enqueue(next);
+                }
+            }
+        }
+
         // the data that goes into this node: its wires and the value nodes behind them
-        private void LightInputs(NodeVm node, bool isNow)
+        private void LightInputs(NodeVm node, bool isNow, IReadOnlyDictionary<string, double> variables)
         {
             foreach (var wire in DataLinks.Where(l => l.To.Node == node && !l.To.IsHidden))
             {
@@ -181,12 +211,43 @@ namespace Subassembly_Editor.Vm
                     _takenData.Add(wire);
                 }
 
+                wire.Value = NumberOn(wire, variables);
+
                 var source = wire.From.Node;
                 if (source.HasFlow) continue;   // a point has its own step
 
                 source.DebugState = isNow ? DebugState.Now : DebugState.Done;
                 _valueNodes.Add(source);
-                LightInputs(source, isNow);     // a Math node has inputs too
+                LightInputs(source, isNow, variables);   // a Math node has inputs too
+            }
+        }
+
+        // what the wire's expression is worth before this step runs; empty if it is not a number
+        private string NumberOn(DataLinkVm wire, IReadOnlyDictionary<string, double> variables)
+        {
+            if (wire.From.Type is not (PinType.Number or PinType.Boolean)) return "";
+
+            double Look(string name)
+            {
+                if (variables.TryGetValue(name, out var value)) return value;   // parameters
+
+                if (name.Split('.') is [var owner, var member and ("X" or "Y")])
+                {
+                    if (owner.Equals("Origin", StringComparison.OrdinalIgnoreCase)) return 0;
+                    var point = _run!.Result!.Points.LastOrDefault(p => p.Name.Equals(owner, StringComparison.OrdinalIgnoreCase));
+                    if (point != null) return member == "X" ? point.X : point.Y;
+                }
+                throw new KeyNotFoundException(name);
+            }
+
+            try
+            {
+                double result = Expression.Compile(wire.From.Node.TextFor(wire.From))(Look);
+                return result.ToString("0.###", CultureInfo.InvariantCulture);
+            }
+            catch (Exception ex) when (ex is FormatException or KeyNotFoundException or InvalidOperationException)
+            {
+                return "";   // the step itself shows the error
             }
         }
 
@@ -246,8 +307,10 @@ namespace Subassembly_Editor.Vm
             }
             foreach (var link in _taken) link.IsTaken = false;
             _taken.Clear();
-            foreach (var wire in _takenData) wire.IsTaken = false;
+            foreach (var wire in _takenData) (wire.IsTaken, wire.Value) = (false, "");
             _takenData.Clear();
+            foreach (var link in _skipped) link.IsSkipped = false;
+            _skipped.Clear();
             foreach (var node in _valueNodes) node.DebugState = DebugState.None;
             _valueNodes.Clear();
         }

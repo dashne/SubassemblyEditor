@@ -13,6 +13,8 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
         private bool _isDropTarget;   // a dragged node is over this wire
         public bool IsDropTarget { get => _isDropTarget; set => SetProperty(ref _isDropTarget, value); }
+        private bool _isSkipped;   // the debugger took the other path
+        public bool IsSkipped { get => _isSkipped; set => SetProperty(ref _isSkipped, value); }
         private bool _isTaken;
         public bool IsTaken { get => _isTaken; set => SetProperty(ref _isTaken, value); }
     }

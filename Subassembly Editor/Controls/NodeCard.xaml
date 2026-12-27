@@ -92,6 +92,14 @@
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter TargetName="Frame" Property="BorderBrush" Value="#FFA500"/>
                 </DataTrigger>
+                <!-- the step after this one -->
+                <DataTrigger Binding="{Binding DebugState}" Value="Next">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="#99FFD24A"/>
+                </DataTrigger>
+                <!-- on the path that was not taken -->
+                <DataTrigger Binding="{Binding DebugState}" Value="Skipped">
+                    <Setter Property="Opacity" Value="0.35"/>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding DebugState}" Value="Done">
                     <Setter TargetName="Frame" Property="BorderBrush" Value="#2DD4A7"/>
                 </DataTrigger>

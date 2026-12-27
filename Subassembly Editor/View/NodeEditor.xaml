@@ -112,6 +112,9 @@
                             <DataTrigger Binding="{Binding IsTaken}" Value="True">
                                 <Setter TargetName="Flow" Property="Stroke" Value="#2DD4A7"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                                <Setter TargetName="Flow" Property="Opacity" Value="0.25"/>
+                            </DataTrigger>
                             <!-- last, so it wins: a dragged node can be dropped here -->
                             <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
                                 <Setter TargetName="Flow" Property="Stroke" Value="#FFD24A"/>
@@ -133,7 +136,7 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
-                           Stroke="{Binding From.Color}" StrokeThickness="2"/>
+                           Stroke="{Binding From.Color}" StrokeThickness="2" Label="{Binding Value}"/>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                                 <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>

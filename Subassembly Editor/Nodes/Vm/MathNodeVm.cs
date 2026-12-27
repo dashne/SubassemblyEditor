@@ -40,8 +40,8 @@
                     "Subtract" => $"{Group(a)} - {Group(b)}",
                     "Multiply" => $"{Group(a)} * {Group(b)}",
                     "Divide" => $"{Group(a)} / {Group(b)}",
-                    "Modulo" => $"{Group(a)} Mod {Group(b)}",
-                    _ => $"Math.{Operation}({a}, {b})"
+                    "Modulo" => $"{Group(a)} % {Group(b)}",
+                    _ => $"{Operation.ToLowerInvariant()}({a}, {b})"   // Core writes min(a, b)
                 };
             }
         }

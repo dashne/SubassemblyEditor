@@ -7,7 +7,7 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public enum DebugState { None, Done, Now, Error }
+    public enum DebugState { None, Done, Now, Error, Next, Skipped }
     public class NodeVm : ViewModelBase
     {
         private string _title = "Node";
