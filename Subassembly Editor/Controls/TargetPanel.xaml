@@ -5,6 +5,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:p="clr-namespace:Subassembly_Editor.Parameters"
              mc:Ignorable="d" Foreground="White"
              d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
     <UserControl.Resources>
@@ -40,7 +42,92 @@
                     Command="{Binding TargetParameters.AddCommand}" Margin="0,8,0,0"/>
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding TargetParameters.LastError}" Foreground="#FF7B7B"
                        TextWrapping="Wrap"/>
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <DataGrid Margin="0,10,0,0" ItemsSource="{Binding TargetParameters.Items}"
+                      d:ItemsSource="{x:Static p:TargetsVm.Samples}"
+          
+          AutoGenerateColumns="False" HeadersVisibility="Column" IsReadOnly="True"
+          CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="False"
+          CanUserReorderColumns="False" EnableRowVirtualization="False"
+          Background="#1A1D24" BorderThickness="0" Foreground="White"
+          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#2C313B"
+          ColumnHeaderStyle="{StaticResource Header}" CellStyle="{StaticResource Cell}"
+          RowStyle="{StaticResource Row}" AlternationCount="2"
+          SelectionMode="Extended" SelectionUnit="FullRow">
+                <DataGrid.Resources>
+                    <!-- in the table a box is drawn only where you type -->
+                    <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Background" Value="#0F1115"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                        <Setter Property="Background" Value="Transparent"/>
+                    </Style>
+                </DataGrid.Resources>
+                <b:Interaction.Behaviors>
+                    <behaviors:RowDragReorder MoveCommand="{Binding Parameters.MoveCommand}"/>
+                    <behaviors:RowDelete DeleteCommand="{Binding Parameters.DeleteRowsCommand}"/>
+                </b:Interaction.Behaviors>
+
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="22">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="⋮⋮" Tag="DragHandle" Background="Transparent" Foreground="#6B7385"
+                               TextAlignment="Center" Padding="0,4" Cursor="SizeNS" ToolTip="Click to select (Ctrl+click for more), Delete key removes · drag to move"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- inside a DataGrid, UpdateSourceTrigger must be written, or nothing is saved -->
+                    <DataGridTemplateColumn Header="Name" Width="1.2*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Type" Width="1.1*" MinWidth="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox ItemsSource="{Binding Types}" SelectedValuePath="Value"
+                              SelectedValue="{Binding Type, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Value" Width="*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <!-- only one of the three is visible; an Out parameter is disabled -->
+                                <Grid x:Name="Value">
+                                    <TextBox Text="{Binding ValueText, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"
+                                 />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="On" Width="62">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Display Name" Width="1.2*" MinWidth="80">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=LostFocus}" behaviors:CommitOnEnter.IsOn="True"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <!--<ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding TargetParameters.Items}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -66,7 +153,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-            </ScrollViewer>
+            </ScrollViewer>-->
         </DockPanel>
     </Border>
 </UserControl>

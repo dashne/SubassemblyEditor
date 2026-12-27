@@ -1,4 +1,5 @@
-﻿using SEdit.Core;
+﻿using System.Collections;
+using SEdit.Core;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using WPFLib.Common;
@@ -8,8 +9,17 @@ namespace Subassembly_Editor.Parameters
     /// <summary>The target parameters. takenNames = names of the normal parameters.</summary>
     public class TargetsVm(Func<IEnumerable<string>> takenNames) : ViewModelBase
     {
+
+        
         private Graph _graph = new() { Entry = "" };
         private string _lastError = "";
+
+        public static IReadOnlyCollection<TargetVm> Samples { get; } =
+        [
+            new TargetVm(new (() => []), new TargetParameter("offset", TargetParameterType.Offset, 0)),
+            new TargetVm(new (() => []), new TargetParameter("elevation", TargetParameterType.Elevation, 0)),
+            new TargetVm(new (() => []), new TargetParameter("surface", TargetParameterType.Surface, 0))
+        ];
 
         public ObservableCollection<TargetVm> Items { get; } = [];
         public IReadOnlyList<TargetParameter> Models => _graph.TargetParameters;
@@ -80,6 +90,8 @@ namespace Subassembly_Editor.Parameters
         public string Name { get => Model.Name; set => Change(t => t with { Name = value.Trim() }); }
         public TargetParameterType Type { get => Model.Type; set => Change(t => t with { Type = value }); }
         public bool IsEnabled { get => Model.IsEnabled; set => Change(t => t with { IsEnabled = value }); }
+
+        public string? DisplayName { get => Model.DisplayName; set => Change(t => t with { DisplayName = value }); }
 
         public string ValueText
         {
