@@ -75,6 +75,9 @@ namespace Subassembly_Editor.Nodes.Vm
             return copy;
         }
 
+        /// <summary>All pins of this node, in the order they are declared.</summary>
+        public IEnumerable<PinVm> Pins => PinProperties().Select(p => (PinVm)p.GetValue(this)!);
+
         private IEnumerable<PropertyInfo> PinProperties() =>
             GetType().GetProperties().Where(p => p.PropertyType == typeof(PinVm));
 

@@ -113,13 +113,7 @@ namespace Subassembly_Editor.Vm
         {
             var moved = Nodes.Where(n => n.IsSelected).ToList();
 
-            var wire = _dropWire;
-            SetDropWire(null);
-            if (wire != null && NodeToInsert() is { } node && Links.Contains(wire))
-            {
-                InsertIntoWire(wire, node, delta);
-                return;
-            }
+            if (TryDrop(delta)) return;   // dropped on a lit wire
 
             _history.Add(
                 redo: () => Move(moved, delta),

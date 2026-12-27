@@ -14,6 +14,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool IsHighlighted { get => _isHighlighted; set => SetProperty(ref _isHighlighted, value); }
         public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
 
+        private bool _isDropTarget;   // a dragged node is over this wire
+        public bool IsDropTarget { get => _isDropTarget; set => SetProperty(ref _isDropTarget, value); }
+
         private bool _isTaken;   // the debugger passed data through this wire
         public bool IsTaken { get => _isTaken; set => SetProperty(ref _isTaken, value); }
     }

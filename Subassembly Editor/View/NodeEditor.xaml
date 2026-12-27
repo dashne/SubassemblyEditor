@@ -151,6 +151,11 @@
                             <DataTrigger Binding="{Binding IsDimmed}" Value="True">
                                 <Setter TargetName="Line" Property="Opacity" Value="0.2"/>
                             </DataTrigger>
+                            <!-- last, so it wins: a dragged node can be dropped here -->
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Line" Property="Stroke" Value="#FFD24A"/>
+                                <Setter TargetName="Line" Property="StrokeThickness" Value="6"/>
+                            </DataTrigger>
                         </DataTemplate.Triggers>
 
                     </DataTemplate>
