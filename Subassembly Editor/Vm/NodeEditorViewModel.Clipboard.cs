@@ -98,6 +98,11 @@ namespace Subassembly_Editor.Vm
                 if (newNames.TryGetValue(point.ReferencePoint, out var reference)) point.ReferencePoint = reference;
                 if (newNames.TryGetValue(point.DestinationPoint, out var to)) point.DestinationPoint = to;
             }
+            foreach (var link in copies.OfType<LinkNodeVm>())
+            {
+                if (newNames.TryGetValue(link.Start, out var start)) link.Start = start;
+                if (newNames.TryGetValue(link.End, out var end)) link.End = end;
+            }
         }
     }
 }

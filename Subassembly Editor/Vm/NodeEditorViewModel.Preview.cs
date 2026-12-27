@@ -42,7 +42,7 @@ namespace Subassembly_Editor.Vm
             var run = _run;
             if (run == null && FindStart() is { } start) run = Run(start);
 
-            PreviewError = run?.Error ?? "";
+            PreviewError = run == null ? "" : run.Error.Length > 0 ? run.Error : run.Issues;
             if (run?.Result is not { } result)
             {
                 Scene = PreviewScene.Empty;

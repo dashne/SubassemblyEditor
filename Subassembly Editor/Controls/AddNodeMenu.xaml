@@ -31,6 +31,7 @@
     <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="8" Padding="4">
         <StackPanel ButtonBase.Click="OnItemClick">
             <Button Content="Point" CommandParameter="Point" BorderBrush="#2DD4A7"/>
+            <Button Content="Link" CommandParameter="Link" BorderBrush="#4FC3F7"/>
             <Button Content="Number" CommandParameter="Number" BorderBrush="#FFA53D"/>
             <Button Content="Text" CommandParameter="Text" BorderBrush="#5CB8FF"/>
             <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>

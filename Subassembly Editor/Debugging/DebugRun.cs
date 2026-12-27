@@ -13,6 +13,8 @@ namespace Subassembly_Editor.Debugging
         public List<DebugStep> Steps { get; } = [];
         public string Error { get; private set; } = "";
         public Result? Result { get; private set; }   // points and links for the preview
+        // problems that do not stop the run, such as a link that could not be made
+        public string Issues => string.Join("; ", Result?.ExecutionIssues.Select(i => $"{i.NodeId}: {i.Message}") ?? []);
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
                                      List<Parameter> parameters)
@@ -53,10 +55,13 @@ namespace Subassembly_Editor.Debugging
                 string text = failed ? run.Error : core.First(n => n.Id == id) switch
                 {
                     PointNode => PointText(result, id),
+                    LinkNode l => $"{(l.Start.Length == 0 ? "Origin" : l.Start)} → {l.End}",
                     BranchNode { Then: null, Else: null } => "",
                     BranchNode b => next == b.Then ? "True" : "False",
                     _ => ""
                 };
+                if (!failed && result.ExecutionIssues.FirstOrDefault(x => x.NodeId == id) is { } issue)
+                    text = issue.Message;
                 run.Steps.Add(new DebugStep(nodes[id], text));
             }
             return run;
@@ -124,6 +129,14 @@ namespace Subassembly_Editor.Debugging
                     Slope = p.UsesSlope ? Percent(Value(p.SlopePin, p.Slope)) : null,
                     Code = Value(p.CodePin, p.Code),
                     LinkCode = p.HasLink ? Value(p.LinkCodePin, p.LinkCode) : null
+                },
+                LinkNodeVm l => new LinkNode
+                {
+                    Id = Id(l),
+                    Next = Target(false),
+                    Start = Value(l.StartPin, l.Start),
+                    End = Value(l.EndPin, l.End),
+                    Code = Value(l.CodePin, l.Code)
                 },
                 DecisionNodeVm d => new BranchNode
                 {

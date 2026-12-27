@@ -1,0 +1,83 @@
+namespace Subassembly_Editor.Nodes.Vm
+{
+    /// <summary>A line with a code between two points that already exist.</summary>
+    public class LinkNodeVm : NodeVm
+    {
+        public LinkNodeVm()
+        {
+            Title = "Link L1";
+            StartPin = new(this, type: PinType.Point);
+            EndPin = new(this, type: PinType.Point);
+            CodePin = new(this, type: PinType.Text);
+            LinkPin = new(this, isOutput: true, PinType.Link);
+
+            // refresh the collapsed text when a wired point changes
+            foreach (var pin in new[] { StartPin, EndPin })
+                pin.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName is nameof(PinVm.Source) or nameof(PinVm.IsConnected)) Refresh();
+                };
+        }
+
+        public PinVm StartPin { get; }
+        public PinVm EndPin { get; }
+        public PinVm CodePin { get; }
+        public PinVm LinkPin { get; }
+
+        // "Origin" + the points before this node; the editor fills it
+        private IReadOnlyList<string> _points = ["Origin"];
+        public IReadOnlyList<string> Points
+        {
+            get => _points;
+            set
+            {
+                if (_points.SequenceEqual(value)) return;
+                _points = value;
+                OnPropertyChanged(nameof(Points));
+                OnPropertyChanged(nameof(Start));   // select the values again in the new list
+                OnPropertyChanged(nameof(End));
+                Refresh();
+            }
+        }
+
+        private string _start = "Origin", _end = "Origin", _code = "Top";
+
+        public string Start
+        {
+            get => _start;
+            set { if (value is null) return; SetProperty(ref _start, value); Refresh(); }
+        }
+        public string End
+        {
+            get => _end;
+            set { if (value is null) return; SetProperty(ref _end, value); Refresh(); }
+        }
+        public string Code { get => _code; set => SetProperty(ref _code, value); }
+
+        private static string Shown(PinVm pin, string chosen) => pin.IsConnected ? pin.Source : chosen;
+
+        public override string Summary => $"{Shown(StartPin, Start)} → {Shown(EndPin, End)}";
+        public override string OutputText => Title.Replace("Link ", "");
+
+        public string Warning
+        {
+            get
+            {
+                var missing = new List<string>();
+                if (!StartPin.IsConnected && !Points.Contains(Start)) missing.Add(Start);
+                if (!EndPin.IsConnected && !Points.Contains(End)) missing.Add(End);
+                if (missing.Count > 0) return $"Not before this node: {string.Join(", ", missing.Distinct())}";
+
+                return Shown(StartPin, Start) == Shown(EndPin, End) ? "Choose two different points" : "";
+            }
+        }
+        public bool HasWarning => Warning.Length > 0;
+
+        private void Refresh()
+        {
+            OnPropertyChanged(nameof(Summary));
+            OnPropertyChanged(nameof(Warning));
+            OnPropertyChanged(nameof(HasWarning));
+        }
+    }
+}

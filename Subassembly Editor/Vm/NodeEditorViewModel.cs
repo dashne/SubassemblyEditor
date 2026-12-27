@@ -91,6 +91,7 @@ namespace Subassembly_Editor.Vm
             NodeVm node = kind switch
             {
                 "Point" => new PointNodeVm { Title = NextTitle("Point P") },
+                "Link" => new LinkNodeVm { Title = NextTitle("Link L") },
                 "Number" => new NumberNodeVm { Title = NextTitle("Number N") },
                 "Text" => new TextNodeVm { Title = NextTitle("Text T") },
                 "Property" => new PropertyNodeVm(),
@@ -128,10 +129,14 @@ namespace Subassembly_Editor.Vm
         // "Point P" gives "Point P5" when the highest one is P4
         private string NextTitle(string prefix, IEnumerable<NodeVm>? more = null)
         {
+            // Point P2 makes the link "L2", so points and Link nodes share one row of numbers
+            string[] shared = prefix is "Point P" or "Link L" ? ["Point P", "Link L"] : [prefix];
+
             int last = 0;
             foreach (var node in Nodes.Concat(more ?? []))
-                if (node.Title.StartsWith(prefix) && int.TryParse(node.Title[prefix.Length..], out int n))
-                    last = Math.Max(last, n);
+                foreach (var start in shared)
+                    if (node.Title.StartsWith(start) && int.TryParse(node.Title[start.Length..], out int n))
+                        last = Math.Max(last, n);
             return prefix + (last + 1);
         }
 
@@ -373,9 +378,11 @@ namespace Subassembly_Editor.Vm
             var points = Nodes.OfType<PointNodeVm>().ToList();
             foreach (var node in points)
                 node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
+            foreach (var node in Nodes.OfType<LinkNodeVm>())
+                node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
         }
 
-        //light up the wires of the pin under the mouse, fade the others
+        // light up the wires of the pin under the mouse, fade the others
         public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null)
         {
             bool Flow(LinkVm l) => flowTag == "FlowIn" ? l.To == node
