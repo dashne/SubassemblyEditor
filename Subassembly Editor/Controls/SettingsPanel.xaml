@@ -1,0 +1,50 @@
+﻿<UserControl x:Class="Subassembly_Editor.Controls.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:o="clr-namespace:Subassembly_Editor.Options"
+             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+             mc:Ignorable="d" Width="240" Foreground="White"
+             d:DataContext="{d:DesignInstance Type=o:GridSettings, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- label on the left, number box on the right -->
+            <Style x:Key="Name" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#AEB6C4"/>
+                <Setter Property="Width" Value="110"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="10" Padding="12">
+        <StackPanel>
+            <TextBlock Text="Preview grid (units)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <DockPanel Margin="0,2">
+                <TextBlock Text="Minor spacing" Style="{StaticResource Name}"/>
+                <TextBox Text="{Binding PreviewMinor}" behaviors:CommitOnEnter.IsOn="True"/>
+            </DockPanel>
+            <DockPanel Margin="0,2">
+                <TextBlock Text="Major spacing" Style="{StaticResource Name}"/>
+                <TextBox Text="{Binding PreviewMajor}" behaviors:CommitOnEnter.IsOn="True"/>
+            </DockPanel>
+
+            <TextBlock Text="Node editor grid (pixels)" FontWeight="SemiBold" Margin="0,12,0,6"/>
+            <DockPanel Margin="0,2">
+                <TextBlock Text="Minor spacing" Style="{StaticResource Name}"/>
+                <TextBox Text="{Binding NodeMinor}" behaviors:CommitOnEnter.IsOn="True"/>
+            </DockPanel>
+            <DockPanel Margin="0,2">
+                <TextBlock Text="Major spacing" Style="{StaticResource Name}"/>
+                <TextBox Text="{Binding NodeMajor}" behaviors:CommitOnEnter.IsOn="True"/>
+            </DockPanel>
+
+            <TextBlock Text="Press Enter to apply" Foreground="#6B7385" FontSize="11" Margin="0,8,0,0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

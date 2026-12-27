@@ -5,29 +5,84 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:c="clr-namespace:Subassembly_Editor.Controls"
              xmlns:p="clr-namespace:Subassembly_Editor.Preview"
-             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="260" Foreground="White">
+             mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="360" Foreground="White">
+    <UserControl.Resources>
+        <!-- the look of the two buttons on top -->
+        <ControlTemplate x:Key="TopButton" TargetType="ButtonBase">
+            <Border x:Name="Box" Background="#252A34" CornerRadius="6" Width="30" Height="28">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                </Trigger>
+                <!-- the Settings button stays lit while the panel is open -->
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                    <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
+                    <Setter Property="Foreground" Value="#0F1115"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <BooleanToVisibilityConverter x:Key="Show"/>
+
+        <!-- icons are drawn shapes: sharp at any screen scale -->
+        <Geometry x:Key="FrameAllIcon">M1,5 L1,1 L5,1 M11,1 L15,1 L15,5 M15,11 L15,15 L11,15 M5,15 L1,15 L1,11 M9.5,8 A1.5,1.5 0 1 1 6.5,8 A1.5,1.5 0 1 1 9.5,8 Z</Geometry>
+        <Geometry x:Key="SettingsIcon">M13.24,6.69 L15.33,6.97 L15.33,9.03 L13.24,9.31 L12.63,10.78 L13.91,12.45 L12.45,13.91 L10.78,12.63 L9.31,13.24 L9.03,15.33 L6.97,15.33 L6.69,13.24 L5.22,12.63 L3.55,13.91 L2.09,12.45 L3.37,10.78 L2.76,9.31 L0.67,9.03 L0.67,6.97 L2.76,6.69 L3.37,5.22 L2.09,3.55 L3.55,2.09 L5.22,3.37 L6.69,2.76 L6.97,0.67 L9.03,0.67 L9.31,2.76 L10.78,3.37 L12.45,2.09 L13.91,3.55 L12.63,5.22 Z M10.4,8 A2.4,2.4 0 1 1 5.6,8 A2.4,2.4 0 1 1 10.4,8 Z</Geometry>
+
+        <!-- a line icon that takes the button's text colour -->
+        <Style x:Key="Icon" TargetType="Path">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"/>
+            <Setter Property="StrokeThickness" Value="1.4"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+        </Style>
+
+        <!-- dark tooltip -->
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="#252A34" BorderBrush="#3A4252" BorderThickness="1"
+                                CornerRadius="6" Padding="8,4">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
     <Grid>
-        <c:PreviewCanvas x:Name="Drawing" Scene="{Binding Scene}" d:Scene="{x:Static p:PreviewScene.Sample}"/>
+        <c:PreviewCanvas x:Name="Drawing" Scene="{Binding Scene}" d:Scene="{x:Static p:PreviewScene.Sample}"
+                         MinorSpacing="{Binding GridSettings.PreviewMinor, FallbackValue=1}"
+                         MajorSpacing="{Binding GridSettings.PreviewMajor, FallbackValue=5}"/>
 
         <TextBlock Text="Preview" FontWeight="SemiBold" Margin="12,8" IsHitTestVisible="False"
                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
 
-        <Button Content="Fit all" Command="{x:Static c:PreviewCanvas.FitCommand}"
-                CommandTarget="{Binding ElementName=Drawing}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                Margin="8" Cursor="Hand" Foreground="White">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Box" Background="#252A34" CornerRadius="6" Padding="10,4">
-                        <ContentPresenter/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="#323946"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Button.Template>
-        </Button>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+            <Button Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White"
+                    ToolTip="Frame all (or double-click the preview)"
+                    Command="{x:Static c:PreviewCanvas.FitCommand}"
+                    CommandTarget="{Binding ElementName=Drawing}">
+                <Path Data="{StaticResource FrameAllIcon}" Style="{StaticResource Icon}"/>
+            </Button>
+            <ToggleButton x:Name="SettingsButton" Template="{StaticResource TopButton}"
+                          Cursor="Hand" Foreground="White" Margin="6,0,0,0" ToolTip="Settings">
+                <Path Data="{StaticResource SettingsIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+        </StackPanel>
+
+        <!-- opened and closed by the Settings button -->
+        <ScrollViewer HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,40,8,8"
+                      VerticalScrollBarVisibility="Auto"
+                      Visibility="{Binding IsChecked, ElementName=SettingsButton, Converter={StaticResource Show}}">
+            <c:SettingsPanel DataContext="{Binding GridSettings}"/>
+        </ScrollViewer>
 
         <TextBlock Text="{Binding PreviewError}" Foreground="#FF7B7B" Margin="12,8" TextWrapping="Wrap"
                    HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False"/>

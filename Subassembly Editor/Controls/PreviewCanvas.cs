@@ -20,6 +20,26 @@ namespace Subassembly_Editor.Controls
             set => SetValue(SceneProperty, value);
         }
 
+        public static readonly DependencyProperty MinorSpacingProperty = DependencyProperty.Register(
+            nameof(MinorSpacing), typeof(double), typeof(PreviewCanvas),
+            new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public static readonly DependencyProperty MajorSpacingProperty = DependencyProperty.Register(
+            nameof(MajorSpacing), typeof(double), typeof(PreviewCanvas),
+            new FrameworkPropertyMetadata(5.0, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public double MinorSpacing
+        {
+            get => (double)GetValue(MinorSpacingProperty);
+            set => SetValue(MinorSpacingProperty, value);
+        }
+
+        public double MajorSpacing
+        {
+            get => (double)GetValue(MajorSpacingProperty);
+            set => SetValue(MajorSpacingProperty, value);
+        }
+
         public static readonly RoutedCommand FitCommand = new();
 
         // the view: which world point is in the middle, and how many pixels one unit is
@@ -88,32 +108,43 @@ namespace Subassembly_Editor.Controls
                 var at = ToScreen(point.X, point.Y);
                 var color = point.IsNew ? Paint("#FFD24A") : point.IsBuilt ? Brushes.White : grey;
                 dc.DrawEllipse(Paint("#14171D"), new Pen(color, 2), at, 4.5, 4.5);
-                Write(dc, point.Name, new Point(at.X, at.Y - 22), color, 12);
+                if (point.Name != "Origin")   // everybody knows where 0,0 is
+                    Write(dc, point.Name, new Point(at.X, at.Y - 22), color, 12);
             }
         }
 
-        // a line every 1, 2, 5, 10... units, never closer than 25 pixels
+        // minor lines, major lines, then the two axes on top
         private void DrawGrid(DrawingContext dc)
         {
-            double step = Math.Pow(10, Math.Floor(Math.Log10(25 / _scale)));
-            if (step * _scale < 25) step *= 2;
-            if (step * _scale < 25) step *= 2.5;
-            if (step * _scale < 25) step *= 2;
-
-            var thin = new Pen(Paint("#20242E"), 1);
-            var axis = new Pen(Paint("#3A4252"), 1);
             var min = ToWorld(new Point(0, ActualHeight));
             var max = ToWorld(new Point(ActualWidth, 0));
 
+            // lines closer than 6 pixels only make noise
+            if (MinorSpacing * _scale >= 6) DrawLines(dc, MinorSpacing, new Pen(Paint("#1E222B"), 1), min, max);
+
+            double major = MajorSpacing;
+            if (major > 0)
+            {
+                while (major * _scale < 20) major *= 5;
+                DrawLines(dc, major, new Pen(Paint("#323948"), 1), min, max);
+            }
+
+            var zero = ToScreen(0, 0);
+            dc.DrawLine(new Pen(Paint("#E5484D"), 1.2), new Point(0, zero.Y), new Point(ActualWidth, zero.Y));    // X: red
+            dc.DrawLine(new Pen(Paint("#46A758"), 1.2), new Point(zero.X, 0), new Point(zero.X, ActualHeight));   // Y: green
+        }
+
+        private void DrawLines(DrawingContext dc, double step, Pen pen, Point min, Point max)
+        {
             for (double i = Math.Ceiling(min.X / step); i * step <= max.X; i++)
             {
                 double x = ToScreen(i * step, 0).X;
-                dc.DrawLine(i == 0 ? axis : thin, new Point(x, 0), new Point(x, ActualHeight));
+                dc.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
             }
             for (double i = Math.Ceiling(min.Y / step); i * step <= max.Y; i++)
             {
                 double y = ToScreen(0, i * step).Y;
-                dc.DrawLine(i == 0 ? axis : thin, new Point(0, y), new Point(ActualWidth, y));
+                dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
             }
         }
 
@@ -150,7 +181,9 @@ namespace Subassembly_Editor.Controls
         {
             if (e.ClickCount == 2) { FitAll(); return; }
             _dragFrom = e.GetPosition(this);
+            Focus();   // a settings box you were typing in saves its value
             CaptureMouse();
+            Cursor = Cursors.ScrollAll;   // same pan cursor as the node editor
             e.Handled = true;
         }
 
@@ -171,6 +204,10 @@ namespace Subassembly_Editor.Controls
             ReleaseMouseCapture();
         }
 
-        protected override void OnLostMouseCapture(MouseEventArgs e) => _dragFrom = null;
+        protected override void OnLostMouseCapture(MouseEventArgs e)
+        {
+            _dragFrom = null;
+            ClearValue(CursorProperty);
+        }
     }
 }

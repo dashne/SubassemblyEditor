@@ -1,4 +1,5 @@
 ﻿using Subassembly_Editor.Nodes.Vm;
+using Subassembly_Editor.Options;
 using Subassembly_Editor.Parameters;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -25,6 +26,7 @@ namespace Subassembly_Editor.Vm
         public ObservableCollection<NodeVm> Nodes { get; } = [];
         public SideVm Side { get; } = new();
         public ParametersVm Parameters { get; } = new();
+        public GridSettings GridSettings { get; } = GridSettings.Load();
         public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
 
@@ -293,7 +295,7 @@ namespace Subassembly_Editor.Vm
         {
             if (!ScreenOnly.Contains(e.PropertyName ?? "")) StopDebug();   // also redraws the preview
 
-            if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm { HasLink: false } point)
+            if (e.PropertyName == nameof(PointNodeVm.AddLink) && sender is PointNodeVm { AddLink: false } point)
                 DisconnectData(point.LinkPin);
             // a new output type drops the wires that no longer fit
             if (sender is PropertyNodeVm property && e.PropertyName == nameof(PropertyNodeVm.Property))
