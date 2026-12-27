@@ -25,6 +25,7 @@ namespace Subassembly_Editor.Vm
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
         public SideVm Side { get; } = new();
+        public PreviewDataVm PreviewData { get; } = new();
         public ParametersVm Parameters { get; } = new();
         public PreviewSettings PreviewSettings { get; } = PreviewSettings.Load();
         public ObservableCollection<LinkVm> Links { get; } = [];

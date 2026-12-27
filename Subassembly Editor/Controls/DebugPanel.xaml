@@ -4,11 +4,93 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:dbg="clr-namespace:Subassembly_Editor.Debugging"
-             mc:Ignorable="d" Width="260" Foreground="White">
+             xmlns:root="clr-namespace:Subassembly_Editor.Vm"
+             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+             mc:Ignorable="d" Width="300" Foreground="White"
+             d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Label" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#9AA3B2"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="0,0,6,0"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
     <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="10" Padding="12">
         <StackPanel>
+            <TextBlock Text="Preview Data" FontWeight="SemiBold"/>
+            <TextBlock Text="Baseline" Foreground="#2DD4A7" Margin="0,8,0,4"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Elevation" Style="{StaticResource Label}"/>
+                <TextBox Grid.Column="1" Margin="0,0,8,0" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.Elevation, UpdateSourceTrigger=LostFocus}"/>
+                <TextBlock Grid.Column="2" Text="Grade" Style="{StaticResource Label}"/>
+                <TextBox Grid.Column="3" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.Grade, UpdateSourceTrigger=LostFocus}"/>
+            </Grid>
+
+            <DockPanel Margin="0,6,0,0">
+                <TextBlock Text="Turn direction" Style="{StaticResource Label}"/>
+                <Border Background="#252A34" CornerRadius="7" Padding="2">
+                    <UniformGrid Rows="1">
+                        <RadioButton Style="{StaticResource Segment}" Content="Left" ToolTip="Left curve"
+                                     IsChecked="{Binding PreviewData.IsTurnLeft}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="Straight" ToolTip="Not on a curve"
+                                     IsChecked="{Binding PreviewData.IsStraight}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="Right" ToolTip="Right curve"
+                                     IsChecked="{Binding PreviewData.IsTurnRight}"/>
+                    </UniformGrid>
+                </Border>
+            </DockPanel>
+
+            <DockPanel Margin="0,6,0,0">
+                <TextBlock Text="Station" Style="{StaticResource Label}"/>
+                <TextBox behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.Station, UpdateSourceTrigger=LostFocus}"/>
+            </DockPanel>
+
+            <TextBlock Text="Region station range" Style="{StaticResource Label}" Margin="0,6,0,2"/>
+            <DockPanel>
+                <TextBox DockPanel.Dock="Left" Width="56" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.RegionStart, UpdateSourceTrigger=LostFocus}"/>
+                <TextBox DockPanel.Dock="Right" Width="56" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.RegionEnd, UpdateSourceTrigger=LostFocus}"/>
+                <Slider Margin="6,0" VerticalAlignment="Center" IsMoveToPointEnabled="True"
+                        Minimum="{Binding PreviewData.RegionStart}" Maximum="{Binding PreviewData.RegionEnd}"
+                        Value="{Binding PreviewData.Station}"/>
+            </DockPanel>
+
+            <TextBlock Text="Origin from baseline" Foreground="#2DD4A7" Margin="0,10,0,4"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Offset" Style="{StaticResource Label}"/>
+                <TextBox Grid.Column="1" Margin="0,0,8,0" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.OriginOffset, UpdateSourceTrigger=LostFocus}"/>
+                <TextBlock Grid.Column="2" Text="Height" Style="{StaticResource Label}"/>
+                <TextBox Grid.Column="3" behaviors:CommitOnEnter.IsOn="True"
+                         Text="{Binding PreviewData.OriginHeight, UpdateSourceTrigger=LostFocus}"/>
+            </Grid>
+
+            <Border Height="1" Background="#2C313B" Margin="0,12,0,8"/>
             <TextBlock Text="Values at this step" FontWeight="SemiBold" Margin="0,0,0,8"/>
-            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding DebugValues}"
                               d:ItemsSource="{x:Static dbg:DebugValue.Samples}">
                     <ItemsControl.ItemTemplate>

@@ -100,4 +100,28 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- one part of the three-way switch -->
+    <Style x:Key="Segment" TargetType="RadioButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="#9AA3B2"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="0,5">
+                        <ContentPresenter HorizontalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#323946"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#2DD4A7"/>
+                            <Setter Property="Foreground" Value="#0F1115"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>
