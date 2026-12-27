@@ -149,6 +149,8 @@ namespace Subassembly_Editor.Vm
             Links.CollectionChanged += (_, _) => StopDebug();
             Side.PropertyChanged += (_, _) => StopDebug();
             Parameters.Changed += StopDebug;
+            DataLinks.CollectionChanged += (_, _) => StopDebug();
+            RequestPreview();
         }
 
         private void AddSampleNodes()
@@ -289,6 +291,8 @@ namespace Subassembly_Editor.Vm
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (!ScreenOnly.Contains(e.PropertyName ?? "")) StopDebug();   // also redraws the preview
+
             if (e.PropertyName == nameof(PointNodeVm.AddLink) && sender is PointNodeVm { AddLink: false } point)
                 DisconnectData(point.LinkPin);
             // a new output type drops the wires that no longer fit

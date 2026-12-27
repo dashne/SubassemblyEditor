@@ -12,6 +12,7 @@ namespace Subassembly_Editor.Debugging
     {
         public List<DebugStep> Steps { get; } = [];
         public string Error { get; private set; } = "";
+        public Result? Result { get; private set; }   // points and links for the preview
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
                                      List<Parameter> parameters)
@@ -53,6 +54,7 @@ namespace Subassembly_Editor.Debugging
                 run.Error = ex.InnerException?.Message ?? ex.Message;
             }
             if (result == null) return run;
+            run.Result = result;
 
             // 3. keep what each step made
             for (int i = 0; i < result.Trace.Count; i++)

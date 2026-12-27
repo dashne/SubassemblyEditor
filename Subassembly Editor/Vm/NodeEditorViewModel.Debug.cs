@@ -17,8 +17,7 @@ namespace Subassembly_Editor.Vm
             {
                 var start = FindStart();
                 if (start == null) return;
-                _run = DebugRun.Start(start, Links,
-                    [Parameter.CreateSide(Side.Value), .. Parameters.Models]);
+                _run = Run(start);
             }
             ShowStep(Math.Min(_step + 1, _run.Steps.Count - 1));
         });
@@ -47,10 +46,15 @@ namespace Subassembly_Editor.Vm
                 .Select(x => new DebugValue(x.step.Node.OutputText, x.step.Text, x.i == _step))
         ];
 
-        // a start node has a wire going out and none coming in; a selected one wins
+        // the whole graph, run once
+        private DebugRun Run(NodeVm start) =>
+            DebugRun.Start(start, Links, [Parameter.CreateSide(Side.Value), .. Parameters.Models]);
+
+        // a start node has no wire coming in; a chain wins over a lonely node, then the selected one
         private NodeVm? FindStart() => Nodes
-            .Where(n => Links.Any(l => l.From == n) && !Links.Any(l => l.To == n))
-            .OrderByDescending(n => n.IsSelected)
+            .Where(n => n.HasFlow && !Links.Any(l => l.To == n))
+            .OrderByDescending(n => Links.Any(l => l.From == n))
+            .ThenByDescending(n => n.IsSelected)
             .FirstOrDefault();
 
         private void ShowStep(int step)
@@ -101,6 +105,7 @@ namespace Subassembly_Editor.Vm
             OnPropertyChanged(nameof(IsDebugging));
             OnPropertyChanged(nameof(StepText));
             OnPropertyChanged(nameof(DebugValues));
+            RequestPreview();
         }
     }
 }

@@ -26,6 +26,7 @@
                 <RowDefinition Height="5"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
+            <controls:PreviewPanel Grid.Row="0" DataContext="{Binding NodeEditor}"/>
             <GridSplitter Grid.Row="1" Background="#2C313B" Height="5" HorizontalAlignment="Stretch"/>
             <view:NodeEditor Grid.Row="2" DataContext="{Binding NodeEditor}"/>
         </Grid>

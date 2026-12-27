@@ -1,0 +1,71 @@
+﻿using Subassembly_Editor.Debugging;
+using Subassembly_Editor.Preview;
+
+namespace Subassembly_Editor.Vm
+{
+    public partial class NodeEditorViewModel
+    {
+        private PreviewScene _scene = PreviewScene.Empty;
+        private string _previewError = "";
+        private bool _previewPending;
+
+        public PreviewScene Scene { get => _scene; private set => SetProperty(ref _scene, value); }
+        public string PreviewError { get => _previewError; private set => SetProperty(ref _previewError, value); }
+
+        // these change only the screen, not the result
+        private static readonly HashSet<string> ScreenOnly =
+        [
+            "Location", "FlowInPoint", "FlowOutPoint", "FlowNoPoint", "IsSelected", "IsExpanded",
+            "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
+            "Summary", "Points", "Warning", "HasWarning"
+        ];
+
+        // one user action sends many notifications: draw once, after all of them
+        private void RequestPreview()
+        {
+            if (_previewPending) return;
+
+            var ui = SynchronizationContext.Current;
+            if (ui == null) { UpdatePreview(); return; }
+
+            _previewPending = true;
+            ui.Post(_ => { _previewPending = false; UpdatePreview(); }, null);
+        }
+
+        // Core gives the Origin an empty name
+        private static string Named(string point) => point.Length == 0 ? "Origin" : point;
+
+        private void UpdatePreview()
+        {
+            var run = _run;
+            if (run == null && FindStart() is { } start) run = Run(start);
+
+            PreviewError = run?.Error ?? "";
+            if (run?.Result is not { } result)
+            {
+                Scene = PreviewScene.Empty;
+                return;
+            }
+
+            // while debugging, only the points up to the current step are "built"
+            var values = DebugValues;
+            bool debugging = _run != null && _step >= 0;
+            var built = values.Select(v => v.Name).ToHashSet();
+            var newest = values.FirstOrDefault(v => v.IsNew)?.Name;
+
+            var points = new Dictionary<string, PreviewPoint>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Origin"] = new("Origin", 0, 0)
+            };
+            foreach (var p in result.Points)
+                points[p.Name] = new(p.Name, p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
+
+            var links = new List<PreviewLink>();
+            foreach (var link in result.Links)
+                if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
+                    links.Add(new(from, to, link.Code, from.IsBuilt && to.IsBuilt));
+
+            Scene = new([.. points.Values], links);
+        }
+    }
+}
