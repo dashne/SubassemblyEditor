@@ -122,12 +122,12 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _destinationPoint;
             set { if (value is null) return; SetProperty(ref _destinationPoint, value); RefreshWarning(); }
         }
-        public string Dx { get => _dx; set { SetProperty(ref _dx, value); OnPropertyChanged(nameof(Summary)); } }
-        public string Dy { get => _dy; set { SetProperty(ref _dy, value); OnPropertyChanged(nameof(Summary)); } }
-        public string Angle { get => _angle; set { SetProperty(ref _angle, value); OnPropertyChanged(nameof(Summary)); } }
-        public string Distance { get => _distance; set { SetProperty(ref _distance, value); OnPropertyChanged(nameof(Summary)); } }
-        public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
-        public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
+        [Formula] public string Dx { get => _dx; set { SetProperty(ref _dx, value); OnPropertyChanged(nameof(Summary)); } }
+        [Formula] public string Dy { get => _dy; set { SetProperty(ref _dy, value); OnPropertyChanged(nameof(Summary)); } }
+        [Formula] public string Angle { get => _angle; set { SetProperty(ref _angle, value); OnPropertyChanged(nameof(Summary)); } }
+        [Formula] public string Distance { get => _distance; set { SetProperty(ref _distance, value); OnPropertyChanged(nameof(Summary)); } }
+        [Formula] public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
+        [Formula] public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
         public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
         public string Code { get => _code; set => SetProperty(ref _code, value); }
         // what the user wants; it is kept (and saved) even while a link is not possible

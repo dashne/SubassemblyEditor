@@ -17,6 +17,9 @@ namespace Subassembly_Editor.Parameters
         /// <summary>Raised after any change.</summary>
         public event Action? Changed;
 
+        /// <summary>Raised when a parameter got a new (accepted) name: old name, new name.</summary>
+        public event Action<string, string>? Renamed;
+
         public IReadOnlyList<Parameter> Models => _graph.Parameters;
 
         private string _lastError = "";
@@ -124,6 +127,7 @@ namespace Subassembly_Editor.Parameters
                 return ex.Message;
             }
             updated = wanted;
+            if (wanted.Name != old.Name) Renamed?.Invoke(old.Name, wanted.Name);   // BEFORE Changed
             Changed?.Invoke();
             return "";
         }

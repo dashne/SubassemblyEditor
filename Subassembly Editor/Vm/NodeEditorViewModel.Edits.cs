@@ -1,5 +1,7 @@
 ﻿using SEdit.Core;
 using Subassembly_Editor.Nodes.Vm;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Subassembly_Editor.Vm
 {
@@ -20,6 +22,10 @@ namespace Subassembly_Editor.Vm
             public List<LinkVm> FlowAfter { get; set; } = [];
             public List<DataLinkVm> DataAfter { get; set; } = [];
         }
+
+        // one field that a parameter rename rewrote
+        private sealed record FieldChange(NodeVm Node, PropertyInfo Field, string Old, string New);
+        private List<FieldChange> _renamed = [];
 
         // keys closer than this belong to the same undo step
         private static readonly TimeSpan TypingPause = TimeSpan.FromSeconds(1);
@@ -129,6 +135,9 @@ namespace Subassembly_Editor.Vm
                 if (!_replaying) _history.Add(redo: () => Side.Value = after, undo: () => Side.Value = before);
             };
 
+            // a new name is written into the fields that use the old one
+            Parameters.Renamed += (oldName, newName) => _renamed = RenameInNodes(oldName, newName);
+
             // add, delete, edit and move a row all come here
             Parameters.Changed += () =>
             {
@@ -136,9 +145,39 @@ namespace Subassembly_Editor.Vm
                 List<Parameter> after = [.. Parameters.Models];
                 _parameters = after;
 
+                var fields = _renamed;   // empty, unless this change is a rename
+                _renamed = [];
+
+                // the name and the fields are ONE undo step
                 if (!_replaying && !before.SequenceEqual(after))
-                    _history.Add(redo: () => LoadParameters(after), undo: () => LoadParameters(before));
+                    _history.Add(
+                        redo: () => { LoadParameters(after); foreach (var f in fields) f.Field.SetValue(f.Node, f.New); },
+                        undo: () => { LoadParameters(before); foreach (var f in fields) f.Field.SetValue(f.Node, f.Old); });
             };
+        }
+
+        private List<FieldChange> RenameInNodes(string oldName, string newName)
+        {
+            // the old name as a whole word: not "Width2", not "P1.Width", and not inside "quotes".
+            // Expressions ignore upper and lower case, so we do too.
+            var pattern = new Regex($@"""[^""]*""|(?<![\w.]){Regex.Escape(oldName)}(?![\w.(])",
+                                    RegexOptions.IgnoreCase);
+
+            var changes = new List<FieldChange>();
+            _system++;   // not typed by the user: no undo step of its own
+            foreach (var node in Nodes)
+                foreach (var field in node.GetType().GetProperties()
+                             .Where(p => p.IsDefined(typeof(FormulaAttribute))))
+                {
+                    var before = (string)field.GetValue(node)!;
+                    var after = pattern.Replace(before, m => m.Value.StartsWith('"') ? m.Value : newName);
+                    if (after == before) continue;
+
+                    field.SetValue(node, after);
+                    changes.Add(new FieldChange(node, field, before, after));
+                }
+            _system--;
+            return changes;
         }
 
         private void LoadParameters(List<Parameter> parameters)

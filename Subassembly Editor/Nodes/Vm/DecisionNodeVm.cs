@@ -13,6 +13,7 @@
 
         public PinVm ConditionPin { get; }
 
+        [Formula]
         public string Condition
         {
             get => _condition;

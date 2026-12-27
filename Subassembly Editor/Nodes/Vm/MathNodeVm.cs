@@ -22,8 +22,8 @@
             ["Add", "Subtract", "Multiply", "Divide", "Modulo", "Min", "Max", "Pow"];
 
         public string Operation { get => _operation; set { SetProperty(ref _operation, value); Refresh(); } }
-        public string A { get => _a; set { SetProperty(ref _a, value); Refresh(); } }
-        public string B { get => _b; set { SetProperty(ref _b, value); Refresh(); } }
+        [Formula] public string A { get => _a; set { SetProperty(ref _a, value); Refresh(); } }
+        [Formula] public string B { get => _b; set { SetProperty(ref _b, value); Refresh(); } }
 
         public override bool HasFlow => false;
         public override string Summary => OutputText;
