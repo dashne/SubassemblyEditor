@@ -21,27 +21,15 @@ namespace Subassembly_Editor.Debugging
                                      List<Parameter> parameters, BaselineValues baseline)
         {
             var run = new DebugRun { Baseline = baseline };
-            var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
-            var core = new List<Node>();
 
-            // 1. turn every node that the flow can reach into a Core node
-            var todo = new Queue<NodeVm>([start]);
-            var seen = new HashSet<NodeVm> { start };
-            while (todo.TryDequeue(out var node))
-            {
-                if (!nodes.TryAdd(Id(node), node))
-                {
-                    run.Error = $"Two nodes are named {Id(node)}";
-                    return run;
-                }
-                core.Add(Convert(node, links));
-
-                foreach (var link in links.Where(l => l.From == node))
-                    if (seen.Add(link.To)) todo.Enqueue(link.To);
-            }
+            // 1. the Core graph, the same one that is exported
+            var (graph, nodes, problem) = Build(start, links, parameters);
+            run.Error = problem;
+            if (graph == null) return run;
+            var core = graph.Nodes;
 
             // 2. run it
-            var (result, error) = Execute(new Graph { Entry = Id(start), Nodes = core, Parameters = parameters }, baseline);
+            var (result, error) = Execute(graph, baseline);
             run.Error = error;
             if (result == null) return run;
             run.Result = result;
@@ -66,6 +54,27 @@ namespace Subassembly_Editor.Debugging
                 run.Steps.Add(new DebugStep(nodes[id], text));
             }
             return run;
+        }
+
+        // turn every node that the flow can reach into a Core node
+        public static (Graph? Graph, Dictionary<string, NodeVm> Nodes, string Error) Build(
+            NodeVm start, IReadOnlyCollection<LinkVm> links, List<Parameter> parameters)
+        {
+            var nodes = new Dictionary<string, NodeVm>(StringComparer.OrdinalIgnoreCase);
+            var core = new List<Node>();
+
+            var todo = new Queue<NodeVm>([start]);
+            var seen = new HashSet<NodeVm> { start };
+            while (todo.TryDequeue(out var node))
+            {
+                if (!nodes.TryAdd(Id(node), node))
+                    return (null, nodes, $"Two nodes are named {Id(node)}");
+                core.Add(Convert(node, links));
+
+                foreach (var link in links.Where(l => l.From == node))
+                    if (seen.Add(link.To)) todo.Enqueue(link.To);
+            }
+            return (new Graph { Entry = Id(start), Nodes = core, Parameters = parameters }, nodes, "");
         }
 
         private static string _lastInput = "";
@@ -102,6 +111,10 @@ namespace Subassembly_Editor.Debugging
         // a wired field gives the wired expression, otherwise the typed text
         private static string Value(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
 
+        // Civil 3D has no point named "Origin": for it, an empty field means the origin
+        private static string? NotOrigin(string point) =>
+            point.Equals("Origin", StringComparison.OrdinalIgnoreCase) ? null : point;
+
         // "-2%" gives "-0.02"; in an expression "%" means remainder, so only a plain number is changed
         private static string Percent(string text) =>
             text.Trim() is [.. var number, '%']
@@ -121,9 +134,9 @@ namespace Subassembly_Editor.Debugging
                     Id = Id(p),
                     Next = Target(false),
                     GeometryType = p.Type,
-                    From = Value(p.FromPin, p.From),
-                    ReferencePoint = p.ReferencePoint,
-                    DestinationPoint = p.DestinationPoint,
+                    From = NotOrigin(Value(p.FromPin, p.From)),
+                    ReferencePoint = p.UsesAngle ? NotOrigin(p.ReferencePoint) : null,
+                    DestinationPoint = p.UsesInterpolate ? NotOrigin(p.DestinationPoint) : null,
                     ReverseAngleReference = p.ReverseAngle,
                     InterpolateParameter = p.InterpolateParameter,
                     // only the fields this type uses: a Slope that is not null changes the type

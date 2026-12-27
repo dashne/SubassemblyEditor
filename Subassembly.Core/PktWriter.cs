@@ -774,153 +774,153 @@ public static partial class PktWriter
 
                     switch (node)
                     {
-                case AuxiliaryIntersectionNode intersection:
-                    AddIntersection(intersection, isAuxiliary: true);
-                    break;
-                case IntersectionPointNode intersection:
-                    AddIntersection(intersection, isAuxiliary: false);
-                    break;
-                case AuxiliarySurfaceLinkNode surfaceLink:
-                    AddSurfaceLink(surfaceLink, isAuxiliary: true);
-                    break;
-                case SurfaceLinkNode surfaceLink:
-                    AddSurfaceLink(surfaceLink, isAuxiliary: false);
-                    break;
-                case AuxiliaryCurveNode curve:
-                    AddCurve(curve, isAuxiliary: true);
-                    break;
-                case CurveNode curve:
-                    AddCurve(curve, isAuxiliary: false);
-                    break;
-                case DaylightRoundingNode rounding:
-                    AddDaylightRounding(rounding);
-                    break;
-                case FilletArcNode fillet:
-                    AddFilletArc(fillet);
-                    break;
-                case OffsetGeometryNode offset:
-                    AddOffsetGeometry(offset);
-                    break;
-                case LoopGeometryNode loop:
-                    AddLoopGeometry(loop);
-                    break;
-                case AuxiliaryMarkPointNode markPoint:
-                    issues.Add($"'{markPoint.Id}' auxiliary mark point (SAC activity markup not verified)");
-                    break;
-                case GetMarkPointNode markPoint:
-                    AddGetMarkPoint(markPoint);
-                    break;
-                case PointNode p:
-                    string? fromPoint = GeometryReference(graph, p, "From", p.From, expectPoint: true,
-                        nodes: byId, earlierPoints: points, earlierLinks: links, issues: issues);
-                    var args = new List<string>();
-                    string geometry = p.GeometryType == "Delta X and Delta Y" && p.Slope != null ? "Slope and Delta X" : p.GeometryType;
-                    switch (geometry)
-                    {
-                        case "Angle and Delta X":
-                            args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case AuxiliaryIntersectionNode intersection:
+                            AddIntersection(intersection, isAuxiliary: true);
                             break;
-                        case "Angle and Delta Y":
-                            args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case IntersectionPointNode intersection:
+                            AddIntersection(intersection, isAuxiliary: false);
                             break;
-                        case "Angle and Distance":
-                            args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Distance", p.Distance ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case AuxiliarySurfaceLinkNode surfaceLink:
+                            AddSurfaceLink(surfaceLink, isAuxiliary: true);
                             break;
-                        case "Interpolate Point":
-                            args.Add(GeometryReference(graph, p, "DestinationPoint", p.DestinationPoint ?? p.ReferencePoint,
-                                expectPoint: true, nodes: byId, earlierPoints: points, earlierLinks: links, issues: issues) ?? "");
-                            if (p.ValueInputs?.ContainsKey("InterpolateParameter") == true)
-                                issues.Add($"'{p.Id}' InterpolateParameter input (not written yet)");
+                        case SurfaceLinkNode surfaceLink:
+                            AddSurfaceLink(surfaceLink, isAuxiliary: false);
                             break;
-                        case "Slope and Delta X":
-                            args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case AuxiliaryCurveNode curve:
+                            AddCurve(curve, isAuxiliary: true);
                             break;
-                        case "Slope and Delta Y":
-                            args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case CurveNode curve:
+                            AddCurve(curve, isAuxiliary: false);
                             break;
-                        case "Delta X on Surface":
-                            args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case DaylightRoundingNode rounding:
+                            AddDaylightRounding(rounding);
                             break;
-                        case "Slope to Surface":
-                            args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                        case FilletArcNode fillet:
+                            AddFilletArc(fillet);
                             break;
+                        case OffsetGeometryNode offset:
+                            AddOffsetGeometry(offset);
+                            break;
+                        case LoopGeometryNode loop:
+                            AddLoopGeometry(loop);
+                            break;
+                        case AuxiliaryMarkPointNode markPoint:
+                            issues.Add($"'{markPoint.Id}' auxiliary mark point (SAC activity markup not verified)");
+                            break;
+                        case GetMarkPointNode markPoint:
+                            AddGetMarkPoint(markPoint);
+                            break;
+                        case PointNode p:
+                            string? fromPoint = GeometryReference(graph, p, "From", p.From, expectPoint: true,
+                                nodes: byId, earlierPoints: points, earlierLinks: links, issues: issues);
+                            var args = new List<string>();
+                            string geometry = p.GeometryType == "Delta X and Delta Y" && p.Slope != null ? "Slope and Delta X" : p.GeometryType;
+                            switch (geometry)
+                            {
+                                case "Angle and Delta X":
+                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Angle and Delta Y":
+                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Angle and Distance":
+                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Distance", p.Distance ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Interpolate Point":
+                                    args.Add(GeometryReference(graph, p, "DestinationPoint", p.DestinationPoint ?? p.ReferencePoint,
+                                        expectPoint: true, nodes: byId, earlierPoints: points, earlierLinks: links, issues: issues) ?? "");
+                                    if (p.ValueInputs?.ContainsKey("InterpolateParameter") == true)
+                                        issues.Add($"'{p.Id}' InterpolateParameter input (not written yet)");
+                                    break;
+                                case "Slope and Delta X":
+                                    args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Slope and Delta Y":
+                                    args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Delta X on Surface":
+                                    args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                case "Slope to Surface":
+                                    args.Add(PointArg(graph, p, "Slope", p.Slope ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                                default:
+                                    args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    break;
+                            }
+                            if (fromPoint != null && (!points.Contains(fromPoint) || string.Equals(fromPoint, p.Id, StringComparison.OrdinalIgnoreCase))) issues.Add($"'{p.Id}' From '{fromPoint}' is not an earlier point");
+                            bool auxiliaryPoint = p is AuxiliaryPointNode;
+                            if (auxiliaryPoint && (p.Code != null || p.LinkCode != null))
+                                issues.Add($"'{p.Id}' auxiliary point cannot export point or link codes");
+                            bool makesLink = auxiliaryPoint ? ((AuxiliaryPointNode)p).AddLink : p.LinkCode != null;
+                            if (makesLink && fromPoint == null) issues.Add($"'{p.Id}' links but has no From point");
+                            string? linkName = null;
+                            if (makesLink)
+                            {
+                                linkName = auxiliaryPoint ? auxiliaryLinkNames.GetValueOrDefault(p.Id) : p.LinkId ?? p.Id;
+                                if (linkName == null) issues.Add($"'{p.Id}' auxiliary link id was not allocated");
+                                else
+                                {
+                                    links[p.Id] = linkName;
+                                    links[linkName] = linkName;
+                                }
+                                if (!auxiliaryPoint && p.LinkId != null) links[p.LinkId] = linkName ?? p.Id;
+                            }
+                            acts.Add(new Act(Kind.Point, p with { From = fromPoint }, linkName ?? "", args.ToArray(), null));
+                            points.Add(p.Id);
+                            points.Add(GraphEditor.PointOutputId(p));
+                            break;
+
+                        case SetNode set when hasConnectedData:
+                            string setExpression = ExpandSetVariables(set.Value, setValuesByVariable);
+                            try { Expression.Compile(setExpression); }
+                            catch (FormatException ex) { issues.Add($"'{set.Id}' Value '{set.Value}': {ex.Message}"); }
+                            setValuesByNode[set.Id] = setExpression;
+                            setValuesByVariable[set.Variable] = setExpression;
+                            break;
+
+                        case LinkNode l:
+                            string startPoint = ResolvePoint(l, "Start", l.Start) ?? "";
+                            string endPoint = ResolvePoint(l, "End", l.End) ?? "";
+                            if (!points.Contains(startPoint)) issues.Add($"'{l.Id}' Start '{startPoint}' is not an earlier point");
+                            if (!points.Contains(endPoint)) issues.Add($"'{l.Id}' End '{endPoint}' is not an earlier point");
+                            bool auxiliaryLink = l is AuxiliaryLinkNode;
+                            string name = auxiliaryLink ? auxiliaryLinkNames.GetValueOrDefault(l.Id) ?? "" : l.Id;
+                            if (auxiliaryLink && name.Length == 0) issues.Add($"'{l.Id}' auxiliary link id was not allocated");
+                            links[l.Id] = name;
+                            if (name.Length > 0) links[name] = name;
+                            acts.Add(new Act(Kind.Link, l with { Start = startPoint, End = endPoint }, name, Array.Empty<string>(), null));
+                            break;
+
+                        case ShapeNode sh:
+                            string[] ids = ResolveLinkList(sh, "Links", sh.Links);
+                            bool hasConnectedLinks = GraphEditor.DataInputEdges(sh)
+                                .Any(edge => GraphEditor.IsMultiLinkInput(sh, edge.Input));
+
+                            if (ids.Length < 2) issues.Add($"'{sh.Id}' a shape needs at least 2 links");
+                            foreach (string linkId in ids.Where(x => !links.ContainsKey(x)))
+                                issues.Add($"'{sh.Id}' link '{linkId}' is not an earlier link");
+                            if (!hasConnectedLinks && ids.Length >= 2 && GraphEditor.ShapeProblem(graph, sh) is { } shapeProblem)
+                                issues.Add($"'{sh.Id}' {shapeProblem}");
+                            acts.Add(new Act(Kind.Shape, sh, sh.Id, ids.Where(links.ContainsKey).Select(x => links[x]).ToArray(), null));
+                            break;
+
+                        case OutputNode o:
+                            var target = graph.Parameters.FirstOrDefault(p => p.Name == o.Parameter);
+                            if (target == null || target.Direction != ParamDirection.Out) issues.Add($"'{o.Id}' '{o.Parameter}' is not an Out parameter");
+                            acts.Add(new Act(Kind.Output, o, o.Parameter, new[] { Arg(graph, o.Value, issues, o.Id, "Value") }, null));
+                            break;
+
                         default:
-                            args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                            break;
-                    }
-                    if (fromPoint != null && (!points.Contains(fromPoint) || string.Equals(fromPoint, p.Id, StringComparison.OrdinalIgnoreCase))) issues.Add($"'{p.Id}' From '{fromPoint}' is not an earlier point");
-                    bool auxiliaryPoint = p is AuxiliaryPointNode;
-                    if (auxiliaryPoint && (p.Code != null || p.LinkCode != null))
-                        issues.Add($"'{p.Id}' auxiliary point cannot export point or link codes");
-                    bool makesLink = auxiliaryPoint ? ((AuxiliaryPointNode)p).AddLink : p.LinkCode != null;
-                    if (makesLink && fromPoint == null) issues.Add($"'{p.Id}' links but has no From point");
-                    string? linkName = null;
-                    if (makesLink)
-                    {
-                        linkName = auxiliaryPoint ? auxiliaryLinkNames.GetValueOrDefault(p.Id) : p.LinkId ?? p.Id;
-                        if (linkName == null) issues.Add($"'{p.Id}' auxiliary link id was not allocated");
-                        else
-                        {
-                            links[p.Id] = linkName;
-                            links[linkName] = linkName;
-                        }
-                        if (!auxiliaryPoint && p.LinkId != null) links[p.LinkId] = linkName ?? p.Id;
-                    }
-                    acts.Add(new Act(Kind.Point, p with { From = fromPoint }, linkName ?? "", args.ToArray(), null));
-                    points.Add(p.Id);
-                    points.Add(GraphEditor.PointOutputId(p));
-                    break;
-
-                case SetNode set when hasConnectedData:
-                    string setExpression = ExpandSetVariables(set.Value, setValuesByVariable);
-                    try { Expression.Compile(setExpression); }
-                    catch (FormatException ex) { issues.Add($"'{set.Id}' Value '{set.Value}': {ex.Message}"); }
-                    setValuesByNode[set.Id] = setExpression;
-                    setValuesByVariable[set.Variable] = setExpression;
-                    break;
-
-                case LinkNode l:
-                    string startPoint = ResolvePoint(l, "Start", l.Start) ?? "";
-                    string endPoint = ResolvePoint(l, "End", l.End) ?? "";
-                    if (!points.Contains(startPoint)) issues.Add($"'{l.Id}' Start '{startPoint}' is not an earlier point");
-                    if (!points.Contains(endPoint)) issues.Add($"'{l.Id}' End '{endPoint}' is not an earlier point");
-                    bool auxiliaryLink = l is AuxiliaryLinkNode;
-                    string name = auxiliaryLink ? auxiliaryLinkNames.GetValueOrDefault(l.Id) ?? "" : l.Id;
-                    if (auxiliaryLink && name.Length == 0) issues.Add($"'{l.Id}' auxiliary link id was not allocated");
-                    links[l.Id] = name;
-                    if (name.Length > 0) links[name] = name;
-                    acts.Add(new Act(Kind.Link, l with { Start = startPoint, End = endPoint }, name, Array.Empty<string>(), null));
-                    break;
-
-                case ShapeNode sh:
-                    string[] ids = ResolveLinkList(sh, "Links", sh.Links);
-                    bool hasConnectedLinks = GraphEditor.DataInputEdges(sh)
-                        .Any(edge => GraphEditor.IsMultiLinkInput(sh, edge.Input));
-
-                    if (ids.Length < 2) issues.Add($"'{sh.Id}' a shape needs at least 2 links");
-                    foreach (string linkId in ids.Where(x => !links.ContainsKey(x)))
-                        issues.Add($"'{sh.Id}' link '{linkId}' is not an earlier link");
-                    if (!hasConnectedLinks && ids.Length >= 2 && GraphEditor.ShapeProblem(graph, sh) is { } shapeProblem)
-                        issues.Add($"'{sh.Id}' {shapeProblem}");
-                    acts.Add(new Act(Kind.Shape, sh, sh.Id, ids.Where(links.ContainsKey).Select(x => links[x]).ToArray(), null));
-                    break;
-
-                case OutputNode o:
-                    var target = graph.Parameters.FirstOrDefault(p => p.Name == o.Parameter);
-                    if (target == null || target.Direction != ParamDirection.Out) issues.Add($"'{o.Id}' '{o.Parameter}' is not an Out parameter");
-                    acts.Add(new Act(Kind.Output, o, o.Parameter, new[] { Arg(graph, o.Value, issues, o.Id, "Value") }, null));
-                    break;
-
-                    default:
-                        issues.Add($"{node.GetType().Name.Replace("Node", "")} node '{currentId}' (not written yet)");
-                        return;
+                            issues.Add($"{node.GetType().Name.Replace("Node", "")} node '{currentId}' (not written yet)");
+                            return;
                     }
                     string? nextId = node.Next ?? continuation;
                     edges[node.Id] = new FlowEdges(ExecutableTarget(nextId, null), null, null);
@@ -1079,8 +1079,7 @@ public static partial class PktWriter
                 setValuesByNode, setValuesByVariable, issues, branch.Id, "Condition",
                 new HashSet<string>(StringComparer.OrdinalIgnoreCase))}]";
 
-        string numeric = ArgBody(graph, ExpandSetVariables(branch.Condition, setValuesByVariable), issues, branch.Id, "Condition");
-        return $"[({numeric}) <> 0]";
+        return $"[{ConditionExpression(graph, ExpandSetVariables(branch.Condition, setValuesByVariable), issues, branch.Id)}]";
     }
 
     private static string BooleanDataOutputExpression(Graph graph, string sourceId, string? outputPort,
@@ -1588,12 +1587,12 @@ public static partial class PktWriter
         foreach (var p in plan.Parameters) members.Append(Member(p));
         foreach (var target in plan.Targets)
             members.Append($"    <x:Property Name=\"{target.Name}\" Type=\"InArgument(asw:{target.Type switch
-                {
-                    TargetParameterType.Offset => "OffsetTarget",
-                    TargetParameterType.Elevation => "ElevationTarget",
-                    TargetParameterType.Surface => "SurfaceTarget",
-                    _ => throw new InvalidOperationException($"Unsupported target type '{target.Type}'.")
-                }})\">").Append(Nl)
+            {
+                TargetParameterType.Offset => "OffsetTarget",
+                TargetParameterType.Elevation => "ElevationTarget",
+                TargetParameterType.Surface => "SurfaceTarget",
+                _ => throw new InvalidOperationException($"Unsupported target type '{target.Type}'.")
+            }})\">").Append(Nl)
                 .Append("      <x:Property.Attributes>").Append(Nl)
                 .Append($"        <asw:DisplayName2Attribute DisplayName=\"{SecurityElement.Escape(target.DisplayName)}\" />").Append(Nl)
                 .Append("        <asw:EnabledFlag2Attribute EnabledFlag=\"True\" />").Append(Nl)
@@ -1621,10 +1620,10 @@ public static partial class PktWriter
             .Replace("{{H2}}", (636 + extra).ToString(CultureInfo.InvariantCulture)));
 
         var acts = plan.Acts;
-                string Code(string text) => plan.Parameters.Any(p => string.Equals(p.Name, text, StringComparison.OrdinalIgnoreCase) && p.Type == ParamType.String)
-                             ? $"[{text}]" : SecurityElement.Escape(text);
+        string Code(string text) => plan.Parameters.Any(p => string.Equals(p.Name, text, StringComparison.OrdinalIgnoreCase) && p.Type == ParamType.String)
+                     ? $"[{text}]" : SecurityElement.Escape(text);
 
-        
+
 
         void List(Action<int, string> line, string element, string? text)
         {
@@ -1761,7 +1760,7 @@ public static partial class PktWriter
             {
                 case Kind.GetMarkPoint:
                     var markPoint = (GetMarkPointNode)act.Node;
-                    Line(2, $"<asa1:GetMarkPointActivity ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(act.Name)}\" Geometry=\"[Geometry]\" MarkName=\"{SecurityElement.Escape(markPoint.MarkName)}\" PointNumber=\"{SecurityElement.Escape(act.Name)}\" PrevFromPoint=\"{SecurityElement.Escape(markPoint.From ?? "Origin")}\" PrevOffset=\"{act.Args[0]}\" PrevDeltaElevation=\"{act.Args[1]}\" Side=\"[Side]\" ShowErrors=\"True\" {Tail} SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">" );
+                    Line(2, $"<asa1:GetMarkPointActivity ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(act.Name)}\" Geometry=\"[Geometry]\" MarkName=\"{SecurityElement.Escape(markPoint.MarkName)}\" PointNumber=\"{SecurityElement.Escape(act.Name)}\" PrevFromPoint=\"{SecurityElement.Escape(markPoint.From ?? "Origin")}\" PrevOffset=\"{act.Args[0]}\" PrevDeltaElevation=\"{act.Args[1]}\" Side=\"[Side]\" ShowErrors=\"True\" {Tail} SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">");
                     if (!string.IsNullOrWhiteSpace(markPoint.Code))
                         List((e, t) => Line(e, t), "GetMarkPointActivity.PointCodes", markPoint.Code);
                     Expanded();
