@@ -23,7 +23,7 @@ namespace Subassembly_Editor.Parameters
             OnPropertyChanged("");   // refresh the whole panel
         }
 
-        private double _elevation = 100, _station = 100, _regionStart, _regionEnd = 200, _offset, _height;
+        private double _elevation = 0.0, _station = 100, _regionStart, _regionEnd = 200, _offset, _height;
         private string _grade = "-0.5%";
         private int _turn;
 
