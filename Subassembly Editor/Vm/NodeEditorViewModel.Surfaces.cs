@@ -63,5 +63,19 @@ namespace Subassembly_Editor.Vm
             Rerun();
             UpdatePreview();
         }
+
+        private string _editingSurface = "";   // target name; empty = not editing
+        public string EditingSurface
+        {
+            get => _editingSurface;
+            private set
+            {
+                SetProperty(ref _editingSurface, value);
+                OnPropertyChanged(nameof(IsEditingSurface)); }
+        }
+        public bool IsEditingSurface => _editingSurface.Length > 0;
+
+        public RelayCommand<string> EditSurfaceCommand => new(name => EditingSurface = name ?? "");
+        public RelayCommand FinishSurfaceEditCommand => new(() => EditingSurface = "");
     }
 }

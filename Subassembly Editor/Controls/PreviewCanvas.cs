@@ -2,6 +2,8 @@
 using Subassembly_Editor.Preview;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -73,6 +75,32 @@ namespace Subassembly_Editor.Controls
             get => (ICommand?)GetValue(RemoveVertexCommandProperty);
             set => SetValue(RemoveVertexCommandProperty, value);
         }
+
+        public static readonly DependencyProperty EditSurfaceCommandProperty = Command(nameof(EditSurfaceCommand));
+        public static readonly DependencyProperty FinishSurfaceEditCommandProperty = Command(nameof(FinishSurfaceEditCommand));
+        public static readonly DependencyProperty EditingSurfaceProperty = DependencyProperty.Register(
+            nameof(EditingSurface), typeof(string), typeof(PreviewCanvas),
+            new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsRender));
+
+        public ICommand? EditSurfaceCommand
+        {
+            get => (ICommand?)GetValue(EditSurfaceCommandProperty);
+            set => SetValue(EditSurfaceCommandProperty, value);
+        }
+
+        public ICommand? FinishSurfaceEditCommand
+        {
+            get => (ICommand?)GetValue(FinishSurfaceEditCommandProperty);
+            set => SetValue(FinishSurfaceEditCommandProperty, value);
+        }
+
+        public string EditingSurface
+        {
+            get => (string?)GetValue(EditingSurfaceProperty) ?? "";
+            set => SetValue(EditingSurfaceProperty, value);
+        }
+
+        private bool IsEditing => EditingSurface.Length > 0;
 
         // the view: which world point is in the middle, and how many pixels one unit is
         private Point _center;
@@ -160,13 +188,41 @@ namespace Subassembly_Editor.Controls
             return (p - (a + ab * t)).Length;
         }
 
-        // the surface point under the mouse
+        // the point of the edited surface under the mouse
         private (string Target, Guid Id)? PointAt(Point mouse)
         {
-            foreach (var surface in (Scene ?? PreviewScene.Empty).Surfaces)
-                foreach (var v in surface.Vertices)
-                    if ((ToScreen(v.X, v.Y) - mouse).Length <= 8) return (surface.Target, v.Id);
+            foreach (var surface in (Scene ?? PreviewScene.Empty).Surfaces.Where(s => s.Target == EditingSurface))
+            foreach (var v in surface.Vertices)
+                if ((ToScreen(v.X, v.Y) - mouse).Length <= 8) return (surface.Target, v.Id);
             return null;
+        }
+
+        private PreviewSurface? SurfaceAt(Point mouse)
+        {
+            foreach (var surface in (Scene ?? PreviewScene.Empty).Surfaces)
+            {
+                var points = ProfileOf(surface);
+                for (int i = 1; i < points.Count; i++)
+                    if (Distance(mouse, points[i - 1], points[i]) <= 6) return surface;
+            }
+            return null;
+        }
+
+        private void ShowMenu(Point mouse)
+        {
+            var menu = new ContextMenu { PlacementTarget = this, Placement = PlacementMode.MousePoint };
+
+            if (IsEditing)
+                menu.Items.Add(new MenuItem { Header = "Finish editing", Command = FinishSurfaceEditCommand });
+            else if (SurfaceAt(mouse) is { } surface)
+                menu.Items.Add(new MenuItem
+                {
+                    Header = $"Edit surface {surface.Name}",
+                    Command = EditSurfaceCommand,
+                    CommandParameter = surface.Target
+                });
+
+            if (menu.Items.Count > 0) menu.IsOpen = true;
         }
 
         // the draggable line within 6 pixels of the mouse
@@ -245,7 +301,8 @@ namespace Subassembly_Editor.Controls
                 for (int i = 1; i < points.Count; i++)
                     dc.DrawLine(pen, points[i - 1], points[i]);
 
-                foreach (var v in surface.Vertices)
+                // points are shown only for the surface being edited
+                foreach (var v in surface.Vertices.Where(_ => surface.Target == EditingSurface))
                 {
                     bool chosen = _selected == (surface.Target, v.Id);
                     double size = chosen ? 6 : 4.5;
@@ -346,37 +403,33 @@ namespace Subassembly_Editor.Controls
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
             Focus();   // for the Delete key
-            if (e.ClickCount == 2) { FitAll(); return; }
+            bool left = e.ChangedButton == MouseButton.Left;
+            if (e.ClickCount == 2 && !(IsEditing && left)) { FitAll(); return; }
 
             var mouse = e.GetPosition(this);
             var world = ToWorld(mouse);
-            bool left = e.ChangedButton == MouseButton.Left;
             _downAt = mouse;
             _moved = false;
             _selected = null;
 
-            if (left && PointAt(mouse) is { } point)
+            if (left && IsEditing)
             {
                 _userMoved = true;   // the view must not refit while values change
-                _point = _selected = point;
+                if (PointAt(mouse) is { } point) _point = _selected = point;
+                else
+                {
+                    var id = Guid.NewGuid();
+                    _point = _selected = (EditingSurface, id);
+                    AddVertexCommand?.Execute(new SurfaceEdit(EditingSurface, id, world.X, world.Y));
+                }
                 Cursor = Cursors.SizeAll;
             }
             else if (left && LineAt(mouse) is { } line)
             {
                 _userMoved = true;
-                if (line.IsSurface && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
-                {
-                    var id = Guid.NewGuid();
-                    _point = _selected = (line.Target, id);
-                    AddVertexCommand?.Execute(new SurfaceEdit(line.Target, id, world.X, world.Y));
-                    Cursor = Cursors.SizeAll;
-                }
-                else
-                {
-                    _line = line;
-                    _grabShift = line.Position - (line.IsVertical ? world.X : world.Y);
-                    Cursor = line.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
-                }
+                _line = line;
+                _grabShift = line.Position - (line.IsVertical ? world.X : world.Y);
+                Cursor = line.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
             }
             else
             {
@@ -408,8 +461,8 @@ namespace Subassembly_Editor.Controls
 
             if (_dragFrom is not { } from)
             {
-                // only hovering: show what can be dragged
-                if (PointAt(now) != null) Cursor = Cursors.SizeAll;
+                // only hovering: show what can be done here
+                if (IsEditing) Cursor = PointAt(now) != null ? Cursors.SizeAll : Cursors.Cross;
                 else if (LineAt(now) is { } over) Cursor = over.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
                 else ClearValue(CursorProperty);
                 return;
@@ -423,7 +476,7 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if ((e.Key == Key.Delete || e.Key == Key.Back) && _selected is { } point && _point == null)
+            if (IsEditing && (e.Key == Key.Delete || e.Key == Key.Back) && _selected is { } point && _point == null)
             {
                 _selected = null;
                 RemoveVertexCommand?.Execute(new SurfaceEdit(point.Target, point.Id));
@@ -435,7 +488,12 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
+            var mouse = e.GetPosition(this);
+            bool rightClick = e.ChangedButton == MouseButton.Right && (mouse - _downAt).Length < 3;
+
             ReleaseMouseCapture();   // OnLostMouseCapture finishes the drag
+            if (rightClick) ShowMenu(mouse);   // a right drag still pans
+            e.Handled = true;
         }
 
         protected override void OnLostMouseCapture(MouseEventArgs e)

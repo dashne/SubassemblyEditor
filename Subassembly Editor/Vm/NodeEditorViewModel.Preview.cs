@@ -42,7 +42,7 @@ namespace Subassembly_Editor.Vm
         private List<PreviewSurface> Surfaces()
         {
             var baseline = Baseline();
-            return [.. TargetParameters.Models
+            List<PreviewSurface> list = [.. TargetParameters.Models
                 .Where(t => t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
                 .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value))
                 {
@@ -50,6 +50,9 @@ namespace Subassembly_Editor.Vm
                     Vertices = [.. (t.SurfaceVertices ?? []).Select(v =>
                         new PreviewVertex(v.Id, v.X - PreviewData.OriginOffset, baseline.YOf(v.Y)))]
                 })];
+            // the edited surface was deleted or switched off
+            if (IsEditingSurface && list.All(s => s.Target != EditingSurface)) EditingSurface = "";
+            return list;
         }
 
         // Core gives the Origin an empty name

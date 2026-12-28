@@ -59,7 +59,22 @@
                          AddVertexCommand="{Binding AddVertexCommand}"
                          MoveVertexCommand="{Binding MoveVertexCommand}"
                          RemoveVertexCommand="{Binding RemoveVertexCommand}"
+                         EditingSurface="{Binding EditingSurface}"
+                         EditSurfaceCommand="{Binding EditSurfaceCommand}"
+                         FinishSurfaceEditCommand="{Binding FinishSurfaceEditCommand}"
                          Look="{Binding PreviewSettings.Look}"/>
+        <Button Content="Exit editing" Command="{Binding FinishSurfaceEditCommand}"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Padding="14,6">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsEditingSurface}" Value="False">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
 
         <TextBlock Text="Preview" FontWeight="SemiBold" Margin="12,8" IsHitTestVisible="False"
                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
