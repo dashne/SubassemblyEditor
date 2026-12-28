@@ -159,10 +159,9 @@ namespace Subassembly_Editor.Nodes.Vm
                                    or "Slope and Delta X" or "Slope to Surface";
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
                                    or "Slope and Delta Y";
-        public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Delta X on Surface"
-            or "Slope and Delta X" or "Slope and Delta Y";
-        public bool UsesElevationTarget => Type is "Angle and Delta Y"
-            or "Slope and Delta X" or "Slope and Delta Y";
+        // only the types that Export can write (Composer sample needed for more)
+        public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Slope and Delta X";
+        public bool UsesElevationTarget => Type == "Slope and Delta X";
         // wired field: show the wired value; otherwise the typed value
         private static string Shown(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
         public override string Summary
@@ -175,8 +174,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (UsesDistance) parts.Add($"dist {Shown(DistancePin, Distance)}");
                 if (UsesDx) parts.Add($"Δx {Shown(DxPin, Dx)}");
                 if (UsesDy) parts.Add($"Δy {Shown(DyPin, Dy)}");
-                if (OffsetTarget != NoTarget) parts.Add($"offset → {OffsetTarget}");
-                if (ElevationTarget != NoTarget) parts.Add($"elev → {ElevationTarget}");
+                if (UsesOffsetTarget && OffsetTarget != NoTarget) parts.Add($"offset → {OffsetTarget}");
+                if (UsesElevationTarget && ElevationTarget != NoTarget) parts.Add($"elev → {ElevationTarget}");
                 return $"from {Shown(FromPin, From)} · {string.Join(", ", parts)}";
             }
         }

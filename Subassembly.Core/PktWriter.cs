@@ -202,8 +202,9 @@ public static partial class PktWriter
                 string geometry = p.GeometryType == "Delta X and Delta Y" && p.Slope != null ? "Slope and Delta X" : p.GeometryType;
                 if (expectedType == TargetParameterType.Surface && geometry is not ("Delta X on Surface" or "Slope to Surface"))
                     issues.Add($"'{p.Id}' {field} with '{geometry}' (surface targets require Delta X on Surface or Slope to Surface)");
-                else if (expectedType != TargetParameterType.Surface && geometry != "Slope and Delta X")
-                    issues.Add($"'{p.Id}' {field} with '{geometry}' (only Slope and Delta X is confirmed by a SAC sample)");
+                else if (expectedType != TargetParameterType.Surface && geometry != "Slope and Delta X" &&
+                         !(geometry == "Angle and Delta X" && expectedType == TargetParameterType.Offset))
+                    issues.Add($"'{p.Id}' {field} with '{geometry}' (not confirmed by a SAC sample)");
             }
         }
         foreach (var link in surfaceLinks)
@@ -820,14 +821,13 @@ public static partial class PktWriter
                                 case "Angle and Delta X":
                                     args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
                                     args.Add(PointArg(graph, p, "Dx", p.Dx, byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    // the sample shows how "no reference point" is written, not how a point is
+                                    if (IsSet(p.ReferencePoint))
+                                        issues.Add($"'{p.Id}' angle Reference point (needs a SAC sample; choose Origin)");
                                     break;
                                 case "Angle and Delta Y":
-                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                                    args.Add(PointArg(graph, p, "Dy", p.Dy, byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                                    break;
                                 case "Angle and Distance":
-                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
-                                    args.Add(PointArg(graph, p, "Distance", p.Distance ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    issues.Add($"'{p.Id}' type '{geometry}' (needs a SAC sample)");
                                     break;
                                 case "Interpolate Point":
                                     args.Add(GeometryReference(graph, p, "DestinationPoint", p.DestinationPoint ?? p.ReferencePoint,
@@ -1830,6 +1830,19 @@ public static partial class PktWriter
                             : $"<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget2\">[{elevationTarget}]</InArgument>");
                         Line(6, "<InArgument x:TypeArguments=\"asw:CrossSegmentType\" x:Key=\"Superelevation2\" />");
                     }
+                    else if (geometry == "Angle and Delta X")
+                    {
+                        // exactly as Composer 2027 writes it (sample "Angle and Delta X.pkt")
+                        Line(6, "<scg:Dictionary x:TypeArguments=\"x:String, Argument\">");
+                        Line(8, "<x:Null x:Key=\"AngleReferencePoint6\" />");
+                        Line(8, $"<InArgument x:TypeArguments=\"x:Boolean\" x:Key=\"ReverseAngleReference6\">{p.ReverseAngleReference}</InArgument>");
+                        Line(8, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"Angle6\">{act.Args[0]}</InArgument>");
+                        Line(8, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"DeltaX6\">{act.Args[1]}</InArgument>");
+                        string? angleTarget = IsSet(p.OffsetTarget) ? plan.Targets.First(t => string.Equals(t.Name, p.OffsetTarget, StringComparison.OrdinalIgnoreCase)).Name : null;
+                        Line(8, angleTarget == null ? "<x:Null x:Key=\"OffsetTarget6\" />"
+                            : $"<InArgument x:TypeArguments=\"asw:OffsetTarget\" x:Key=\"OffsetTarget6\">[{angleTarget}]</InArgument>");
+                        Line(6, "</scg:Dictionary>");
+                    }
                     else if (geometry == "Delta X and Delta Y")
                     {
                         Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"DeltaX1\">{act.Args[0]}</InArgument>");
@@ -1854,9 +1867,6 @@ public static partial class PktWriter
                     {
                         string[] keys = geometry switch
                         {
-                            "Angle and Delta X" => ["Angle1", "DeltaX1"],
-                            "Angle and Delta Y" => ["Angle1", "DeltaY1"],
-                            "Angle and Distance" => ["Angle1", "Distance1"],
                             "Interpolate Point" => ["ReferencePoint1"],
                             _ => ["DeltaX1", "DeltaY1"]
                         };

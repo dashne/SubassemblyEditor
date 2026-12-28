@@ -22,6 +22,9 @@ namespace Subassembly_Editor.Parameters
 
         public IReadOnlyList<Parameter> Models => _graph.Parameters;
 
+        /// <summary>Names a parameter may not take, because a target has them.</summary>
+        public Func<IEnumerable<string>> TargetNames { get; set; } = () => [];
+
         private string _lastError = "";
         public string LastError { get => _lastError; set => SetProperty(ref _lastError, value); }
 
@@ -160,6 +163,8 @@ namespace Subassembly_Editor.Parameters
             // expressions ignore upper and lower case, so two names must differ by more than that
             if (_graph.Parameters.Any(p => p != old && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
                 return $"parameter '{name}' already exists";
+            if (TargetNames().Contains(name, StringComparer.OrdinalIgnoreCase))
+                return $"'{name}' is already a target";
             return null;
         }
     }

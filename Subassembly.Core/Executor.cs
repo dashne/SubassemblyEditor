@@ -1640,6 +1640,8 @@ public sealed class Executor
         return (start.X + t * dx + normalX * bulge, start.Y + t * dy + normalY * bulge);
     }
 
+    private static double Radians(double degrees) => degrees * Math.PI / 180;
+
     private static double PositiveAngle(double angle)
     {
         double full = 2 * Math.PI;
@@ -1799,15 +1801,16 @@ public sealed class Executor
         {
             case "Angle and Delta X":
                 dx = EvaluateDx();
-                dy = Math.Tan(EvalPointValue(node, "Angle", node.Angle ?? "0", scope)) * dx;
+                dy = Math.Tan(Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope))) * dx;
                 break;
             case "Angle and Delta Y":
                 dy = EvaluateDy();
-                double tangent = Math.Tan(EvalPointValue(node, "Angle", node.Angle ?? "0", scope));
+                double tangent = Math.Tan(Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope)));
                 dx = Math.Abs(tangent) < double.Epsilon ? 0 : dy / tangent;
                 break;
             case "Angle and Distance":
-                double angle = EvalPointValue(node, "Angle", node.Angle ?? "0", scope);
+                // Composer angles are in degrees
+                double angle = Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope));
                 double distance = EvalPointValue(node, "Distance", node.Distance ?? "0", scope);
                 dx = Math.Cos(angle) * distance;
                 dy = Math.Sin(angle) * distance;

@@ -34,6 +34,7 @@ namespace Subassembly_Editor.Vm
         private readonly Dictionary<NodeVm, Dictionary<string, object?>> _values = [];
         private SASide _side;
         private List<Parameter> _parameters = [];
+        private List<TargetParameter> _targets = [];
 
         private bool _replaying;   // undo or redo is running
         private int _system;       // the editor itself is changing values
@@ -154,6 +155,24 @@ namespace Subassembly_Editor.Vm
                         redo: () => { LoadParameters(after); foreach (var f in fields) f.Field.SetValue(f.Node, f.New); },
                         undo: () => { LoadParameters(before); foreach (var f in fields) f.Field.SetValue(f.Node, f.Old); });
             };
+
+            // the same for the Targets table
+            TargetParameters.Renamed += (oldName, newName) => _renamed = RenameTargetInNodes(oldName, newName);
+
+            TargetParameters.Changed += () =>
+            {
+                var before = _targets;
+                List<TargetParameter> after = [.. TargetParameters.Models];
+                _targets = after;
+
+                var fields = _renamed;
+                _renamed = [];
+
+                if (!_replaying && !before.SequenceEqual(after))
+                    _history.Add(
+                        redo: () => { LoadTargets(after); foreach (var f in fields) f.Field.SetValue(f.Node, f.New); },
+                        undo: () => { LoadTargets(before); foreach (var f in fields) f.Field.SetValue(f.Node, f.Old); });
+            };
         }
 
         private List<FieldChange> RenameInNodes(string oldName, string newName)
@@ -198,6 +217,14 @@ namespace Subassembly_Editor.Vm
             GraphChanged();   // Reset is silent, so ask for a new preview
         }
 
+        private void LoadTargets(List<TargetParameter> targets)
+        {
+            _targets = targets;
+            TargetParameters.Reset(targets);
+            RefreshTargets();   // the drop-down lists of the points
+            GraphChanged();
+        }
+
         // empty the undo list and start from the values of now
         private void ForgetEdits()
         {
@@ -208,6 +235,7 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes) RememberValues(node);
             _side = Side.Value;
             _parameters = [.. Parameters.Models];
+            _targets = [.. TargetParameters.Models];
         }
     }
 }
