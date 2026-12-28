@@ -71,6 +71,10 @@
                       Visibility="{Binding UsesElevationTarget, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding ElevationTargets}" SelectedItem="{Binding ElevationTarget}"/>
             </c:PinRow>
+            <c:PinRow Label="Surface" PinVisibility="Hidden"
+                      Visibility="{Binding UsesSurfaceTarget, Converter={StaticResource Show}}">
+                <ComboBox ItemsSource="{Binding SurfaceTargets}" SelectedItem="{Binding SurfaceTarget}"/>
+            </c:PinRow>
             <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>

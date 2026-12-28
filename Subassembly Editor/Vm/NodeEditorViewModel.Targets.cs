@@ -22,10 +22,12 @@ namespace Subassembly_Editor.Vm
 
             var offsets = Names(TargetParameterType.Offset);
             var elevations = Names(TargetParameterType.Elevation);
+            var surfaces = Names(TargetParameterType.Surface);
             foreach (var node in Nodes.OfType<PointNodeVm>())
             {
                 node.OffsetTargets = offsets;
                 node.ElevationTargets = elevations;
+                node.SurfaceTargets = surfaces;
             }
         }
 
@@ -40,7 +42,8 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes)
                 foreach (var field in node.GetType().GetProperties())
                 {
-                    bool dropDown = field.Name is nameof(PointNodeVm.OffsetTarget) or nameof(PointNodeVm.ElevationTarget);
+                    bool dropDown = field.Name is nameof(PointNodeVm.OffsetTarget) or nameof(PointNodeVm.ElevationTarget)
+                        or nameof(PointNodeVm.SurfaceTarget);
                     if (!dropDown && !field.IsDefined(typeof(FormulaAttribute))) continue;
 
                     var before = (string)field.GetValue(node)!;

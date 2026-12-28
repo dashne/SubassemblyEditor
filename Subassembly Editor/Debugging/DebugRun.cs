@@ -96,7 +96,7 @@ namespace Subassembly_Editor.Debugging
 
             try
             {
-                _lastOutput = (Executor.Run(graph, targets: TargetValues(graph), baseline: baseline), "");
+                _lastOutput = (Executor.Run(graph, targets: TargetValues(graph, baseline), baseline: baseline), "");
             }
             catch (GraphException ex)
             {
@@ -106,14 +106,15 @@ namespace Subassembly_Editor.Debugging
             return _lastOutput;
         }
         // the preview values of the targets; a target that is off is not there at all
-        private static Dictionary<string, Target> TargetValues(Graph graph) =>
+        private static Dictionary<string, Target> TargetValues(Graph graph, BaselineValues baseline) =>
             graph.TargetParameters.Where(t => t.IsEnabled).ToDictionary(
                 t => t.Name,
                 t => t.Type switch
                 {
                     TargetParameterType.Offset => new Target(Offset: t.Value),
                     TargetParameterType.Elevation => new Target(Elevation: t.Value),
-                    _ => new Target()   // surface profile comes in step 5
+                    // a flat sample surface at this elevation (Core wants it as Y, from the origin)
+                    _ => new Target(SurfaceElevation: baseline.YOf(t.Value))
                 },
                 StringComparer.OrdinalIgnoreCase);
 
@@ -168,6 +169,7 @@ namespace Subassembly_Editor.Debugging
                     LinkCode = p.HasLink ? Value(p.LinkCodePin, p.LinkCode) : null,
                     OffsetTarget = p.UsesOffsetTarget && p.OffsetTarget != PointNodeVm.NoTarget ? p.OffsetTarget : null,
                     ElevationTarget = p.UsesElevationTarget && p.ElevationTarget != PointNodeVm.NoTarget ? p.ElevationTarget : null,
+                    SurfaceTarget = p.UsesSurfaceTarget && p.SurfaceTarget != PointNodeVm.NoTarget ? p.SurfaceTarget : null,
                 },
                 LinkNodeVm l => new LinkNode
                 {

@@ -86,6 +86,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (missing.Count > 0) problems.Add($"Not before this node: {string.Join(", ", missing.Distinct())}");
                 if (UsesOffsetTarget && !OffsetTargets.Contains(OffsetTarget)) problems.Add($"No offset target: {OffsetTarget}");
                 if (UsesElevationTarget && !ElevationTargets.Contains(ElevationTarget)) problems.Add($"No elevation target: {ElevationTarget}");
+                if (UsesSurfaceTarget && SurfaceTarget == NoTarget) problems.Add("Choose a surface target");
+                else if (UsesSurfaceTarget && !SurfaceTargets.Contains(SurfaceTarget)) problems.Add($"No surface target: {SurfaceTarget}");
                 return string.Join("; ", problems);
             }
         }
@@ -163,11 +165,12 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool UsesInterpolate => Type == "Interpolate Point";
         public bool UsesDx => Type is "Delta X and Delta Y" or "Angle and Delta X" or "Delta X on Surface"
                                    or "Slope and Delta X" or "Slope to Surface";
-        public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
+        public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y"
                                    or "Slope and Delta Y";
         // only the types that Export can write (Composer sample needed for more)
-        public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Slope and Delta X";
+        public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Slope and Delta X" or "Delta X on Surface";
         public bool UsesElevationTarget => Type is "Angle and Delta Y" or "Slope and Delta X";
+        public bool UsesSurfaceTarget => Type is "Delta X on Surface" or "Slope to Surface";
         // wired field: show the wired value; otherwise the typed value
         private static string Shown(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
         public override string Summary
@@ -182,6 +185,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (UsesDy) parts.Add($"Δy {Shown(DyPin, Dy)}");
                 if (UsesOffsetTarget && OffsetTarget != NoTarget) parts.Add($"offset → {OffsetTarget}");
                 if (UsesElevationTarget && ElevationTarget != NoTarget) parts.Add($"elev → {ElevationTarget}");
+                if (UsesSurfaceTarget && SurfaceTarget != NoTarget) parts.Add($"surface → {SurfaceTarget}");
                 return $"from {Shown(FromPin, From)} · {string.Join(", ", parts)}";
             }
         }
@@ -218,6 +222,26 @@ namespace Subassembly_Editor.Nodes.Vm
                 OnPropertyChanged(nameof(ElevationTarget));
                 RefreshWarning();
             }
+        }
+        private IReadOnlyList<string> _surfaceTargets = [NoTarget];
+        private string _surfaceTarget = NoTarget;
+
+        public IReadOnlyList<string> SurfaceTargets
+        {
+            get => _surfaceTargets;
+            internal set
+            {
+                if (_surfaceTargets.SequenceEqual(value)) return;
+                _surfaceTargets = value;
+                OnPropertyChanged(nameof(SurfaceTargets));
+                OnPropertyChanged(nameof(SurfaceTarget));
+                RefreshWarning();
+            }
+        }
+        public string SurfaceTarget
+        {
+            get => _surfaceTarget;
+            set { if (value is null) return; SetProperty(ref _surfaceTarget, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
         }
         public string OffsetTarget
         {

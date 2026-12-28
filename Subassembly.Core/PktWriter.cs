@@ -204,7 +204,8 @@ public static partial class PktWriter
                     issues.Add($"'{p.Id}' {field} with '{geometry}' (surface targets require Delta X on Surface or Slope to Surface)");
                 else if (expectedType != TargetParameterType.Surface && geometry != "Slope and Delta X" &&
                          !(geometry == "Angle and Delta X" && expectedType == TargetParameterType.Offset) &&
-                         !(geometry == "Angle and Delta Y" && expectedType == TargetParameterType.Elevation))
+                         !(geometry == "Angle and Delta Y" && expectedType == TargetParameterType.Elevation) &&
+                         !(geometry == "Delta X on Surface" && expectedType == TargetParameterType.Offset))
                     issues.Add($"'{p.Id}' {field} with '{geometry}' (not confirmed by a SAC sample)");
             }
         }
@@ -1873,7 +1874,9 @@ public static partial class PktWriter
                         Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"DeltaX4\">{act.Args[0]}</InArgument>");
                         string pointSurfaceTarget = plan.Targets.First(target => string.Equals(target.Name, p.SurfaceTarget, StringComparison.OrdinalIgnoreCase)).Name;
                         Line(6, $"<InArgument x:TypeArguments=\"asw:SurfaceTarget\" x:Key=\"SurfaceTarget4\">[{pointSurfaceTarget}]</InArgument>");
-                        Line(6, "<x:Null x:Key=\"OffsetTarget4\" />");
+                        string? dxTarget = IsSet(p.OffsetTarget) ? plan.Targets.First(t => string.Equals(t.Name, p.OffsetTarget, StringComparison.OrdinalIgnoreCase)).Name : null;
+                        Line(6, dxTarget == null ? "<x:Null x:Key=\"OffsetTarget4\" />"
+                            : $"<InArgument x:TypeArguments=\"asw:OffsetTarget\" x:Key=\"OffsetTarget4\">[{dxTarget}]</InArgument>");
                     }
                     else if (geometry == "Slope to Surface")
                     {

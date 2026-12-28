@@ -18,7 +18,7 @@ namespace Subassembly_Editor.Vm
             "Location", "FlowInPoint", "FlowOutPoint", "FlowNoPoint", "IsSelected", "IsExpanded",
             "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
             "Summary", "Points", "ReferencePoints", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets",
-            "ElevationTargets",
+            "ElevationTargets", "SurfaceTargets",
         ];
 
         // wait until the changes stop, then run and draw once
