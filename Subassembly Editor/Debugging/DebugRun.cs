@@ -160,6 +160,7 @@ namespace Subassembly_Editor.Debugging
                     ReferencePoint = p.UsesAngle && p.ReferencePoint != PointNodeVm.NoReference ? NotOrigin(p.ReferencePoint) : null,
                     DestinationPoint = p.UsesInterpolate ? NotOrigin(p.DestinationPoint) : null,
                     ReverseAngleReference = p.ReverseAngle,
+                    ReverseSlopeDirection = p.UsesReverseSlope && p.ReverseSlope,
                     InterpolateParameter = p.InterpolateParameter,
                     // only the fields this type uses: a Slope that is not null changes the type
                     Dx = p.UsesDx ? Value(p.DxPin, p.Dx) : "0",

@@ -103,7 +103,7 @@ namespace Subassembly_Editor.Nodes.Vm
         private string _from = "Origin";
         private string _referencePoint = NoReference;
         private string _destinationPoint = "Origin";
-        private bool _reverseAngle;
+        private bool _reverseAngle, _reverseSlope;
         private string _dx = "3", _dy = "0", _angle = "45", _distance = "2.5",
                        _slope = "-2%", _interpolate = "0.5", _code = "Crown", _linkCode = "Top";
         private bool _addLink = true;
@@ -141,6 +141,7 @@ namespace Subassembly_Editor.Nodes.Vm
         [Formula] public string Slope { get => _slope; set { SetProperty(ref _slope, value); OnPropertyChanged(nameof(Summary)); } }
         [Formula] public string InterpolateParameter { get => _interpolate; set => SetProperty(ref _interpolate, value); }
         public bool ReverseAngle { get => _reverseAngle; set => SetProperty(ref _reverseAngle, value); }
+        public bool ReverseSlope { get => _reverseSlope; set => SetProperty(ref _reverseSlope, value); }
         [CodeList] public string Code { get => _code; set => SetProperty(ref _code, value); }
         // what the user wants; it is kept (and saved) even while a link is not possible
         public bool AddLink { get => _addLink; set { SetProperty(ref _addLink, value); RefreshLink(); } }
@@ -162,6 +163,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool UsesAngle => Type.StartsWith("Angle");
         public bool UsesDistance => Type == "Angle and Distance";
         public bool UsesSlope => Type.StartsWith("Slope");
+        public bool UsesReverseSlope => Type == "Slope to Surface";
         public bool UsesInterpolate => Type == "Interpolate Point";
         public bool UsesDx => Type is "Delta X and Delta Y" or "Angle and Delta X" or "Delta X on Surface"
                                    or "Slope and Delta X" or "Slope to Surface";

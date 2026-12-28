@@ -42,6 +42,8 @@
                       >
                 <TextBox Text="{Binding Slope, UpdateSourceTrigger=PropertyChanged}"/>
             </c:PinRow>
+            <CheckBox Content="Reverse slope direction" IsChecked="{Binding ReverseSlope}"
+                      Visibility="{Binding UsesReverseSlope, Converter={StaticResource Show}}"/>
             <c:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}"
                       Pin="{Binding DistancePin}"
                       IsConnected="{Binding DistancePin.IsConnected}"
