@@ -1,4 +1,5 @@
-﻿using Subassembly_Editor.Debugging;
+﻿using SEdit.Core;
+using Subassembly_Editor.Debugging;
 using Subassembly_Editor.Preview;
 
 namespace Subassembly_Editor.Vm
@@ -35,6 +36,15 @@ namespace Subassembly_Editor.Vm
             UpdatePreview();
         }
 
+        // the surface targets that are switched on, at the same height the run uses
+        private List<PreviewSurface> Surfaces()
+        {
+            var baseline = Baseline();
+            return [.. TargetParameters.Models
+                .Where(t => t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
+                .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value)))];
+        }
+
         // Core gives the Origin an empty name
         private static string Named(string point) => point.Length == 0 ? "Origin" : point;
 
@@ -69,7 +79,31 @@ namespace Subassembly_Editor.Vm
                 if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
                     links.Add(new(from, to, link.Code, from.IsBuilt && to.IsBuilt));
 
-            Scene = new([.. points.Values], links);
+            //Scene = new([.. points.Values], links) { Surfaces = Surfaces() };
+            Scene = PreviewScene.Empty with { Guides = Guides() };
+        }
+
+        // where the baseline and the targets are, measured from your origin
+        private List<PreviewGuide> Guides()
+        {
+            double offset = PreviewData.OriginOffset;
+            double height = PreviewData.Elevation + PreviewData.OriginHeight;
+
+            var guides = new List<PreviewGuide>();
+            if (offset != 0) guides.Add(new("Baseline", -offset, true, "#7C8CFF"));
+
+            foreach (var t in TargetParameters.Models.Where(t => t.IsEnabled))
+            {
+                string label = FormattableString.Invariant($"{t.Name} ({t.Value:0.###})");
+                guides.Add(t.Type switch
+                {
+                    TargetParameterType.Offset => new(label, t.Value - offset, true, "#E0B040"),
+                    TargetParameterType.Elevation => new(label, t.Value - height, false, "#E0B040"),
+                    //_ => new(label, t.Value - height, false, "#48C4AD")   // flat surface
+                    _ => new(label, t.Value - height, false, "#48C4AD", IsSurface: true)   // flat surface
+                });
+            }
+            return guides;
         }
     }
 }

@@ -2508,7 +2508,7 @@ public sealed class Executor
     {
         if (scope.Variables.TryGetValue(name, out double value)) return value;
         if (_constants.TryGetValue(name, out value)) return value;
-
+        if (name.Equals("SA.IsLayout", StringComparison.OrdinalIgnoreCase)) return _isLayoutMode ? 1 : 0;
         int dot = name.LastIndexOf('.');
         if (dot > 0)
         {

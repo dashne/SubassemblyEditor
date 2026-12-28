@@ -66,6 +66,11 @@ namespace Subassembly_Editor.Controls
 
             double left = scene.Points.Min(p => p.X), right = scene.Points.Max(p => p.X);
             double bottom = scene.Points.Min(p => p.Y), top = scene.Points.Max(p => p.Y);
+            foreach (var surface in scene.Surfaces)   // "frame all" shows the surfaces too
+            {
+                bottom = Math.Min(bottom, surface.Y);
+                top = Math.Max(top, surface.Y);
+            }
 
             _center = new Point((left + right) / 2, (bottom + top) / 2);
             double margin = 40;
@@ -85,6 +90,8 @@ namespace Subassembly_Editor.Controls
             var scene = Scene ?? PreviewScene.Empty;
             if (!_userMoved) Fit(scene);
             DrawGrid(dc, look);
+            DrawGuides(dc, scene, look);
+            DrawSurfaces(dc, scene, look);   // under the links and points
 
             var grey = Paint("#5C6473");
             foreach (var link in scene.Links)
@@ -110,6 +117,20 @@ namespace Subassembly_Editor.Controls
                 if (point.Name != "Origin")   // everybody knows where 0,0 is
                     Write(dc, point.Name, new Point(at.X, at.Y - look.PointSize - look.NameSize - 6),
                           color, look.NameSize);
+            }
+        }
+
+        // a surface goes across the whole view: a dashed earth-coloured line with its name
+        private void DrawSurfaces(DrawingContext dc, PreviewScene scene, PreviewLook look)
+        {
+            var color = Paint("#C08A52");
+            var pen = new Pen(color, 1.8) { DashStyle = new DashStyle([6, 3], 0) };
+
+            foreach (var surface in scene.Surfaces)
+            {
+                double y = ToScreen(0, surface.Y).Y;
+                dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
+                Write(dc, surface.Name, new Point(ActualWidth - 50, y - look.CodeSize - 6), color, look.CodeSize);
             }
         }
 
@@ -205,6 +226,42 @@ namespace Subassembly_Editor.Controls
         {
             _dragFrom = null;
             ClearValue(CursorProperty);
+        }
+
+        private void DrawGuides(DrawingContext dc, PreviewScene scene, PreviewLook look)
+        {
+            foreach (var guide in scene.Guides)
+            {
+                var brush = Paint(guide.Color);
+                var pen = new Pen(brush, 1.2) { DashStyle = DashStyles.Dash };
+
+                if (guide.IsSurface)
+                {
+                    // ground: a solid line with short strokes under it
+                    double ground = ToScreen(0, guide.Position).Y;
+                    dc.DrawLine(new Pen(brush, 3), new Point(0, ground), new Point(ActualWidth, ground));
+
+                    var hatch = new Pen(brush, 1);
+                    for (double x = 0; x < ActualWidth + 10; x += 14)
+                        dc.DrawLine(hatch, new Point(x, ground + 2), new Point(x - 9, ground + 11));
+
+                    Write(dc, guide.Label, new Point(ActualWidth - 80, ground - look.NameSize - 8), brush, look.NameSize);
+                    continue;
+                }
+
+                if (guide.IsVertical)
+                {
+                    double x = ToScreen(guide.Position, 0).X;
+                    dc.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
+                    Write(dc, guide.Label, new Point(x, 44), brush, look.NameSize);
+                }
+                else
+                {
+                    double y = ToScreen(0, guide.Position).Y;
+                    dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
+                    Write(dc, guide.Label, new Point(ActualWidth - 80, y - look.NameSize - 8), brush, look.NameSize);
+                }
+            }
         }
     }
 }
