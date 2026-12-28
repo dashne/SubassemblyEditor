@@ -166,8 +166,8 @@ namespace Subassembly_Editor.Debugging
                     Slope = p.UsesSlope ? Percent(Value(p.SlopePin, p.Slope)) : null,
                     Code = Value(p.CodePin, p.Code),
                     LinkCode = p.HasLink ? Value(p.LinkCodePin, p.LinkCode) : null,
-                    OffsetTarget = p.OffsetTarget == PointNodeVm.NoTarget ? null : p.OffsetTarget,
-                    ElevationTarget = p.ElevationTarget == PointNodeVm.NoTarget ? null : p.ElevationTarget,
+                    OffsetTarget = p.UsesOffsetTarget && p.OffsetTarget != PointNodeVm.NoTarget ? p.OffsetTarget : null,
+                    ElevationTarget = p.UsesElevationTarget && p.ElevationTarget != PointNodeVm.NoTarget ? p.ElevationTarget : null,
                 },
                 LinkNodeVm l => new LinkNode
                 {

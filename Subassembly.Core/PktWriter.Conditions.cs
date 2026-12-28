@@ -22,11 +22,29 @@ public static partial class PktWriter
 
         if (text.StartsWith('!'))
             return $"(Not {ConditionExpression(graph, text[1..], issues, nodeId)})";
-
+        // built-in True/False members are not compared with 0
+        int dot = text.IndexOf('.');
+        if (dot > 0 && IsTrueFalse(graph, text[..dot], text[(dot + 1)..]))
+            return text;
         // only a number: anything but 0 means True
         return $"(({Number(text)}) <> 0)";
 
         string Number(string part) => ArgBody(graph, part.Trim(), issues, nodeId, "Condition");
+    }
+
+    // the ONE list of built-in True/False members
+    private static bool IsTrueFalse(Graph graph, string owner, string member)
+    {
+        bool Same(string name) => string.Equals(name, owner, StringComparison.OrdinalIgnoreCase);
+
+        return member.ToLowerInvariant() switch
+        {
+            "islayout" => Same("SA"),
+            "isvalid" => graph.Targets.Any(Same)
+                         || graph.Nodes.OfType<PointNode>().Any(p => Same(p.Id))
+                         || graph.Nodes.OfType<LinkNode>().Any(l => Same(l.Id)),
+            _ => false
+        };
     }
 
     // where the sign is, ignoring everything inside brackets

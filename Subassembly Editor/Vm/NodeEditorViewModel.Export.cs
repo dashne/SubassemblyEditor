@@ -35,7 +35,7 @@ namespace Subassembly_Editor.Vm
                     + string.Join("\n", Problems.Where(p => p.IsError).Select(p => p.Message)));
 
             var (graph, nodes, error) = DebugRun.Build(start, Links,
-                [Parameter.CreateSide(Side.Value), .. Parameters.Models]);
+                [Parameter.CreateSide(Side.Value), .. Parameters.Models], TargetParameters.Models);
             if (graph == null) throw new InvalidOperationException(error);
 
             CheckLinkEnds(graph);

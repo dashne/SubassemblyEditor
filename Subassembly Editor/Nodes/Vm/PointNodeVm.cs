@@ -79,8 +79,8 @@ namespace Subassembly_Editor.Nodes.Vm
 
                 var problems = new List<string>();
                 if (missing.Count > 0) problems.Add($"Not before this node: {string.Join(", ", missing.Distinct())}");
-                if (!OffsetTargets.Contains(OffsetTarget)) problems.Add($"No offset target: {OffsetTarget}");
-                if (!ElevationTargets.Contains(ElevationTarget)) problems.Add($"No elevation target: {ElevationTarget}");
+                if (UsesOffsetTarget && !OffsetTargets.Contains(OffsetTarget)) problems.Add($"No offset target: {OffsetTarget}");
+                if (UsesElevationTarget && !ElevationTargets.Contains(ElevationTarget)) problems.Add($"No elevation target: {ElevationTarget}");
                 return string.Join("; ", problems);
             }
         }
@@ -159,6 +159,10 @@ namespace Subassembly_Editor.Nodes.Vm
                                    or "Slope and Delta X" or "Slope to Surface";
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y" or "Delta X on Surface"
                                    or "Slope and Delta Y";
+        public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Delta X on Surface"
+            or "Slope and Delta X" or "Slope and Delta Y";
+        public bool UsesElevationTarget => Type is "Angle and Delta Y"
+            or "Slope and Delta X" or "Slope and Delta Y";
         // wired field: show the wired value; otherwise the typed value
         private static string Shown(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
         public override string Summary
