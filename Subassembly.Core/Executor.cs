@@ -1642,6 +1642,19 @@ public sealed class Executor
 
     private static double Radians(double degrees) => degrees * Math.PI / 180;
 
+    // the direction of an angle point, in radians
+    private double Direction(PointNode node, Point from, Scope scope)
+    {
+        double angle = Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope));
+        if (node.ReverseAngleReference) angle += Math.PI;   // the opposite direction: X and Y both change sign
+
+        // with a reference point, the angle starts at the line From -> Reference
+        string? name = PointReference(node, "ReferencePoint", node.ReferencePoint, scope);
+        if (name == null) return angle;   // none: from the positive X direction
+        Point reference = Find(name, scope);
+        return Math.Atan2(reference.Y - from.Y, reference.X - from.X) + angle;
+    }
+
     private static double PositiveAngle(double angle)
     {
         double full = 2 * Math.PI;
@@ -1801,19 +1814,27 @@ public sealed class Executor
         {
             case "Angle and Delta X":
                 dx = EvaluateDx();
-                dy = Math.Tan(Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope))) * dx;
+                double across = Direction(node, from, scope);
+                if (Math.Abs(Math.Cos(across)) < 1e-9)   // 90 or 270 degrees: straight up or down
+                    throw new GraphException(node.Id, "the angle is vertical, so Delta X can never reach it");
+                // like Composer: only the SIZE of Delta X counts, the angle decides the quarter.
+                // A target already says where X is, so it is not changed.
+                if (targetX == null) dx = Math.Abs(dx) * Math.Sign(Math.Cos(across));
+                dy = Math.Tan(across) * dx;
                 break;
             case "Angle and Delta Y":
                 dy = EvaluateDy();
-                double tangent = Math.Tan(Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope)));
-                dx = Math.Abs(tangent) < double.Epsilon ? 0 : dy / tangent;
+                double upward = Direction(node, from, scope);
+                if (Math.Abs(Math.Sin(upward)) < 1e-9)   // 0 or 180 degrees: flat
+                    throw new GraphException(node.Id, "the angle is horizontal, so Delta Y can never reach it");
+                if (targetY == null) dy = Math.Abs(dy) * Math.Sign(Math.Sin(upward));
+                dx = dy / Math.Tan(upward);
                 break;
             case "Angle and Distance":
-                // Composer angles are in degrees
-                double angle = Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope));
+                double direction = Direction(node, from, scope);
                 double distance = EvalPointValue(node, "Distance", node.Distance ?? "0", scope);
-                dx = Math.Cos(angle) * distance;
-                dy = Math.Sin(angle) * distance;
+                dx = Math.Cos(direction) * distance;
+                dy = Math.Sin(direction) * distance;
                 break;
             case "Interpolate Point":
                 string? destinationName = PointReference(node, "DestinationPoint", node.DestinationPoint ?? node.ReferencePoint, scope);

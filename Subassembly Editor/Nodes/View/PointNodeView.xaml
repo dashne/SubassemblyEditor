@@ -22,7 +22,7 @@
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <c:PinRow Label="Reference" PinVisibility="Hidden" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
-                <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding ReferencePoint}"/>
+                <ComboBox ItemsSource="{Binding ReferencePoints}" SelectedItem="{Binding ReferencePoint}"/>
             </c:PinRow>
             <CheckBox Content="Reverse angle reference" IsChecked="{Binding ReverseAngle}"
                       Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"/>

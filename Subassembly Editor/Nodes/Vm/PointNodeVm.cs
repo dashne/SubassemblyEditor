@@ -62,11 +62,16 @@ namespace Subassembly_Editor.Nodes.Vm
 
                 // select the values again in the new lists
                 OnPropertyChanged(nameof(From));
+                OnPropertyChanged(nameof(ReferencePoints));
                 OnPropertyChanged(nameof(ReferencePoint));
                 OnPropertyChanged(nameof(DestinationPoint));
                 RefreshWarning();
             }
         }
+
+        // for the angle types: "None" + the points before this node (the Origin is not a point)
+        public const string NoReference = "None";
+        public IReadOnlyList<string> ReferencePoints => [NoReference, .. Points.Where(p => p != "Origin")];
 
         public string Warning
         {
@@ -74,7 +79,7 @@ namespace Subassembly_Editor.Nodes.Vm
             {
                 var missing = new List<string>();
                 if (!FromPin.IsConnected && !Points.Contains(From)) missing.Add(From);
-                if (UsesAngle && !Points.Contains(ReferencePoint)) missing.Add(ReferencePoint);
+                if (UsesAngle && !ReferencePoints.Contains(ReferencePoint)) missing.Add(ReferencePoint);
                 if (UsesInterpolate && !Points.Contains(DestinationPoint)) missing.Add(DestinationPoint);
 
                 var problems = new List<string>();
@@ -94,7 +99,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         private string _type = "Delta X and Delta Y";
         private string _from = "Origin";
-        private string _referencePoint = "Origin";
+        private string _referencePoint = NoReference;
         private string _destinationPoint = "Origin";
         private bool _reverseAngle;
         private string _dx = "3", _dy = "0", _angle = "45", _distance = "2.5",
@@ -119,7 +124,8 @@ namespace Subassembly_Editor.Nodes.Vm
         public string ReferencePoint
         {
             get => _referencePoint;
-            set { if (value is null) return; SetProperty(ref _referencePoint, value); RefreshWarning(); }
+            // older saved files say "Origin", which means the same as "None"
+            set { if (value is null) return; SetProperty(ref _referencePoint, value == "Origin" ? NoReference : value); RefreshWarning(); }
         }
         public string DestinationPoint
         {
@@ -161,7 +167,7 @@ namespace Subassembly_Editor.Nodes.Vm
                                    or "Slope and Delta Y";
         // only the types that Export can write (Composer sample needed for more)
         public bool UsesOffsetTarget => Type is "Angle and Delta X" or "Slope and Delta X";
-        public bool UsesElevationTarget => Type == "Slope and Delta X";
+        public bool UsesElevationTarget => Type is "Angle and Delta Y" or "Slope and Delta X";
         // wired field: show the wired value; otherwise the typed value
         private static string Shown(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
         public override string Summary

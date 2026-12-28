@@ -154,7 +154,7 @@ namespace Subassembly_Editor.Debugging
                     Next = Target(false),
                     GeometryType = p.Type,
                     From = NotOrigin(Value(p.FromPin, p.From)),
-                    ReferencePoint = p.UsesAngle ? NotOrigin(p.ReferencePoint) : null,
+                    ReferencePoint = p.UsesAngle && p.ReferencePoint != PointNodeVm.NoReference ? NotOrigin(p.ReferencePoint) : null,
                     DestinationPoint = p.UsesInterpolate ? NotOrigin(p.DestinationPoint) : null,
                     ReverseAngleReference = p.ReverseAngle,
                     InterpolateParameter = p.InterpolateParameter,
