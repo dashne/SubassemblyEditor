@@ -54,6 +54,8 @@
 
     <Grid>
         <c:PreviewCanvas x:Name="Drawing" Scene="{Binding Scene}" d:Scene="{x:Static p:PreviewScene.Sample}"
+                         MoveTargetCommand="{Binding MoveTargetCommand}"
+                         EndTargetDragCommand="{Binding EndTargetDragCommand}"
                          Look="{Binding PreviewSettings.Look}"/>
 
         <TextBlock Text="Preview" FontWeight="SemiBold" Margin="12,8" IsHitTestVisible="False"

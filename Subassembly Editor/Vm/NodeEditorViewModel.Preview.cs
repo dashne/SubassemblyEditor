@@ -1,6 +1,8 @@
 ﻿using SEdit.Core;
 using Subassembly_Editor.Debugging;
 using Subassembly_Editor.Preview;
+using System.Globalization;
+using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
 {
@@ -42,7 +44,7 @@ namespace Subassembly_Editor.Vm
             var baseline = Baseline();
             return [.. TargetParameters.Models
                 .Where(t => t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
-                .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value)))];
+                .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value)) { Target = t.Name })];
         }
 
         // Core gives the Origin an empty name
@@ -96,11 +98,46 @@ namespace Subassembly_Editor.Vm
              .Where(t => t.IsEnabled && t.Type != TargetParameterType.Surface))
             {
                 string label = FormattableString.Invariant($"{t.Name} ({t.Value:0.###})");
-                guides.Add(t.Type == TargetParameterType.Offset
-                    ? new(label, t.Value - offset, true, "#E0B040")
-                    : new(label, t.Value - height, false, "#E0B040"));
+                guides.Add((t.Type == TargetParameterType.Offset
+                        ? new PreviewGuide(label, t.Value - offset, true, "#E0B040")
+                        : new PreviewGuide(label, t.Value - height, false, "#E0B040")) with
+                            { Target = t.Name });
             }
             return guides;
         }
+
+        // the targets as they were when the drag started (null = not dragging)
+        private List<TargetParameter>? _beforeDrag;
+
+        // the reverse of Guides(): from the place in the preview back to the target value
+        public RelayCommand<TargetDrag> MoveTargetCommand => new(drag =>
+        {
+            if (TargetParameters.Items.FirstOrDefault(i => i.Name == drag.Target) is not { } row) return;
+
+            double shift = row.Type == TargetParameterType.Offset
+                ? PreviewData.OriginOffset
+                : PreviewData.Elevation + PreviewData.OriginHeight;
+            string value = Math.Round(drag.Position + shift, 3).ToString(CultureInfo.InvariantCulture);
+            if (value == row.ValueText) return;
+
+            _beforeDrag ??= _targets;
+            row.ValueText = value;
+
+            // draw now: the normal delayed preview would wait until the mouse stops
+            _previewRequest++;
+            Rerun();
+            UpdatePreview();
+        });
+
+        // the whole drag is ONE undo step
+        public RelayCommand EndTargetDragCommand => new(() =>
+        {
+            if (_beforeDrag is not { } before) return;
+            _beforeDrag = null;
+
+            var after = _targets;
+            if (!before.SequenceEqual(after))
+                _history.Add(redo: () => LoadTargets(after), undo: () => LoadTargets(before));
+        });
     }
 }

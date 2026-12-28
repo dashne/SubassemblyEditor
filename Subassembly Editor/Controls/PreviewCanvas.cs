@@ -34,6 +34,46 @@ namespace Subassembly_Editor.Controls
 
         public static readonly RoutedCommand FitCommand = new();
 
+        public static readonly DependencyProperty MoveTargetCommandProperty = DependencyProperty.Register(
+    nameof(MoveTargetCommand), typeof(ICommand), typeof(PreviewCanvas));
+
+        public ICommand? MoveTargetCommand
+        {
+            get => (ICommand?)GetValue(MoveTargetCommandProperty);
+            set => SetValue(MoveTargetCommandProperty, value);
+        }
+
+        public static readonly DependencyProperty EndTargetDragCommandProperty = DependencyProperty.Register(
+            nameof(EndTargetDragCommand), typeof(ICommand), typeof(PreviewCanvas));
+
+        public ICommand? EndTargetDragCommand
+        {
+            get => (ICommand?)GetValue(EndTargetDragCommandProperty);
+            set => SetValue(EndTargetDragCommandProperty, value);
+        }
+
+        // the line being dragged
+        private (string Target, bool IsVertical)? _grabbed;
+
+        // the draggable line within 6 pixels of the mouse
+        private (string Target, bool IsVertical)? LineAt(Point mouse)
+        {
+            var scene = Scene ?? PreviewScene.Empty;
+
+            foreach (var guide in scene.Guides.Where(g => g.Target.Length > 0))
+            {
+                double gap = guide.IsVertical
+                    ? mouse.X - ToScreen(guide.Position, 0).X
+                    : mouse.Y - ToScreen(0, guide.Position).Y;
+                if (Math.Abs(gap) <= 6) return (guide.Target, guide.IsVertical);
+            }
+
+            foreach (var surface in scene.Surfaces)
+                if (Math.Abs(mouse.Y - ToScreen(0, surface.Y).Y) <= 6) return (surface.Target, false);
+
+            return null;
+        }
+
         // the view: which world point is in the middle, and how many pixels one unit is
         private Point _center;
         private double _scale = 50;
@@ -204,17 +244,45 @@ namespace Subassembly_Editor.Controls
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
             if (e.ClickCount == 2) { FitAll(); return; }
-            _dragFrom = e.GetPosition(this);
+            var mouse = e.GetPosition(this);
+
+            // left button on a line drags the line; anything else pans
+            if (e.ChangedButton == MouseButton.Left && LineAt(mouse) is { } line)
+            {
+                _grabbed = line;
+                _userMoved = true;   // the view must not refit while the value changes
+                Cursor = line.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
+            }
+            else
+            {
+                _dragFrom = mouse;
+                Cursor = Cursors.ScrollAll;   // same pan cursor as the node editor
+            }
+
             CaptureMouse();
-            Cursor = Cursors.ScrollAll;   // same pan cursor as the node editor
             e.Handled = true;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            if (_dragFrom is not { } from) return;
-
             var now = e.GetPosition(this);
+
+            if (_grabbed is { } line)
+            {
+                // offset: only left/right; elevation and surface: only up/down
+                var world = ToWorld(now);
+                MoveTargetCommand?.Execute(new TargetDrag(line.Target, line.IsVertical ? world.X : world.Y));
+                return;
+            }
+
+            if (_dragFrom is not { } from)
+            {
+                // only hovering: show which lines can be dragged
+                if (LineAt(now) is { } over) Cursor = over.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
+                else ClearValue(CursorProperty);
+                return;
+            }
+
             _center -= new Vector((now.X - from.X) / _scale, -(now.Y - from.Y) / _scale);
             _dragFrom = now;
             _userMoved = true;
@@ -223,12 +291,13 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
-            _dragFrom = null;
-            ReleaseMouseCapture();
+            ReleaseMouseCapture();   // OnLostMouseCapture finishes the drag
         }
 
         protected override void OnLostMouseCapture(MouseEventArgs e)
         {
+            if (_grabbed != null) EndTargetDragCommand?.Execute(null);
+            _grabbed = null;
             _dragFrom = null;
             ClearValue(CursorProperty);
         }

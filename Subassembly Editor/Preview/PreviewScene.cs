@@ -5,10 +5,19 @@
     public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true);
 
     /// <summary>A target surface. For now it is flat, at height Y.</summary>
-    public sealed record PreviewSurface(string Name, double Y);
+    public sealed record PreviewSurface(string Name, double Y)
+    {
+        public string Target { get; init; } = "";   // the target that moves with this line
+    }
 
     /// <summary>A dashed line across the preview: the baseline or a target.</summary>
-    public sealed record PreviewGuide(string Label, double Position, bool IsVertical, string Color);
+    public sealed record PreviewGuide(string Label, double Position, bool IsVertical, string Color)
+    {
+        public string Target { get; init; } = "";   // empty = cannot be dragged (baseline)
+    }
+
+    /// <summary>A line is being dragged to a new place in the preview.</summary>
+    public sealed record TargetDrag(string Target, double Position);
 
     /// <summary>Everything the preview draws. A new scene replaces the old one.</summary>
     public sealed record PreviewScene(IReadOnlyList<PreviewPoint> Points, IReadOnlyList<PreviewLink> Links)

@@ -168,7 +168,7 @@ namespace Subassembly_Editor.Vm
                 var fields = _renamed;
                 _renamed = [];
 
-                if (!_replaying && !before.SequenceEqual(after))
+                if (!_replaying && _beforeDrag == null && !before.SequenceEqual(after))
                     _history.Add(
                         redo: () => { LoadTargets(after); foreach (var f in fields) f.Field.SetValue(f.Node, f.New); },
                         undo: () => { LoadTargets(before); foreach (var f in fields) f.Field.SetValue(f.Node, f.Old); });
