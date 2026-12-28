@@ -36,6 +36,7 @@ namespace Subassembly_Editor.Vm
 
             var (graph, nodes, error) = DebugRun.Build(start, Links,
                 [Parameter.CreateSide(Side.Value), .. Parameters.Models], TargetParameters.Models);
+
             if (graph == null) throw new InvalidOperationException(error);
 
             CheckLinkEnds(graph);
@@ -44,6 +45,8 @@ namespace Subassembly_Editor.Vm
 
             return PktWriter.Write(graph, toolName);
         }
+
+        
 
         // a Civil 3D link joins two POINTS, and the origin is not one
         private static void CheckLinkEnds(Graph graph)

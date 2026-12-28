@@ -46,70 +46,10 @@
                 </Grid.RowDefinitions>
                 <controls:SideTabs Grid.Row="2" DataContext="{Binding NodeEditor}"/>
                 <!--<GridSplitter Grid.Row="1" Background="#2C313B" Height="5" HorizontalAlignment="Stretch"/>-->
-                <StackPanel Margin="10 5 5 10" Grid.Row="0" DataContext="{Binding NodeEditor}">
-                    <TextBlock Text="Preview Data" Style="{StaticResource Title}"/>
-                    <TextBlock Text="Baseline" Foreground="#2DD4A7" Margin="0,8,0,4"/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Elevation" />
-                        <TextBox Grid.Column="1" Margin="0,0,8,0" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.Elevation, UpdateSourceTrigger=LostFocus}"/>
-                        <TextBlock Grid.Column="2" Text="Grade" />
-                        <TextBox Grid.Column="3" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.Grade, UpdateSourceTrigger=LostFocus}"/>
-                    </Grid>
-                    <DockPanel Margin="0,6,0,0">
-                        <TextBlock Text="Turn direction" />
-                        <Border Background="#252A34" CornerRadius="7" Padding="2">
-                            <UniformGrid Rows="1">
-                                <RadioButton Style="{StaticResource Segment}" Content="Left" ToolTip="Left curve"
-             IsChecked="{Binding PreviewData.IsTurnLeft}"/>
-                                <RadioButton Style="{StaticResource Segment}" Content="Straight" ToolTip="Not on a curve"
-             IsChecked="{Binding PreviewData.IsStraight}"/>
-                                <RadioButton Style="{StaticResource Segment}" Content="Right" ToolTip="Right curve"
-             IsChecked="{Binding PreviewData.IsTurnRight}"/>
-                            </UniformGrid>
-                        </Border>
-                    </DockPanel>
-                    <DockPanel Margin="0,6,0,0">
-                        <TextBlock Text="Station" />
-                        <TextBox behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.Station, UpdateSourceTrigger=LostFocus}"/>
-                    </DockPanel>
-                    <TextBlock Text="Region station range" Margin="0,6,0,2"/>
-                    <DockPanel>
-                        <TextBox DockPanel.Dock="Left" Width="56" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.RegionStart, UpdateSourceTrigger=LostFocus}"/>
-                        <TextBox DockPanel.Dock="Right" Width="56" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.RegionEnd, UpdateSourceTrigger=LostFocus}"/>
-                        <Slider Margin="6,0" VerticalAlignment="Center" IsMoveToPointEnabled="True"
-Minimum="{Binding PreviewData.RegionStart}" Maximum="{Binding PreviewData.RegionEnd}"
-Value="{Binding PreviewData.Station}"/>
-                    </DockPanel>
-                    <TextBlock Text="Origin from baseline" Foreground="#2DD4A7" Margin="0,10,0,4"/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="Offset" />
-                        <TextBox Grid.Column="1" Margin="0,0,8,0" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.OriginOffset, UpdateSourceTrigger=LostFocus}"/>
-                        <TextBlock Grid.Column="2" Text="Height" />
-                        <TextBox Grid.Column="3" behaviors:CommitOnEnter.IsOn="True"
- Text="{Binding PreviewData.OriginHeight, UpdateSourceTrigger=LostFocus}"/>
-                    </Grid>
-                </StackPanel>
+                <controls:PreviewDataPanel Grid.Row="0" DataContext="{Binding NodeEditor}"/>
 
             </Grid>
-            
+
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#2C313B"/>
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>

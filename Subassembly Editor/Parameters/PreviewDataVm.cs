@@ -7,7 +7,7 @@ namespace Subassembly_Editor.Parameters
     public class PreviewDataVm : ViewModelBase
     {
         /// <summary>What is written in the graph file. A new one holds the starting values.</summary>
-        public sealed record Saved(double Elevation = 100, string Grade = "-0.5%", double Station = 100,
+        public sealed record Saved(double Elevation = 0, string Grade = "-0.5%", double Station = 100,
             double RegionStart = 0, double RegionEnd = 200, int TurnDirection = 0,
             double OriginOffset = 0, double OriginHeight = 0);
 
