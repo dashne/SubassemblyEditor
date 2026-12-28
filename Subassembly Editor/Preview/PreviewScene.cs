@@ -8,8 +8,7 @@
     public sealed record PreviewSurface(string Name, double Y);
 
     /// <summary>A dashed line across the preview: the baseline or a target.</summary>
-    public sealed record PreviewGuide(string Label, double Position, bool IsVertical, string Color,
-                                  bool IsSurface = false);
+    public sealed record PreviewGuide(string Label, double Position, bool IsVertical, string Color);
 
     /// <summary>Everything the preview draws. A new scene replaces the old one.</summary>
     public sealed record PreviewScene(IReadOnlyList<PreviewPoint> Points, IReadOnlyList<PreviewLink> Links)

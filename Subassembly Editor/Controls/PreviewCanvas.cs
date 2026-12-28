@@ -233,21 +233,7 @@ namespace Subassembly_Editor.Controls
             foreach (var guide in scene.Guides)
             {
                 var brush = Paint(guide.Color);
-                var pen = new Pen(brush, 1.2) { DashStyle = DashStyles.Dash };
-
-                if (guide.IsSurface)
-                {
-                    // ground: a solid line with short strokes under it
-                    double ground = ToScreen(0, guide.Position).Y;
-                    dc.DrawLine(new Pen(brush, 3), new Point(0, ground), new Point(ActualWidth, ground));
-
-                    var hatch = new Pen(brush, 1);
-                    for (double x = 0; x < ActualWidth + 10; x += 14)
-                        dc.DrawLine(hatch, new Point(x, ground + 2), new Point(x - 9, ground + 11));
-
-                    Write(dc, guide.Label, new Point(ActualWidth - 80, ground - look.NameSize - 8), brush, look.NameSize);
-                    continue;
-                }
+                var pen = new Pen(brush, 1.2) { DashStyle = DashStyles.Dash };                
 
                 if (guide.IsVertical)
                 {

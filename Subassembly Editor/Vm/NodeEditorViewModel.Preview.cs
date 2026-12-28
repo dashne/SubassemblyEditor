@@ -79,8 +79,7 @@ namespace Subassembly_Editor.Vm
                 if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
                     links.Add(new(from, to, link.Code, from.IsBuilt && to.IsBuilt));
 
-            //Scene = new([.. points.Values], links) { Surfaces = Surfaces() };
-            Scene = PreviewScene.Empty with { Guides = Guides() };
+            Scene = new([.. points.Values], links) { Guides = Guides(), Surfaces = Surfaces() };
         }
 
         // where the baseline and the targets are, measured from your origin
@@ -92,16 +91,13 @@ namespace Subassembly_Editor.Vm
             var guides = new List<PreviewGuide>();
             if (offset != 0) guides.Add(new("Baseline", -offset, true, "#7C8CFF"));
 
-            foreach (var t in TargetParameters.Models.Where(t => t.IsEnabled))
+            foreach (var t in TargetParameters.Models
+             .Where(t => t.IsEnabled && t.Type != TargetParameterType.Surface))
             {
                 string label = FormattableString.Invariant($"{t.Name} ({t.Value:0.###})");
-                guides.Add(t.Type switch
-                {
-                    TargetParameterType.Offset => new(label, t.Value - offset, true, "#E0B040"),
-                    TargetParameterType.Elevation => new(label, t.Value - height, false, "#E0B040"),
-                    //_ => new(label, t.Value - height, false, "#48C4AD")   // flat surface
-                    _ => new(label, t.Value - height, false, "#48C4AD", IsSurface: true)   // flat surface
-                });
+                guides.Add(t.Type == TargetParameterType.Offset
+                    ? new(label, t.Value - offset, true, "#E0B040")
+                    : new(label, t.Value - height, false, "#E0B040"));
             }
             return guides;
         }
