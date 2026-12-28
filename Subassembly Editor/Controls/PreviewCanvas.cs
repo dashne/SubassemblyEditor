@@ -10,7 +10,7 @@ using System.Windows.Media;
 namespace Subassembly_Editor.Controls
 {
     /// <summary>Draws a PreviewScene. Wheel = zoom, drag = pan, double-click = fit all.
-    /// Targets: drag a line or a surface point, Ctrl+click a surface = add a point, Delete = remove it.
+    /// Targets: drag a line or a surface point. In surface edit mode: Ctrl+click = add a point, Delete = remove it.
     /// It draws itself (no child controls), so it stays fast with many points.</summary>
     public class PreviewCanvas : FrameworkElement
     {
@@ -192,8 +192,8 @@ namespace Subassembly_Editor.Controls
         private (string Target, Guid Id)? PointAt(Point mouse)
         {
             foreach (var surface in (Scene ?? PreviewScene.Empty).Surfaces.Where(s => s.Target == EditingSurface))
-            foreach (var v in surface.Vertices)
-                if ((ToScreen(v.X, v.Y) - mouse).Length <= 8) return (surface.Target, v.Id);
+                foreach (var v in surface.Vertices)
+                    if ((ToScreen(v.X, v.Y) - mouse).Length <= 8) return (surface.Target, v.Id);
             return null;
         }
 
@@ -404,15 +404,18 @@ namespace Subassembly_Editor.Controls
         {
             Focus();   // for the Delete key
             bool left = e.ChangedButton == MouseButton.Left;
-            if (e.ClickCount == 2 && !(IsEditing && left)) { FitAll(); return; }
-
             var mouse = e.GetPosition(this);
+            bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
+            // in edit mode a fast second click on a point, or with Ctrl, is editing, not "fit all"
+            bool editClick = IsEditing && left && (ctrl || PointAt(mouse) != null);
+            if (e.ClickCount == 2 && !editClick) { FitAll(); return; }
+
             var world = ToWorld(mouse);
             _downAt = mouse;
             _moved = false;
             _selected = null;
 
-            if (left && IsEditing)
+            if (editClick)
             {
                 _userMoved = true;   // the view must not refit while values change
                 if (PointAt(mouse) is { } point) _point = _selected = point;
@@ -462,7 +465,12 @@ namespace Subassembly_Editor.Controls
             if (_dragFrom is not { } from)
             {
                 // only hovering: show what can be done here
-                if (IsEditing) Cursor = PointAt(now) != null ? Cursors.SizeAll : Cursors.Cross;
+                if (IsEditing)
+                {
+                    if (PointAt(now) != null) Cursor = Cursors.SizeAll;
+                    else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) Cursor = Cursors.Cross;
+                    else ClearValue(CursorProperty);
+                }
                 else if (LineAt(now) is { } over) Cursor = over.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
                 else ClearValue(CursorProperty);
                 return;
