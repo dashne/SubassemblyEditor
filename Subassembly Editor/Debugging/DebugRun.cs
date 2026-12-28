@@ -158,12 +158,13 @@ namespace Subassembly_Editor.Debugging
                     GeometryType = p.Type,
                     From = NotOrigin(Value(p.FromPin, p.From)),
                     ReferencePoint = p.UsesAngle && p.ReferencePoint != PointNodeVm.NoReference ? NotOrigin(p.ReferencePoint) : null,
-                    DestinationPoint = p.UsesInterpolate ? NotOrigin(p.DestinationPoint) : null,
+                    DestinationPoint = p.UsesInterpolate && p.DestinationPoint.Length > 0 ? p.DestinationPoint : null,
                     ReverseAngleReference = p.ReverseAngle,
                     ReverseSlopeDirection = p.UsesReverseSlope && p.ReverseSlope,
                     InterpolateParameter = p.InterpolateParameter,
                     // only the fields this type uses: a Slope that is not null changes the type
-                    Dx = p.UsesDx ? Value(p.DxPin, p.Dx) : "0",
+                    // Slope to Surface has no Delta X; the .pkt still needs a length for Composer's Layout mode
+                    Dx = p.UsesDx ? Value(p.DxPin, p.Dx) : p.Type == "Slope to Surface" ? "3" : "0",
                     Dy = p.UsesDy ? Value(p.DyPin, p.Dy) : "0",
                     Angle = p.UsesAngle ? Value(p.AnglePin, p.Angle) : null,
                     Distance = p.UsesDistance ? Value(p.DistancePin, p.Distance) : null,

@@ -22,7 +22,7 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 /// Out parameters, point/link/shape codes (literal or a String parameter), offset/elevation/surface targets,
 /// and confirmed point positioning modes.
 /// Not written: auxiliary mark points, curve point codes (not exposed by SAC's CreateCurve activity), control-flow loops, unconnected variable nodes,
-/// functions, superelevation, and unverified Layout Mode branching.
+/// superelevation, and unverified Layout Mode branching.
 /// </summary>
 public static partial class PktWriter
 {
@@ -1388,6 +1388,12 @@ public static partial class PktWriter
                     int start = i;
                     while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_')) i++;
                     string name = text[start..i];
+                    if (text.AsSpan(i).TrimStart().StartsWith("("))
+                    {
+                        // Compile (above) has already checked the name and the number of values
+                        sb.Append(VbFunction(name));
+                        continue;
+                    }
                     if (name is "true" or "false")
                     {
                         sb.Append(name == "true" ? "1" : "0");
@@ -1428,8 +1434,9 @@ public static partial class PktWriter
                         _ => p.Name
                     });
                 }
-                else if ("+-*/()".Contains(c)) { sb.Append(c); i++; }
-                else throw new FormatException($"'{c}' (only + - * / and brackets)");
+                else if ("+-*/(),".Contains(c)) { sb.Append(c); i++; }
+                else if (c == '%') { sb.Append(" Mod "); i++; }
+                else throw new FormatException($"'{c}' (not supported in the .pkt)");
             }
             return $"[{sb}]";
         }
@@ -1439,6 +1446,24 @@ public static partial class PktWriter
             return "0";
         }
     }
+
+    // our function names -> the .NET names that Visual Basic knows
+    private static string VbFunction(string name) => name switch
+    {
+        "abs" => "Math.Abs",
+        "sqrt" => "Math.Sqrt",
+        "round" => "Math.Round",
+        "floor" => "Math.Floor",
+        "ceil" => "Math.Ceiling",
+        "pow" => "Math.Pow",
+        "sin" => "Math.Sin",
+        "cos" => "Math.Cos",
+        "tan" => "Math.Tan",
+        "atan" => "Math.Atan",
+        "min" => "Math.Min",
+        "max" => "Math.Max",
+        _ => throw new FormatException($"'{name}' (unknown function)")
+    };
 
     // ---- ATC and EMD ----
 
@@ -1633,8 +1658,19 @@ public static partial class PktWriter
             .Replace("{{H2}}", (636 + extra).ToString(CultureInfo.InvariantCulture)));
 
         var acts = plan.Acts;
-        string Code(string text) => plan.Parameters.Any(p => string.Equals(p.Name, text, StringComparison.OrdinalIgnoreCase) && p.Type == ParamType.String)
-                     ? $"[{text}]" : SecurityElement.Escape(text);
+        bool IsText(string name) => plan.Parameters.Any(p => p.Type == ParamType.String && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        // one String parameter is a reference; a list holding one is joined: ["Top" & "," & code1]
+        string Code(string text)
+        {
+            if (IsText(text)) return $"[{text}]";
+
+            var items = text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (!items.Any(IsText)) return SecurityElement.Escape(text);
+
+            var parts = items.Select(item => IsText(item) ? item : $"\"{item.Replace("\"", "\"\"")}\"");
+            return SecurityElement.Escape($"[{string.Join(" & \",\" & ", parts)}]");
+        }
 
 
 

@@ -64,6 +64,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 OnPropertyChanged(nameof(From));
                 OnPropertyChanged(nameof(ReferencePoints));
                 OnPropertyChanged(nameof(ReferencePoint));
+                OnPropertyChanged(nameof(DestinationPoints));
                 OnPropertyChanged(nameof(DestinationPoint));
                 RefreshWarning();
             }
@@ -73,6 +74,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public const string NoReference = "None";
         public IReadOnlyList<string> ReferencePoints => [NoReference, .. Points.Where(p => p != "Origin")];
 
+        // for Interpolate Point: the points before this node (the Origin is not a point)
+        public IReadOnlyList<string> DestinationPoints => [.. Points.Where(p => p != "Origin")];
+
         public string Warning
         {
             get
@@ -80,10 +84,12 @@ namespace Subassembly_Editor.Nodes.Vm
                 var missing = new List<string>();
                 if (!FromPin.IsConnected && !Points.Contains(From)) missing.Add(From);
                 if (UsesAngle && !ReferencePoints.Contains(ReferencePoint)) missing.Add(ReferencePoint);
-                if (UsesInterpolate && !Points.Contains(DestinationPoint)) missing.Add(DestinationPoint);
+                if (UsesInterpolate && DestinationPoint.Length > 0 && !DestinationPoints.Contains(DestinationPoint))
+                    missing.Add(DestinationPoint);
 
                 var problems = new List<string>();
                 if (missing.Count > 0) problems.Add($"Not before this node: {string.Join(", ", missing.Distinct())}");
+                if (UsesInterpolate && DestinationPoint.Length == 0) problems.Add("Choose a To point");
                 if (UsesOffsetTarget && !OffsetTargets.Contains(OffsetTarget)) problems.Add($"No offset target: {OffsetTarget}");
                 if (UsesElevationTarget && !ElevationTargets.Contains(ElevationTarget)) problems.Add($"No elevation target: {ElevationTarget}");
                 if (UsesSurfaceTarget && SurfaceTarget == NoTarget) problems.Add("Choose a surface target");
@@ -102,7 +108,7 @@ namespace Subassembly_Editor.Nodes.Vm
         private string _type = "Delta X and Delta Y";
         private string _from = "Origin";
         private string _referencePoint = NoReference;
-        private string _destinationPoint = "Origin";
+        private string _destinationPoint = "";
         private bool _reverseAngle, _reverseSlope;
         private string _dx = "3", _dy = "0", _angle = "45", _distance = "2.5",
                        _slope = "-2%", _interpolate = "0.5", _code = "Crown", _linkCode = "Top";
@@ -132,7 +138,8 @@ namespace Subassembly_Editor.Nodes.Vm
         public string DestinationPoint
         {
             get => _destinationPoint;
-            set { if (value is null) return; SetProperty(ref _destinationPoint, value); RefreshWarning(); }
+            // older saved files may say "Origin", which is not a point
+            set { if (value is null) return; SetProperty(ref _destinationPoint, value == "Origin" ? "" : value); RefreshWarning(); }
         }
         [Formula] public string Dx { get => _dx; set { SetProperty(ref _dx, value); OnPropertyChanged(nameof(Summary)); } }
         [Formula] public string Dy { get => _dy; set { SetProperty(ref _dy, value); OnPropertyChanged(nameof(Summary)); } }
@@ -166,7 +173,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool UsesReverseSlope => Type == "Slope to Surface";
         public bool UsesInterpolate => Type == "Interpolate Point";
         public bool UsesDx => Type is "Delta X and Delta Y" or "Angle and Delta X" or "Delta X on Surface"
-                                   or "Slope and Delta X" or "Slope to Surface";
+                                   or "Slope and Delta X";
         public bool UsesDy => Type is "Delta X and Delta Y" or "Angle and Delta Y"
                                    or "Slope and Delta Y";
         // only the types that Export can write (Composer sample needed for more)

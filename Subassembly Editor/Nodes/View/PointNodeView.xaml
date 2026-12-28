@@ -27,7 +27,7 @@
             <CheckBox Content="Reverse angle reference" IsChecked="{Binding ReverseAngle}"
                       Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"/>
             <c:PinRow Label="To point" PinVisibility="Hidden" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
-                <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding DestinationPoint}"/>
+                <ComboBox ItemsSource="{Binding DestinationPoints}" SelectedItem="{Binding DestinationPoint}"/>
             </c:PinRow>
 
             <c:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"

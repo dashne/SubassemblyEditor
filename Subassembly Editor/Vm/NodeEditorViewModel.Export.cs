@@ -40,7 +40,6 @@ namespace Subassembly_Editor.Vm
             if (graph == null) throw new InvalidOperationException(error);
 
             CheckLinkEnds(graph);
-            CheckCodeLists(graph);
             leftOut = [.. Nodes.Where(n => n.HasFlow && !nodes.ContainsValue(n)).Select(n => n.Title)];
 
             return PktWriter.Write(graph, toolName);
@@ -70,28 +69,6 @@ namespace Subassembly_Editor.Vm
                 if (new[] { link.Start, link.End }.Any(end => end.Equals("Origin", StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException(
                         $"{link.Id}: a link cannot start or end at the Origin in Civil 3D. Make a point with Delta X 0 and Delta Y 0 and link to it.");
-        }
-
-        // The writer can use a String parameter only when it is the WHOLE code.
-        // In a list it would write the name as plain text, so we stop instead.
-        private static void CheckCodeLists(Graph graph)
-        {
-            var texts = graph.Parameters.Where(p => p.Type == ParamType.String)
-                .Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var node in graph.Nodes)
-            {
-                string?[] codes = node switch
-                {
-                    PointNode p => [p.Code, p.LinkCode],
-                    LinkNode l => [l.Code],
-                    _ => []
-                };
-                foreach (var code in codes)
-                    if (code != null && code.Contains(',') && code.Split(',').Any(item => texts.Contains(item.Trim())))
-                        throw new InvalidOperationException(
-                            $"{node.Id}: the code list \"{code}\" holds a parameter name. Export cannot write this yet; use the parameter alone.");
-            }
         }
     }
 }
