@@ -35,7 +35,7 @@ namespace Subassembly_Editor.Vm
                     + string.Join("\n", Problems.Where(p => p.IsError).Select(p => p.Message)));
 
             var (graph, nodes, error) = DebugRun.Build(start, Links,
-                [Parameter.CreateSide(Side.Value), .. Parameters.Models], TargetParameters.Models);
+                [Parameter.CreateSide(Side.Value), .. Parameters.Models], PreviewTargets());
 
             if (graph == null) throw new InvalidOperationException(error);
 
@@ -46,7 +46,22 @@ namespace Subassembly_Editor.Vm
             return PktWriter.Write(graph, toolName);
         }
 
-        
+
+
+        // The .pkt keeps the preview values of targets measured from the subassembly origin,
+        // but the Targets table keeps them from the corridor, so we convert a copy for the export.
+        private List<TargetParameter> PreviewTargets()
+        {
+            var baseline = Baseline();
+            double X(double offset) => Math.Round(baseline.XOf(offset), 3);
+            double Y(double elevation) => Math.Round(baseline.YOf(elevation), 3);
+
+            return [.. TargetParameters.Models.Select(t => t with
+            {
+                Value = t.Type == TargetParameterType.Offset ? X(t.Value) : Y(t.Value),
+                SurfaceVertices = t.SurfaceVertices?.Select(v => v with { X = X(v.X), Y = Y(v.Y) }).ToList()
+            })];
+        }
 
         // a Civil 3D link joins two POINTS, and the origin is not one
         private static void CheckLinkEnds(Graph graph)
