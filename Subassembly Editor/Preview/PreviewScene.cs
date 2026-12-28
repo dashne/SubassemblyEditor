@@ -4,11 +4,19 @@
 
     public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true);
 
-    /// <summary>A target surface. For now it is flat, at height Y.</summary>
+    
+    /// <summary>One point of a surface profile.</summary>
+    public sealed record PreviewVertex(Guid Id, double X, double Y);
+
+    /// <summary>A target surface: flat at height Y, or a profile when it has 2 points or more.</summary>
     public sealed record PreviewSurface(string Name, double Y)
     {
         public string Target { get; init; } = "";   // the target that moves with this line
+        public IReadOnlyList<PreviewVertex> Vertices { get; init; } = [];
     }
+
+    /// <summary>A surface point is added, moved or removed in the preview.</summary>
+    public sealed record SurfaceEdit(string Target, Guid Id, double X = 0, double Y = 0);
 
     /// <summary>A dashed line across the preview: the baseline or a target.</summary>
     public sealed record PreviewGuide(string Label, double Position, bool IsVertical, string Color)

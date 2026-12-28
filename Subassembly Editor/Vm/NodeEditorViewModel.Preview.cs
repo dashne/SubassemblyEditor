@@ -44,7 +44,12 @@ namespace Subassembly_Editor.Vm
             var baseline = Baseline();
             return [.. TargetParameters.Models
                 .Where(t => t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
-                .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value)) { Target = t.Name })];
+                .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value))
+                {
+                    Target = t.Name,
+                    Vertices = [.. (t.SurfaceVertices ?? []).Select(v =>
+                        new PreviewVertex(v.Id, v.X - PreviewData.OriginOffset, baseline.YOf(v.Y)))]
+                })];
         }
 
         // Core gives the Origin an empty name

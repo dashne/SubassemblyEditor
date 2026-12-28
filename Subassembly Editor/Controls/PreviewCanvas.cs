@@ -8,6 +8,7 @@ using System.Windows.Media;
 namespace Subassembly_Editor.Controls
 {
     /// <summary>Draws a PreviewScene. Wheel = zoom, drag = pan, double-click = fit all.
+    /// Targets: drag a line or a surface point, Ctrl+click a surface = add a point, Delete = remove it.
     /// It draws itself (no child controls), so it stays fast with many points.</summary>
     public class PreviewCanvas : FrameworkElement
     {
@@ -34,8 +35,14 @@ namespace Subassembly_Editor.Controls
 
         public static readonly RoutedCommand FitCommand = new();
 
-        public static readonly DependencyProperty MoveTargetCommandProperty = DependencyProperty.Register(
-    nameof(MoveTargetCommand), typeof(ICommand), typeof(PreviewCanvas));
+        private static DependencyProperty Command(string name) =>
+            DependencyProperty.Register(name, typeof(ICommand), typeof(PreviewCanvas));
+
+        public static readonly DependencyProperty MoveTargetCommandProperty = Command(nameof(MoveTargetCommand));
+        public static readonly DependencyProperty EndTargetDragCommandProperty = Command(nameof(EndTargetDragCommand));
+        public static readonly DependencyProperty AddVertexCommandProperty = Command(nameof(AddVertexCommand));
+        public static readonly DependencyProperty MoveVertexCommandProperty = Command(nameof(MoveVertexCommand));
+        public static readonly DependencyProperty RemoveVertexCommandProperty = Command(nameof(RemoveVertexCommand));
 
         public ICommand? MoveTargetCommand
         {
@@ -43,42 +50,43 @@ namespace Subassembly_Editor.Controls
             set => SetValue(MoveTargetCommandProperty, value);
         }
 
-        public static readonly DependencyProperty EndTargetDragCommandProperty = DependencyProperty.Register(
-            nameof(EndTargetDragCommand), typeof(ICommand), typeof(PreviewCanvas));
-
         public ICommand? EndTargetDragCommand
         {
             get => (ICommand?)GetValue(EndTargetDragCommandProperty);
             set => SetValue(EndTargetDragCommandProperty, value);
         }
 
-        // the line being dragged
-        private (string Target, bool IsVertical)? _grabbed;
-
-        // the draggable line within 6 pixels of the mouse
-        private (string Target, bool IsVertical)? LineAt(Point mouse)
+        public ICommand? AddVertexCommand
         {
-            var scene = Scene ?? PreviewScene.Empty;
+            get => (ICommand?)GetValue(AddVertexCommandProperty);
+            set => SetValue(AddVertexCommandProperty, value);
+        }
 
-            foreach (var guide in scene.Guides.Where(g => g.Target.Length > 0))
-            {
-                double gap = guide.IsVertical
-                    ? mouse.X - ToScreen(guide.Position, 0).X
-                    : mouse.Y - ToScreen(0, guide.Position).Y;
-                if (Math.Abs(gap) <= 6) return (guide.Target, guide.IsVertical);
-            }
+        public ICommand? MoveVertexCommand
+        {
+            get => (ICommand?)GetValue(MoveVertexCommandProperty);
+            set => SetValue(MoveVertexCommandProperty, value);
+        }
 
-            foreach (var surface in scene.Surfaces)
-                if (Math.Abs(mouse.Y - ToScreen(0, surface.Y).Y) <= 6) return (surface.Target, false);
-
-            return null;
+        public ICommand? RemoveVertexCommand
+        {
+            get => (ICommand?)GetValue(RemoveVertexCommandProperty);
+            set => SetValue(RemoveVertexCommandProperty, value);
         }
 
         // the view: which world point is in the middle, and how many pixels one unit is
         private Point _center;
         private double _scale = 50;
         private bool _userMoved;     // until you zoom or pan, the view follows the drawing
-        private Point? _dragFrom;
+        private Point? _dragFrom;    // panning
+
+        // dragging a target line or a surface point
+        private (string Target, bool IsVertical, bool IsSurface, double Position)? _line;
+        private (string Target, Guid Id)? _point;
+        private (string Target, Guid Id)? _selected;
+        private double _grabShift;   // from the mouse to the line's value
+        private Point _downAt;
+        private bool _moved;         // a click without moving changes nothing
 
         public PreviewCanvas()
         {
@@ -102,8 +110,10 @@ namespace Subassembly_Editor.Controls
 
         private void Fit(PreviewScene scene)
         {
-            var xs = scene.Points.Select(p => p.X).ToList();
-            var ys = scene.Points.Select(p => p.Y).Concat(scene.Surfaces.Select(s => s.Y)).ToList();
+            var vertices = scene.Surfaces.SelectMany(s => s.Vertices).ToList();
+            var xs = scene.Points.Select(p => p.X).Concat(vertices.Select(v => v.X)).ToList();
+            var ys = scene.Points.Select(p => p.Y).Concat(vertices.Select(v => v.Y))
+                                 .Concat(scene.Surfaces.Select(s => s.Y)).ToList();
             double smallest = 1;
 
             // no points yet: frame the origin and the targets
@@ -122,6 +132,64 @@ namespace Subassembly_Editor.Controls
             double sx = Math.Max(ActualWidth - 2 * margin, 10) / Math.Max(right - left, smallest);
             double sy = Math.Max(ActualHeight - 2 * margin, 10) / Math.Max(top - bottom, smallest);
             _scale = Math.Min(sx, sy);   // same scale in X and Y: true shape
+        }
+
+        // the surface on the screen; the ends continue with their slope, as the run does
+        private List<Point> ProfileOf(PreviewSurface surface)
+        {
+            if (surface.Vertices.Count < 2)
+            {
+                double y = ToScreen(0, surface.Y).Y;
+                return [new Point(0, y), new Point(ActualWidth, y)];
+            }
+
+            var points = surface.Vertices.Select(v => ToScreen(v.X, v.Y)).ToList();
+            if (points[0].X > 0) points.Insert(0, Extend(points[0], points[1], 0));
+            if (points[^1].X < ActualWidth) points.Add(Extend(points[^1], points[^2], ActualWidth));
+            return points;
+        }
+
+        private static Point Extend(Point end, Point next, double x) =>
+            Math.Abs(next.X - end.X) < 1e-6 ? end
+            : new Point(x, end.Y + (end.Y - next.Y) / (end.X - next.X) * (x - end.X));
+
+        private static double Distance(Point p, Point a, Point b)
+        {
+            var ab = b - a;
+            double t = ab.LengthSquared == 0 ? 0 : Math.Clamp(Vector.Multiply(p - a, ab) / ab.LengthSquared, 0, 1);
+            return (p - (a + ab * t)).Length;
+        }
+
+        // the surface point under the mouse
+        private (string Target, Guid Id)? PointAt(Point mouse)
+        {
+            foreach (var surface in (Scene ?? PreviewScene.Empty).Surfaces)
+                foreach (var v in surface.Vertices)
+                    if ((ToScreen(v.X, v.Y) - mouse).Length <= 8) return (surface.Target, v.Id);
+            return null;
+        }
+
+        // the draggable line within 6 pixels of the mouse
+        private (string Target, bool IsVertical, bool IsSurface, double Position)? LineAt(Point mouse)
+        {
+            var scene = Scene ?? PreviewScene.Empty;
+
+            foreach (var guide in scene.Guides.Where(g => g.Target.Length > 0))
+            {
+                double gap = guide.IsVertical
+                    ? mouse.X - ToScreen(guide.Position, 0).X
+                    : mouse.Y - ToScreen(0, guide.Position).Y;
+                if (Math.Abs(gap) <= 6) return (guide.Target, guide.IsVertical, false, guide.Position);
+            }
+
+            foreach (var surface in scene.Surfaces)
+            {
+                var points = ProfileOf(surface);
+                for (int i = 1; i < points.Count; i++)
+                    if (Distance(mouse, points[i - 1], points[i]) <= 6)
+                        return (surface.Target, false, true, surface.Y);
+            }
+            return null;
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -165,7 +233,7 @@ namespace Subassembly_Editor.Controls
             }
         }
 
-        // a surface goes across the whole view: a dashed earth-coloured line with its name
+        // a surface goes across the whole view: a dashed earth-coloured line with its points and name
         private void DrawSurfaces(DrawingContext dc, PreviewScene scene, PreviewLook look)
         {
             var color = Paint("#C08A52");
@@ -173,9 +241,43 @@ namespace Subassembly_Editor.Controls
 
             foreach (var surface in scene.Surfaces)
             {
-                double y = ToScreen(0, surface.Y).Y;
-                dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
-                Write(dc, surface.Name, new Point(ActualWidth - 50, y - look.CodeSize - 6), color, look.CodeSize);
+                var points = ProfileOf(surface);
+                for (int i = 1; i < points.Count; i++)
+                    dc.DrawLine(pen, points[i - 1], points[i]);
+
+                foreach (var v in surface.Vertices)
+                {
+                    bool chosen = _selected == (surface.Target, v.Id);
+                    double size = chosen ? 6 : 4.5;
+                    dc.DrawEllipse(chosen ? Brushes.White : color, new Pen(Brushes.White, 1.5), ToScreen(v.X, v.Y), size, size);
+                }
+
+                var label = surface.Vertices.Count < 2
+                    ? new Point(ActualWidth - 50, points[0].Y)
+                    : ToScreen(surface.Vertices[^1].X, surface.Vertices[^1].Y) + new Vector(40, 0);
+                Write(dc, surface.Name, new Point(label.X, label.Y - look.CodeSize - 8), color, look.CodeSize);
+            }
+        }
+
+        private void DrawGuides(DrawingContext dc, PreviewScene scene, PreviewLook look)
+        {
+            foreach (var guide in scene.Guides)
+            {
+                var brush = Paint(guide.Color);
+                var pen = new Pen(brush, 1.2) { DashStyle = DashStyles.Dash };
+
+                if (guide.IsVertical)
+                {
+                    double x = ToScreen(guide.Position, 0).X;
+                    dc.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
+                    Write(dc, guide.Label, new Point(x, 44), brush, look.NameSize);
+                }
+                else
+                {
+                    double y = ToScreen(0, guide.Position).Y;
+                    dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
+                    Write(dc, guide.Label, new Point(ActualWidth - 80, y - look.NameSize - 8), brush, look.NameSize);
+                }
             }
         }
 
@@ -243,15 +345,38 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
+            Focus();   // for the Delete key
             if (e.ClickCount == 2) { FitAll(); return; }
-            var mouse = e.GetPosition(this);
 
-            // left button on a line drags the line; anything else pans
-            if (e.ChangedButton == MouseButton.Left && LineAt(mouse) is { } line)
+            var mouse = e.GetPosition(this);
+            var world = ToWorld(mouse);
+            bool left = e.ChangedButton == MouseButton.Left;
+            _downAt = mouse;
+            _moved = false;
+            _selected = null;
+
+            if (left && PointAt(mouse) is { } point)
             {
-                _grabbed = line;
-                _userMoved = true;   // the view must not refit while the value changes
-                Cursor = line.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
+                _userMoved = true;   // the view must not refit while values change
+                _point = _selected = point;
+                Cursor = Cursors.SizeAll;
+            }
+            else if (left && LineAt(mouse) is { } line)
+            {
+                _userMoved = true;
+                if (line.IsSurface && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+                {
+                    var id = Guid.NewGuid();
+                    _point = _selected = (line.Target, id);
+                    AddVertexCommand?.Execute(new SurfaceEdit(line.Target, id, world.X, world.Y));
+                    Cursor = Cursors.SizeAll;
+                }
+                else
+                {
+                    _line = line;
+                    _grabShift = line.Position - (line.IsVertical ? world.X : world.Y);
+                    Cursor = line.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
+                }
             }
             else
             {
@@ -260,6 +385,7 @@ namespace Subassembly_Editor.Controls
             }
 
             CaptureMouse();
+            InvalidateVisual();
             e.Handled = true;
         }
 
@@ -267,18 +393,24 @@ namespace Subassembly_Editor.Controls
         {
             var now = e.GetPosition(this);
 
-            if (_grabbed is { } line)
+            if (_line != null || _point != null)
             {
-                // offset: only left/right; elevation and surface: only up/down
+                if (!_moved && (now - _downAt).Length < 3) return;
+                _moved = true;
                 var world = ToWorld(now);
-                MoveTargetCommand?.Execute(new TargetDrag(line.Target, line.IsVertical ? world.X : world.Y));
+
+                if (_point is { } point)
+                    MoveVertexCommand?.Execute(new SurfaceEdit(point.Target, point.Id, world.X, world.Y));
+                else if (_line is { } line)   // offset: left/right; elevation and surface: up/down
+                    MoveTargetCommand?.Execute(new TargetDrag(line.Target, (line.IsVertical ? world.X : world.Y) + _grabShift));
                 return;
             }
 
             if (_dragFrom is not { } from)
             {
-                // only hovering: show which lines can be dragged
-                if (LineAt(now) is { } over) Cursor = over.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
+                // only hovering: show what can be dragged
+                if (PointAt(now) != null) Cursor = Cursors.SizeAll;
+                else if (LineAt(now) is { } over) Cursor = over.IsVertical ? Cursors.SizeWE : Cursors.SizeNS;
                 else ClearValue(CursorProperty);
                 return;
             }
@@ -289,6 +421,18 @@ namespace Subassembly_Editor.Controls
             InvalidateVisual();
         }
 
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            if ((e.Key == Key.Delete || e.Key == Key.Back) && _selected is { } point && _point == null)
+            {
+                _selected = null;
+                RemoveVertexCommand?.Execute(new SurfaceEdit(point.Target, point.Id));
+                e.Handled = true;   // or the node editor deletes the selected nodes
+                return;
+            }
+            base.OnKeyDown(e);
+        }
+
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
             ReleaseMouseCapture();   // OnLostMouseCapture finishes the drag
@@ -296,32 +440,11 @@ namespace Subassembly_Editor.Controls
 
         protected override void OnLostMouseCapture(MouseEventArgs e)
         {
-            if (_grabbed != null) EndTargetDragCommand?.Execute(null);
-            _grabbed = null;
+            if (_line != null || _point != null) EndTargetDragCommand?.Execute(null);
+            _line = null;
+            _point = null;
             _dragFrom = null;
             ClearValue(CursorProperty);
-        }
-
-        private void DrawGuides(DrawingContext dc, PreviewScene scene, PreviewLook look)
-        {
-            foreach (var guide in scene.Guides)
-            {
-                var brush = Paint(guide.Color);
-                var pen = new Pen(brush, 1.2) { DashStyle = DashStyles.Dash };                
-
-                if (guide.IsVertical)
-                {
-                    double x = ToScreen(guide.Position, 0).X;
-                    dc.DrawLine(pen, new Point(x, 0), new Point(x, ActualHeight));
-                    Write(dc, guide.Label, new Point(x, 44), brush, look.NameSize);
-                }
-                else
-                {
-                    double y = ToScreen(0, guide.Position).Y;
-                    dc.DrawLine(pen, new Point(0, y), new Point(ActualWidth, y));
-                    Write(dc, guide.Label, new Point(ActualWidth - 80, y - look.NameSize - 8), brush, look.NameSize);
-                }
-            }
         }
     }
 }

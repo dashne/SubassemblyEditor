@@ -62,6 +62,7 @@ namespace Subassembly_Editor.Parameters
 
         public void Remove(TargetVm item) => RemoveRows([item]);
 
+        
         // the Delete key: all selected rows
         public RelayCommand<IReadOnlyList<object>> DeleteRowsCommand => new(rows => RemoveRows([.. rows.OfType<TargetVm>()]));
 
@@ -181,6 +182,8 @@ namespace Subassembly_Editor.Parameters
                 else OnPropertyChanged(nameof(ValueText));
             }
         }
+
+        public void SetVertices(List<SurfaceVertex>? vertices) => Change(t => t with { SurfaceVertices = vertices });
 
         public RelayCommand DeleteCommand => new(() => owner.Remove(this));
 

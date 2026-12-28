@@ -113,8 +113,10 @@ namespace Subassembly_Editor.Debugging
                 {
                     TargetParameterType.Offset => new Target(Offset: t.Value),
                     TargetParameterType.Elevation => new Target(Elevation: t.Value),
-                    // a flat sample surface at this elevation (Core wants it as Y, from the origin)
-                    _ => new Target(SurfaceElevation: baseline.YOf(t.Value))
+                    // Core wants X and Y from the origin
+                    _ => new Target(
+                        SurfaceVertices: t.SurfaceVertices?.Select(v => v with { X = baseline.XOf(v.X), Y = baseline.YOf(v.Y) }).ToList(),
+                        SurfaceElevation: baseline.YOf(t.Value))
                 },
                 StringComparer.OrdinalIgnoreCase);
 
