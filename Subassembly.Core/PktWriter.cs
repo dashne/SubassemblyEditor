@@ -833,7 +833,13 @@ public static partial class PktWriter
                                         issues.Add($"'{p.Id}' Reference point '{args[2]}' is not an earlier point");
                                     break;
                                 case "Angle and Distance":
-                                    issues.Add($"'{p.Id}' type '{geometry}' (needs a SAC sample)");
+                                    args.Add(PointArg(graph, p, "Angle", p.Angle ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    args.Add(PointArg(graph, p, "Distance", p.Distance ?? "0", byId, points, links, setValuesByNode, setValuesByVariable, issues));
+                                    // the third value is the reference point, "" when there is none
+                                    args.Add(GeometryReference(graph, p, "ReferencePoint", p.ReferencePoint,
+                                        expectPoint: true, nodes: byId, earlierPoints: points, earlierLinks: links, issues: issues) ?? "");
+                                    if (args[2].Length > 0 && !points.Contains(args[2]))
+                                        issues.Add($"'{p.Id}' Reference point '{args[2]}' is not an earlier point");
                                     break;
                                 case "Interpolate Point":
                                     args.Add(GeometryReference(graph, p, "DestinationPoint", p.DestinationPoint ?? p.ReferencePoint,
@@ -1858,6 +1864,15 @@ public static partial class PktWriter
                             : alongX ? $"<x:Null x:Key=\"{type}{n}\" />"
                             : $"<InArgument x:TypeArguments=\"asw:{type}\" x:Key=\"{type}{n}\" />");
                         Line(6, "</scg:Dictionary>");
+                    }
+                    else if (geometry == "Angle and Distance")
+                    {
+                        // as Composer writes it: 8, no dictionary and no targets
+                        string reference = act.Args[2].Length > 0 ? act.Args[2] : "None";
+                        Line(6, $"<InArgument x:TypeArguments=\"x:String\" x:Key=\"AngleReferencePoint8\">{reference}</InArgument>");
+                        Line(6, $"<InArgument x:TypeArguments=\"x:Boolean\" x:Key=\"ReverseAngleReference8\">{p.ReverseAngleReference}</InArgument>");
+                        Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"Angle8\">{act.Args[0]}</InArgument>");
+                        Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"Distance8\">{act.Args[1]}</InArgument>");
                     }
                     else if (geometry == "Interpolate Point")
                     {
