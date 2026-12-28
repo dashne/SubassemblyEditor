@@ -1646,7 +1646,9 @@ public sealed class Executor
     private double Direction(PointNode node, Point from, Scope scope)
     {
         double angle = Radians(EvalPointValue(node, "Angle", node.Angle ?? "0", scope));
-        if (node.ReverseAngleReference) angle += Math.PI;   // the opposite direction: X and Y both change sign
+
+        // Reverse: the opposite direction, so X and Y both change sign
+        if (node.ReverseAngleReference) angle += Math.PI;
 
         // with a reference point, the angle starts at the line From -> Reference
         string? name = PointReference(node, "ReferencePoint", node.ReferencePoint, scope);
@@ -1817,18 +1819,23 @@ public sealed class Executor
                 double across = Direction(node, from, scope);
                 if (Math.Abs(Math.Cos(across)) < 1e-9)   // 90 or 270 degrees: straight up or down
                     throw new GraphException(node.Id, "the angle is vertical, so Delta X can never reach it");
-                // like Composer: only the SIZE of Delta X counts, the angle decides the quarter.
-                // A target already says where X is, so it is not changed.
-                if (targetX == null) dx = Math.Abs(dx) * Math.Sign(Math.Cos(across));
-                dy = Math.Tan(across) * dx;
+                // like Composer: the angle gives the direction of X and Y. Delta X, or the offset
+                // target, gives only the size; its sign does not matter.
+                dx = targetX is double atX
+                    ? Math.Abs(atX) * Math.Sign(Math.Cos(across)) - from.X   // the point's X
+                    : Math.Abs(dx) * Math.Sign(Math.Cos(across));
+                dy = Math.Abs(Math.Tan(across) * dx) * Math.Sign(Math.Sin(across));
                 break;
             case "Angle and Delta Y":
                 dy = EvaluateDy();
                 double upward = Direction(node, from, scope);
                 if (Math.Abs(Math.Sin(upward)) < 1e-9)   // 0 or 180 degrees: flat
                     throw new GraphException(node.Id, "the angle is horizontal, so Delta Y can never reach it");
-                if (targetY == null) dy = Math.Abs(dy) * Math.Sign(Math.Sin(upward));
-                dx = dy / Math.Tan(upward);
+                // the same for Delta Y and the elevation target
+                dy = targetY is double atY
+                    ? Math.Abs(atY) * Math.Sign(Math.Sin(upward)) - from.Y   // the point's Y
+                    : Math.Abs(dy) * Math.Sign(Math.Sin(upward));
+                dx = Math.Abs(dy / Math.Tan(upward)) * Math.Sign(Math.Cos(upward));
                 break;
             case "Angle and Distance":
                 double direction = Direction(node, from, scope);
@@ -1878,8 +1885,8 @@ public sealed class Executor
                 dy = EvaluateDy();
                 break;
         }
-        if (targetX is double absoluteOffset) dx = absoluteOffset - from.X;
-        if (targetY is double absoluteElevation) dy = absoluteElevation - from.Y;
+        if (targetX is double absoluteOffset && geometry != "Angle and Delta X") dx = absoluteOffset - from.X;   // angle points choose their own direction
+        if (targetY is double absoluteElevation && geometry != "Angle and Delta Y") dy = absoluteElevation - from.Y;
         return (dx, dy, targetX.HasValue);
     }
 

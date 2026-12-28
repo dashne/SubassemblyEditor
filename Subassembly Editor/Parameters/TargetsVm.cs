@@ -156,10 +156,12 @@ namespace Subassembly_Editor.Parameters
     public class TargetVm(TargetsVm owner, TargetParameter model) : ViewModelBase
     {
         public TargetParameter Model { get; private set; } = model;
-        public IReadOnlyList<TargetParameterType> Types => Enum.GetValues<TargetParameterType>();
+        // ONE list, always the same object: a new list each time makes the ComboBox
+        // select again, which calls Type again, without end (stack overflow)
+        public IReadOnlyList<TargetParameterType> Types { get; } = Enum.GetValues<TargetParameterType>();
 
         public string Name { get => Model.Name; set => Change(t => t with { Name = value.Trim() }); }
-        public TargetParameterType Type { get => Model.Type; set => Change(t => t with { Type = value }); }
+        public TargetParameterType Type { get => Model.Type; set { if (value != Model.Type) Change(t => t with { Type = value }); } }
         public bool IsEnabled { get => Model.IsEnabled; set => Change(t => t with { IsEnabled = value }); }
 
         // empty, or the same as the name, means "use the name"
