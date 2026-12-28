@@ -1839,7 +1839,8 @@ public sealed class Executor
                 break;
             case "Angle and Distance":
                 double direction = Direction(node, from, scope);
-                double distance = EvalPointValue(node, "Distance", node.Distance ?? "0", scope);
+                // only the size counts; the angle (and Reverse) give the signs of X and Y
+                double distance = Math.Abs(EvalPointValue(node, "Distance", node.Distance ?? "0", scope));
                 dx = Math.Cos(direction) * distance;
                 dy = Math.Sin(direction) * distance;
                 break;
