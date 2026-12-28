@@ -66,7 +66,7 @@
         <Button Content="Exit editing" Command="{Binding FinishSurfaceEditCommand}"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Padding="14,6">
             <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Style TargetType="Button" BasedOn="{StaticResource FlatButton}">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsEditingSurface}" Value="False">
                             <Setter Property="Visibility" Value="Collapsed"/>

@@ -211,6 +211,7 @@ namespace Subassembly_Editor.Controls
         private void ShowMenu(Point mouse)
         {
             var menu = new ContextMenu { PlacementTarget = this, Placement = PlacementMode.MousePoint };
+            menu.SetResourceReference(StyleProperty, "DarkMenu");   // the look is in FlatControls.xaml
 
             if (IsEditing)
                 menu.Items.Add(new MenuItem { Header = "Finish editing", Command = FinishSurfaceEditCommand });
