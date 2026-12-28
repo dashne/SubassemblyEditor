@@ -2481,6 +2481,8 @@ public sealed class Executor
         if (dot > 0)
         {
             string owner = name[..dot], member = name[(dot + 1)..];
+            if (member == "IsValid" && _graph.Nodes.OfType<PointNode>().Any(p => string.Equals(p.Id, owner, StringComparison.OrdinalIgnoreCase)))
+                return scope.Points.TryGetValue(owner, out var made) && made.IsValid ? 1 : 0;
             if (_graph.Targets.Contains(owner))
             {
                 _targets.TryGetValue(owner, out var target);
