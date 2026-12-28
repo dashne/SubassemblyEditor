@@ -62,20 +62,25 @@ namespace Subassembly_Editor.Controls
 
         private void Fit(PreviewScene scene)
         {
-            if (scene.Points.Count == 0) { _center = default; _scale = 50; return; }
+            var xs = scene.Points.Select(p => p.X).ToList();
+            var ys = scene.Points.Select(p => p.Y).Concat(scene.Surfaces.Select(s => s.Y)).ToList();
+            double smallest = 1;
 
-            double left = scene.Points.Min(p => p.X), right = scene.Points.Max(p => p.X);
-            double bottom = scene.Points.Min(p => p.Y), top = scene.Points.Max(p => p.Y);
-            foreach (var surface in scene.Surfaces)   // "frame all" shows the surfaces too
+            // no points yet: frame the origin and the targets
+            if (scene.Points.Count == 0)
             {
-                bottom = Math.Min(bottom, surface.Y);
-                top = Math.Max(top, surface.Y);
+                xs.AddRange(scene.Guides.Where(g => g.IsVertical).Select(g => g.Position).Append(0));
+                ys.AddRange(scene.Guides.Where(g => !g.IsVertical).Select(g => g.Position).Append(0));
+                smallest = 10;   // do not zoom right into an empty drawing
             }
+
+            double left = xs.Min(), right = xs.Max();
+            double bottom = ys.Min(), top = ys.Max();
 
             _center = new Point((left + right) / 2, (bottom + top) / 2);
             double margin = 40;
-            double sx = Math.Max(ActualWidth - 2 * margin, 10) / Math.Max(right - left, 1);
-            double sy = Math.Max(ActualHeight - 2 * margin, 10) / Math.Max(top - bottom, 1);
+            double sx = Math.Max(ActualWidth - 2 * margin, 10) / Math.Max(right - left, smallest);
+            double sy = Math.Max(ActualHeight - 2 * margin, 10) / Math.Max(top - bottom, smallest);
             _scale = Math.Min(sx, sy);   // same scale in X and Y: true shape
         }
 

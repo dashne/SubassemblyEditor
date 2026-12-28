@@ -57,7 +57,8 @@ namespace Subassembly_Editor.Vm
             PreviewError = run == null ? "" : run.Error.Length > 0 ? run.Error : run.Issues;
             if (run?.Result is not { } result)
             {
-                Scene = PreviewScene.Empty;
+                // no points yet (or the run failed): the targets still show
+                Scene = PreviewScene.Empty with { Guides = Guides(), Surfaces = Surfaces() };
                 return;
             }
 
