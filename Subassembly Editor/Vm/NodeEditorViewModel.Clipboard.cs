@@ -19,7 +19,7 @@ namespace Subassembly_Editor.Vm
             DeleteSelectedCommand.Execute(null);
         });
 
-		public RelayCommand PasteCommand => new(() =>
+        public RelayCommand PasteCommand => new(() =>
         {
             if (_clipboard is not { } clip) return;
 
@@ -54,7 +54,7 @@ namespace Subassembly_Editor.Vm
                 undo: () => { foreach (var node in copy.Nodes) RemoveNode(node); });
         }
 
-		private void Copy()
+        private void Copy()
         {
             var selected = Nodes.Where(n => n.IsSelected).ToList();
             if (selected.Count > 0) _clipboard = Duplicate(selected, Links, DataLinks);
@@ -78,7 +78,8 @@ namespace Subassembly_Editor.Vm
         // two nodes can't have the same name
         private void Rename(List<NodeVm> copies)
         {
-            var newNames = new Dictionary<string, string>();   // "P2" -> "P5"
+            var points = new Dictionary<string, string>();   // "P2" -> "P5"
+            var links = new Dictionary<string, string>();    // "L2" -> "L5"
 
             foreach (var node in copies)
             {
@@ -86,23 +87,14 @@ namespace Subassembly_Editor.Vm
                 var prefix = node.Title.TrimEnd("0123456789".ToCharArray());
                 if (prefix == node.Title) continue;                     // "Math" has no number
 
-                var old = node.OutputText;
+                var (point, link) = (node.PointName, node.LinkName);
                 node.Title = NextTitle(prefix, copies);
-                if (node is PointNodeVm) newNames[old] = node.OutputText;
+                if (point.Length > 0) points[point] = node.PointName;
+                if (link.Length > 0) links[link] = node.LinkName;
             }
 
-            // copied points must use the new names of each other
-            foreach (var point in copies.OfType<PointNodeVm>())
-            {
-                if (newNames.TryGetValue(point.From, out var from)) point.From = from;
-                if (newNames.TryGetValue(point.ReferencePoint, out var reference)) point.ReferencePoint = reference;
-                if (newNames.TryGetValue(point.DestinationPoint, out var to)) point.DestinationPoint = to;
-            }
-            foreach (var link in copies.OfType<LinkNodeVm>())
-            {
-                if (newNames.TryGetValue(link.Start, out var start)) link.Start = start;
-                if (newNames.TryGetValue(link.End, out var end)) link.End = end;
-            }
+            // copied nodes must use the new names of each other
+            foreach (var node in copies) node.Rename(points, links);
         }
     }
 }

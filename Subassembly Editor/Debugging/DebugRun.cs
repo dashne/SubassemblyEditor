@@ -48,6 +48,7 @@ namespace Subassembly_Editor.Debugging
                     LinkNode l => $"{(l.Start.Length == 0 ? "Origin" : l.Start)} → {l.End}",
                     BranchNode { Then: null, Else: null } => "",
                     BranchNode b => next == b.Then ? "True" : "False",
+                    ShapeNode s => s.Links,
                     _ => ""
                 };
                 if (!failed && result.ExecutionIssues.FirstOrDefault(x => x.NodeId == id) is { } issue)
@@ -130,68 +131,14 @@ namespace Subassembly_Editor.Debugging
         public static string Describe(double x, double y, BaselineValues baseline) =>
             Invariant($"X {x:0.000}   Y {y:0.000}\nOffset {baseline.OffsetOf(x):0.000}   Elev {baseline.ElevationOf(y):0.000}");
 
-        // a wired field gives the wired expression, otherwise the typed text
-        private static string Value(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
-
-        // Civil 3D has no point named "Origin": for it, an empty field means the origin
-        private static string? NotOrigin(string point) =>
-            point.Equals("Origin", StringComparison.OrdinalIgnoreCase) ? null : point;
-
-        // "-2%" gives "-0.02"; in an expression "%" means remainder, so only a plain number is changed
-        private static string Percent(string text) =>
-            text.Trim() is [.. var number, '%']
-            && double.TryParse(number, CultureInfo.InvariantCulture, out double value)
-                ? Invariant($"{value / 100}")
-                : text;
-
+        // each node turns itself into a Core node (NodeVm.ToCore)
         private static Node Convert(NodeVm node, IReadOnlyCollection<LinkVm> links)
         {
             string? Target(bool isNo) =>
                 links.FirstOrDefault(l => l.From == node && l.IsNo == isNo) is { } wire ? Id(wire.To) : null;
 
-            return node switch
-            {
-                PointNodeVm p => new PointNode
-                {
-                    Id = Id(p),
-                    Next = Target(false),
-                    GeometryType = p.Type,
-                    From = NotOrigin(Value(p.FromPin, p.From)),
-                    ReferencePoint = p.UsesAngle && p.ReferencePoint != PointNodeVm.NoReference ? NotOrigin(p.ReferencePoint) : null,
-                    DestinationPoint = p.UsesInterpolate && p.DestinationPoint.Length > 0 ? p.DestinationPoint : null,
-                    ReverseAngleReference = p.ReverseAngle,
-                    ReverseSlopeDirection = p.UsesReverseSlope && p.ReverseSlope,
-                    InterpolateParameter = p.InterpolateParameter,
-                    // only the fields this type uses: a Slope that is not null changes the type
-                    // Slope to Surface has no Delta X; the .pkt still needs a length for Composer's Layout mode
-                    Dx = p.UsesDx ? Value(p.DxPin, p.Dx) : p.Type == "Slope to Surface" ? "3" : "0",
-                    Dy = p.UsesDy ? Value(p.DyPin, p.Dy) : "0",
-                    Angle = p.UsesAngle ? Value(p.AnglePin, p.Angle) : null,
-                    Distance = p.UsesDistance ? Value(p.DistancePin, p.Distance) : null,
-                    Slope = p.UsesSlope ? Percent(Value(p.SlopePin, p.Slope)) : null,
-                    Code = Value(p.CodePin, p.Code),
-                    LinkCode = p.HasLink ? Value(p.LinkCodePin, p.LinkCode) : null,
-                    OffsetTarget = p.UsesOffsetTarget && p.OffsetTarget != PointNodeVm.NoTarget ? p.OffsetTarget : null,
-                    ElevationTarget = p.UsesElevationTarget && p.ElevationTarget != PointNodeVm.NoTarget ? p.ElevationTarget : null,
-                    SurfaceTarget = p.UsesSurfaceTarget && p.SurfaceTarget != PointNodeVm.NoTarget ? p.SurfaceTarget : null,
-                },
-                LinkNodeVm l => new LinkNode
-                {
-                    Id = Id(l),
-                    Next = Target(false),
-                    Start = Value(l.StartPin, l.Start),
-                    End = Value(l.EndPin, l.End),
-                    Code = Value(l.CodePin, l.Code)
-                },
-                DecisionNodeVm d => new BranchNode
-                {
-                    Id = Id(d),
-                    Condition = Value(d.ConditionPin, d.Condition),
-                    Then = Target(false),
-                    Else = Target(true)
-                },
-                _ => throw new NotSupportedException($"{node.Title} cannot be debugged yet")
-            };
+            return node.ToCore(Target(false), Target(true))
+                   ?? throw new NotSupportedException($"{node.Title} cannot be debugged yet");
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace Subassembly_Editor.Nodes.Vm
+﻿using Core = SEdit.Core;
+
+namespace Subassembly_Editor.Nodes.Vm
 {
     public class DecisionNodeVm : NodeVm
     {
@@ -21,6 +23,14 @@
         }
 
         public override bool HasNoOutput => true;
+
+        public override Core.Node ToCore(string? next, string? nextNo) => new Core.BranchNode
+        {
+            Id = Id,
+            Condition = Value(ConditionPin, Condition),
+            Then = next,
+            Else = nextNo
+        };
         public override string Summary => ConditionPin.IsConnected ? ConditionPin.Source : Condition;
     }
 }

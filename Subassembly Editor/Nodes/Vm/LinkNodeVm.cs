@@ -1,3 +1,5 @@
+using Core = SEdit.Core;
+
 namespace Subassembly_Editor.Nodes.Vm
 {
     /// <summary>A line with a code between two points that already exist.</summary>
@@ -58,8 +60,28 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public override string Summary => $"{Shown(StartPin, Start)} → {Shown(EndPin, End)}";
         public override string OutputText => Title.Replace("Link ", "");
+        public override string LinkName => OutputText;
+        public override bool MakesLink => true;
 
-        public string Warning
+        public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) =>
+            Points = ["Origin", .. points];
+
+        public override void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links)
+        {
+            if (points.TryGetValue(Start, out var start)) Start = start;
+            if (points.TryGetValue(End, out var end)) End = end;
+        }
+
+        public override Core.Node ToCore(string? next, string? nextNo) => new Core.LinkNode
+        {
+            Id = Id,
+            Next = next,
+            Start = Value(StartPin, Start),
+            End = Value(EndPin, End),
+            Code = Value(CodePin, Code)
+        };
+
+        public override string Warning
         {
             get
             {
@@ -71,8 +93,6 @@ namespace Subassembly_Editor.Nodes.Vm
                 return Shown(StartPin, Start) == Shown(EndPin, End) ? "Choose two different points" : "";
             }
         }
-        public bool HasWarning => Warning.Length > 0;
-
         private void Refresh()
         {
             OnPropertyChanged(nameof(Summary));

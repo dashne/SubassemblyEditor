@@ -92,17 +92,9 @@ namespace Subassembly_Editor.Vm
 
         public RelayCommand<string> AddNodeCommand => new(kind =>
         {
-            NodeVm node = kind switch
-            {
-                "Point" => new PointNodeVm { Title = NextTitle("Point P") },
-                "Link" => new LinkNodeVm { Title = NextTitle("Link L") },
-                "Number" => new NumberNodeVm { Title = NextTitle("Number N") },
-                "Text" => new TextNodeVm { Title = NextTitle("Text T") },
-                "Property" => new PropertyNodeVm(),
-                "Method" => new MethodNodeVm(),
-                "Decision" => new DecisionNodeVm { Title = NextTitle("Decision D") },
-                _ => new MathNodeVm()
-            };
+            var type = NodeCatalog.All.First(k => k.Name == kind);
+            var node = type.Create();
+            if (type.Prefix.Length > 0) node.Title = NextTitle(type.Prefix);
             node.Location = MenuPoint;
 
             // select only the new node
@@ -294,7 +286,7 @@ namespace Subassembly_Editor.Vm
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
             ValidateData();
-            RefreshPoints();
+            RefreshLists();
         }
 
         public void DisconnectData(PinVm pin)
@@ -320,8 +312,11 @@ namespace Subassembly_Editor.Vm
 
             if (!ScreenOnly.Contains(e.PropertyName ?? "")) GraphChanged();   // run again and redraw
 
-            if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm { HasLink: false } point)
-                DisconnectData(point.LinkPin);
+            if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm point)
+            {
+                if (!point.HasLink) DisconnectData(point.LinkPin);
+                RefreshLists();   // a link appeared or disappeared
+            }
             // a new output type drops the wires that no longer fit
             if (sender is PropertyNodeVm property && e.PropertyName == nameof(PropertyNodeVm.Property))
                 foreach (var wire in DataLinks.Where(l => l.From == property.Output && !l.To.Accepts(l.From.Type)).ToList())
@@ -390,13 +385,17 @@ namespace Subassembly_Editor.Vm
             RefreshFlowPins();
         }
 
-        private void RefreshPoints()
+        // tell every node which points and links exist before it
+        private void RefreshLists()
         {
-            var points = Nodes.OfType<PointNodeVm>().ToList();
-            foreach (var node in points)
-                node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
-            foreach (var node in Nodes.OfType<LinkNodeVm>())
-                node.Points = ["Origin", .. points.Where(p => IsBefore(p, node)).Select(p => p.OutputText)];
+            var makers = Nodes.Where(n => n.PointName.Length > 0 || n.MakesLink).ToList();
+            foreach (var node in Nodes.Where(n => n.HasFlow).ToList())
+            {
+                var earlier = makers.Where(m => IsBefore(m, node)).ToList();
+                node.ShowEarlier(
+                    [.. earlier.Where(m => m.PointName.Length > 0).Select(m => m.PointName)],
+                    [.. earlier.Where(m => m.MakesLink).Select(m => m.LinkName)]);
+            }
         }
 
         // light up the wires of the pin under the mouse, fade the others

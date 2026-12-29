@@ -64,12 +64,7 @@ namespace Subassembly_Editor.Vm
             // 1. what the nodes themselves know, such as a missing point
             foreach (var node in Nodes)
             {
-                string warning = node switch
-                {
-                    PointNodeVm p => p.Warning,
-                    LinkNodeVm l => l.Warning,
-                    _ => ""
-                };
+                string warning = node.Warning;
                 if (warning.Length > 0) found.Add(new(node, $"{node.Title}: {warning}"));
             }
 

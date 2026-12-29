@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Core = SEdit.Core;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
@@ -77,7 +78,7 @@ namespace Subassembly_Editor.Nodes.Vm
         // for Interpolate Point: the points before this node (the Origin is not a point)
         public IReadOnlyList<string> DestinationPoints => [.. Points.Where(p => p != "Origin")];
 
-        public string Warning
+        public override string Warning
         {
             get
             {
@@ -97,7 +98,6 @@ namespace Subassembly_Editor.Nodes.Vm
                 return string.Join("; ", problems);
             }
         }
-        public bool HasWarning => Warning.Length > 0;
 
         private void RefreshWarning()
         {
@@ -199,9 +199,48 @@ namespace Subassembly_Editor.Nodes.Vm
             }
         }
         public override string OutputText => Title.Replace("Point ", "");
-        public override string TextFor(PinVm pin) => pin == LinkPin ? "L" + Title.Replace("Point P", "") : OutputText;
+        public override string PointName => OutputText;
+        public override string LinkName => "L" + Title.Replace("Point P", "");
+        public override bool MakesLink => HasLink;
+        public override string TextFor(PinVm pin) => pin == LinkPin ? LinkName : OutputText;
 
 
+
+        public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) =>
+            Points = ["Origin", .. points];
+
+        public override void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links)
+        {
+            if (points.TryGetValue(From, out var from)) From = from;
+            if (points.TryGetValue(ReferencePoint, out var reference)) ReferencePoint = reference;
+            if (points.TryGetValue(DestinationPoint, out var to)) DestinationPoint = to;
+        }
+
+        public override Core.Node ToCore(string? next, string? nextNo) => new Core.PointNode
+        {
+            Id = Id,
+            Next = next,
+            GeometryType = Type,
+            From = NotOrigin(Value(FromPin, From)),
+            ReferencePoint = UsesAngle && ReferencePoint != NoReference ? NotOrigin(ReferencePoint) : null,
+            DestinationPoint = UsesInterpolate && DestinationPoint.Length > 0 ? DestinationPoint : null,
+            ReverseAngleReference = ReverseAngle,
+            ReverseSlopeDirection = UsesReverseSlope && ReverseSlope,
+            InterpolateParameter = InterpolateParameter,
+            // only the fields this type uses: a Slope that is not null changes the type
+            // Slope to Surface has no Delta X; the .pkt still needs a length for Composer's Layout mode
+            Dx = UsesDx ? Value(DxPin, Dx) : Type == "Slope to Surface" ? "3" : "0",
+            Dy = UsesDy ? Value(DyPin, Dy) : "0",
+            Angle = UsesAngle ? Value(AnglePin, Angle) : null,
+            Distance = UsesDistance ? Value(DistancePin, Distance) : null,
+            Slope = UsesSlope ? Percent(Value(SlopePin, Slope)) : null,
+            Code = Value(CodePin, Code),
+            LinkCode = HasLink ? Value(LinkCodePin, LinkCode) : null,
+            LinkId = HasLink ? LinkName : null,   // without it Core names the link "P2", not "L2"
+            OffsetTarget = UsesOffsetTarget && OffsetTarget != NoTarget ? OffsetTarget : null,
+            ElevationTarget = UsesElevationTarget && ElevationTarget != NoTarget ? ElevationTarget : null,
+            SurfaceTarget = UsesSurfaceTarget && SurfaceTarget != NoTarget ? SurfaceTarget : null,
+        };
 
         public const string NoTarget = "(none)";
 

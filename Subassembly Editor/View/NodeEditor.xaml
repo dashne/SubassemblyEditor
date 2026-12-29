@@ -20,6 +20,9 @@
         <DataTemplate DataType="{x:Type vm:LinkNodeVm}">
             <view1:LinkNodeView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShapeNodeVm}">
+            <view1:ShapeNodeView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:NumberNodeVm}">
             <view1:NumberNodeView/>
         </DataTemplate>
