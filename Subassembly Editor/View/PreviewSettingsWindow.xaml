@@ -127,6 +127,29 @@
                     <TextBlock Text="Point size" Style="{StaticResource Name}"/>
                     <TextBox Text="{Binding PointSize}" behaviors:CommitOnEnter.IsOn="True"/>
                 </DockPanel>
+                <TextBlock Text="Shape colours" Style="{StaticResource Title}"/>
+                <ItemsControl ItemsSource="{Binding HatchColors}" Focusable="False"
+                              d:ItemsSource="{x:Static o:PreviewSettings.SampleColors}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}"
+                                           TextTrimming="CharacterEllipsis" Style="{StaticResource Name}"/>
+                                <Button Style="{StaticResource Swatch}" Background="{Binding Color}"
+                                        Command="{Binding PickCommand}"/>
+                                <Button DockPanel.Dock="Right" Content="&#x2715;" Command="{Binding RemoveCommand}"
+                                        IsEnabled="{Binding CanRemove}" ToolTip="Use the automatic colour"
+                                        Style="{StaticResource FlatButton}" Margin="6,0,0,0"/>
+                                <TextBox Text="{Binding Color}" behaviors:CommitOnEnter.IsOn="True"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Fill opacity (0-1)" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding HatchOpacity}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+
                 <TextBlock Text="Text" Style="{StaticResource Title}"/>
                 <DockPanel Style="{StaticResource Row}">
                     <TextBlock Text="Point name size" Style="{StaticResource Name}"/>

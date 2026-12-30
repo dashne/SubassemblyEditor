@@ -14,10 +14,10 @@
     <c:NodeCard BorderBrush="#4FC3F7">
         <StackPanel>
             <c:PinRow Label="Start" Pin="{Binding StartPin}" IsConnected="{Binding StartPin.IsConnected}">
-                <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding Start}"/>
+                <ComboBox ItemsSource="{Binding Ends}" SelectedItem="{Binding Start}"/>
             </c:PinRow>
             <c:PinRow Label="End" Pin="{Binding EndPin}" IsConnected="{Binding EndPin.IsConnected}">
-                <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding End}"/>
+                <ComboBox ItemsSource="{Binding Ends}" SelectedItem="{Binding End}"/>
             </c:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>

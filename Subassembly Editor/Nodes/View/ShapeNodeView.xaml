@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:c="clr-namespace:Subassembly_Editor.Controls"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
@@ -13,15 +15,12 @@
 
     <c:NodeCard BorderBrush="#9CCC65">
         <StackPanel>
-            <TextBlock Text="Links" Foreground="#AEB6C4" Margin="0,0,0,2"/>
-            <ItemsControl ItemsSource="{Binding LinkChoices}" d:ItemsSource="{x:Static vm:ShapeNodeVm.SampleChoices}"
-                          Focusable="False">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <TextBlock Text="{Binding ChosenText}" Foreground="#E6E9EF" TextWrapping="Wrap" Margin="0,0,0,4"/>
+            <Button Content="Add links..." Style="{StaticResource FlatButton}">
+                <b:Interaction.Behaviors>
+                    <behaviors:OpenShapeLinks/>
+                </b:Interaction.Behaviors>
+            </Button>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">

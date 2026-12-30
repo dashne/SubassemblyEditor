@@ -312,6 +312,9 @@ namespace Subassembly_Editor.Vm
 
             if (!ScreenOnly.Contains(e.PropertyName ?? "")) GraphChanged();   // run again and redraw
 
+            if (sender is ShapeNodeVm shape && e.PropertyName == nameof(ShapeNodeVm.Pick))
+                PickChanged(shape);
+
             if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm point)
             {
                 if (!point.HasLink) DisconnectData(point.LinkPin);

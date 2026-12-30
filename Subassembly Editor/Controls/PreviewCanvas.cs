@@ -82,6 +82,23 @@ namespace Subassembly_Editor.Controls
             nameof(EditingSurface), typeof(string), typeof(PreviewCanvas),
             new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsRender));
 
+        public static readonly DependencyProperty PickCommandProperty = Command(nameof(PickCommand));
+        public static readonly DependencyProperty FinishPickCommandProperty = Command(nameof(FinishPickCommand));
+
+        public ICommand? PickCommand
+        {
+            get => (ICommand?)GetValue(PickCommandProperty);
+            set => SetValue(PickCommandProperty, value);
+        }
+
+        public ICommand? FinishPickCommand
+        {
+            get => (ICommand?)GetValue(FinishPickCommandProperty);
+            set => SetValue(FinishPickCommandProperty, value);
+        }
+
+        private PickMode Picking => Scene?.Pick ?? PickMode.None;
+
         public ICommand? EditSurfaceCommand
         {
             get => (ICommand?)GetValue(EditSurfaceCommandProperty);
@@ -226,6 +243,37 @@ namespace Subassembly_Editor.Controls
             if (menu.Items.Count > 0) menu.IsOpen = true;
         }
 
+        // the link within 6 pixels of the mouse ("" = none)
+        private string LinkAt(Point mouse) => (Scene ?? PreviewScene.Empty).Links
+            .Select(l => (l.Name, Gap: Distance(mouse, ToScreen(l.Start.X, l.Start.Y), ToScreen(l.End.X, l.End.Y))))
+            .Where(x => x.Gap <= 6).OrderBy(x => x.Gap).Select(x => x.Name).FirstOrDefault() ?? "";
+
+        // shapes: a solid, see-through fill in the colour of the code; an inner loop makes a hole
+        private void DrawShapes(DrawingContext dc, PreviewScene scene, PreviewLook look)
+        {
+            foreach (var shape in scene.Shapes)
+            {
+                var area = new StreamGeometry { FillRule = FillRule.EvenOdd };
+                using (var draw = area.Open())
+                    foreach (var loop in shape.Loops)
+                    {
+                        draw.BeginFigure(ToScreen(loop[0].X, loop[0].Y), isFilled: true, isClosed: true);
+                        draw.PolyLineTo([.. loop.Skip(1).Select(p => ToScreen(p.X, p.Y))], isStroked: false, isSmoothJoin: false);
+                    }
+
+                dc.PushOpacity(shape.IsBuilt ? look.HatchOpacity : look.HatchOpacity / 3);
+                dc.DrawGeometry(Paint(look.HatchColor(shape.Code)), null, area);
+                dc.Pop();
+
+                if (shape.Code.Length > 0)
+                {
+                    var middle = area.Bounds;
+                    Write(dc, shape.Code, new Point(middle.X + middle.Width / 2, middle.Y + middle.Height / 2 - look.CodeSize / 2),
+                          Paint(look.PointColor), look.CodeSize);
+                }
+            }
+        }
+
         // the draggable line within 6 pixels of the mouse
         private (string Target, bool IsVertical, bool IsSurface, double Position)? LineAt(Point mouse)
         {
@@ -262,6 +310,7 @@ namespace Subassembly_Editor.Controls
             DrawGrid(dc, look);
             DrawGuides(dc, scene, look);
             DrawSurfaces(dc, scene, look);   // under the links and points
+            DrawShapes(dc, scene, look);
 
             var grey = Paint("#5C6473");
             foreach (var link in scene.Links)
@@ -271,6 +320,7 @@ namespace Subassembly_Editor.Controls
                     : new Pen(grey, 1.5) { DashStyle = DashStyles.Dash };
                 var a = ToScreen(link.Start.X, link.Start.Y);
                 var b = ToScreen(link.End.X, link.End.Y);
+                if (link.IsChosen) pen = new Pen(Paint("#FFD24A"), look.LinkWidth + 2);
                 dc.DrawLine(pen, a, b);
 
                 if (link.Code.Length > 0 && (a - b).Length > 50)
@@ -409,7 +459,7 @@ namespace Subassembly_Editor.Controls
             bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
             // in edit mode a fast second click on a point, or with Ctrl, is editing, not "fit all"
             bool editClick = IsEditing && left && (ctrl || PointAt(mouse) != null);
-            if (e.ClickCount == 2 && !editClick) { FitAll(); return; }
+            if (e.ClickCount == 2 && !editClick && Picking == PickMode.None) { FitAll(); return; }
 
             var world = ToWorld(mouse);
             _downAt = mouse;
@@ -428,7 +478,7 @@ namespace Subassembly_Editor.Controls
                 }
                 Cursor = Cursors.SizeAll;
             }
-            else if (left && LineAt(mouse) is { } line)
+            else if (left && Picking == PickMode.None && LineAt(mouse) is { } line)
             {
                 _userMoved = true;
                 _line = line;
@@ -466,7 +516,13 @@ namespace Subassembly_Editor.Controls
             if (_dragFrom is not { } from)
             {
                 // only hovering: show what can be done here
-                if (IsEditing)
+                if (Picking == PickMode.Area) Cursor = Cursors.Cross;
+                else if (Picking == PickMode.Links)
+                {
+                    if (LinkAt(now).Length > 0) Cursor = Cursors.Hand;
+                    else ClearValue(CursorProperty);
+                }
+                else if (IsEditing)
                 {
                     if (PointAt(now) != null) Cursor = Cursors.SizeAll;
                     else if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) Cursor = Cursors.Cross;
@@ -476,6 +532,8 @@ namespace Subassembly_Editor.Controls
                 else ClearValue(CursorProperty);
                 return;
             }
+
+            if (Picking != PickMode.None && (now - _downAt).Length < 3) return;   // still a click, not a pan
 
             _center -= new Vector((now.X - from.X) / _scale, -(now.Y - from.Y) / _scale);
             _dragFrom = now;
@@ -492,6 +550,12 @@ namespace Subassembly_Editor.Controls
                 e.Handled = true;   // or the node editor deletes the selected nodes
                 return;
             }
+            if (Picking != PickMode.None && e.Key == Key.Escape)
+            {
+                FinishPickCommand?.Execute(null);
+                e.Handled = true;
+                return;
+            }
             base.OnKeyDown(e);
         }
 
@@ -501,6 +565,13 @@ namespace Subassembly_Editor.Controls
             bool rightClick = e.ChangedButton == MouseButton.Right && (mouse - _downAt).Length < 3;
 
             ReleaseMouseCapture();   // OnLostMouseCapture finishes the drag
+
+            // a click (not a pan) while picking
+            if (e.ChangedButton == MouseButton.Left && Picking != PickMode.None && (mouse - _downAt).Length < 3)
+            {
+                var world = ToWorld(mouse);
+                PickCommand?.Execute(new PreviewPick(world.X, world.Y, LinkAt(mouse)));
+            }
             if (rightClick) ShowMenu(mouse);   // a right drag still pans
             e.Handled = true;
         }

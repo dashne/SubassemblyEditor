@@ -1,5 +1,6 @@
 ﻿using WPFLib.Common;
 using Core = SEdit.Core;
+using Subassembly_Editor.Preview;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
@@ -48,6 +49,45 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public IReadOnlyList<LinkChoiceVm> LinkChoices => _choices;
 
+        // the links this shape may use
+        public IReadOnlyList<string> Earlier => _earlier;
+
+        public string ChosenText => Chosen.Length == 0 ? "No links yet" : string.Join(", ", Chosen);
+
+        public RelayCommand SelectAllCommand => new(() => Links = string.Join(",", _earlier));
+        public RelayCommand ClearAllCommand => new(() => Links = "");
+
+        // ---- picking in the preview ----
+        private PickMode _pick;
+        private string _pickMessage = "";
+
+        public PickMode Pick
+        {
+            get => _pick;
+            private set
+            {
+                SetProperty(ref _pick, value);
+                OnPropertyChanged(nameof(IsPickingArea));
+                OnPropertyChanged(nameof(IsPickingLinks));
+            }
+        }
+        public bool IsPickingArea => Pick == PickMode.Area;
+        public bool IsPickingLinks => Pick == PickMode.Links;
+
+        // what happened at the last click
+        public string PickMessage { get => _pickMessage; private set => SetProperty(ref _pickMessage, value); }
+        public void Report(string message) => PickMessage = message;
+
+        public RelayCommand PickAreaCommand => new(() => StartPick(PickMode.Area, "Click inside a closed area"));
+        public RelayCommand PickLinksCommand => new(() => StartPick(PickMode.Links, "Click a link to add or remove it"));
+        public RelayCommand DonePickingCommand => new(() => StartPick(PickMode.None, ""));
+
+        private void StartPick(PickMode mode, string message)
+        {
+            PickMessage = message;
+            Pick = Pick == mode ? PickMode.None : mode;   // a second click on the button stops
+        }
+
         // only for the designer
         public static IReadOnlyList<LinkChoiceVm> SampleChoices { get; } = [new("L2"), new("L3"), new("L4")];
 
@@ -88,7 +128,8 @@ namespace Subassembly_Editor.Nodes.Vm
         {
             Id = Id,
             Next = next,
-            Links = Links,
+            // one link alone would stop the run, so send none (the warning blocks export)
+            Links = Chosen.Length < 2 ? "" : Links,
             Code = Value(CodePin, Code)
         };
 
@@ -104,6 +145,7 @@ namespace Subassembly_Editor.Nodes.Vm
             foreach (var choice in _choices) choice.Refresh();
 
             OnPropertyChanged(nameof(Summary));
+            OnPropertyChanged(nameof(ChosenText));
             OnPropertyChanged(nameof(Warning));
             OnPropertyChanged(nameof(HasWarning));
         }

@@ -36,23 +36,27 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (_points.SequenceEqual(value)) return;
                 _points = value;
                 OnPropertyChanged(nameof(Points));
+                OnPropertyChanged(nameof(Ends));
                 OnPropertyChanged(nameof(Start));   // select the values again in the new list
                 OnPropertyChanged(nameof(End));
                 Refresh();
             }
         }
 
-        private string _start = "Origin", _end = "Origin", _code = "Top";
+        // a link joins two POINTS: the Origin is not one
+        public IReadOnlyList<string> Ends => [.. Points.Where(p => p != "Origin")];
+
+        private string _start = "", _end = "", _code = "Top";
 
         public string Start
         {
             get => _start;
-            set { if (value is null) return; SetProperty(ref _start, value); Refresh(); }
+            set { if (value is null) return; SetProperty(ref _start, value == "Origin" ? "" : value); Refresh(); }
         }
         public string End
         {
             get => _end;
-            set { if (value is null) return; SetProperty(ref _end, value); Refresh(); }
+            set { if (value is null) return; SetProperty(ref _end, value == "Origin" ? "" : value); Refresh(); }
         }
         [CodeList] public string Code { get => _code; set => SetProperty(ref _code, value); }
 
@@ -72,22 +76,25 @@ namespace Subassembly_Editor.Nodes.Vm
             if (points.TryGetValue(End, out var end)) End = end;
         }
 
-        public override Core.Node ToCore(string? next, string? nextNo) => new Core.LinkNode
+        public override Core.Node ToCore(string? next, string? nextNo)
         {
-            Id = Id,
-            Next = next,
-            Start = Value(StartPin, Start),
-            End = Value(EndPin, End),
-            Code = Value(CodePin, Code)
-        };
+            var (start, end) = (Value(StartPin, Start), Value(EndPin, End));
+            // not finished yet: a link of no length, so the run does not stop (export is blocked by the warning)
+            if (start.Length == 0 || end.Length == 0) start = end = "Origin";
+
+            return new Core.LinkNode { Id = Id, Next = next, Start = start, End = end, Code = Value(CodePin, Code) };
+        }
 
         public override string Warning
         {
             get
             {
+                if (Shown(StartPin, Start).Length == 0 || Shown(EndPin, End).Length == 0)
+                    return "Choose the Start and End points";
+
                 var missing = new List<string>();
-                if (!StartPin.IsConnected && !Points.Contains(Start)) missing.Add(Start);
-                if (!EndPin.IsConnected && !Points.Contains(End)) missing.Add(End);
+                if (!StartPin.IsConnected && !Ends.Contains(Start)) missing.Add(Start);
+                if (!EndPin.IsConnected && !Ends.Contains(End)) missing.Add(End);
                 if (missing.Count > 0) return $"Not before this node: {string.Join(", ", missing.Distinct())}";
 
                 return Shown(StartPin, Start) == Shown(EndPin, End) ? "Choose two different points" : "";

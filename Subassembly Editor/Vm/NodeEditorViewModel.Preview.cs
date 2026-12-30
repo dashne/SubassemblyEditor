@@ -2,6 +2,7 @@
 using Subassembly_Editor.Debugging;
 using Subassembly_Editor.Preview;
 using System.Globalization;
+using System.Windows.Controls;
 using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
@@ -22,6 +23,7 @@ namespace Subassembly_Editor.Vm
             "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
             "Summary", "Points", "ReferencePoints", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets",
             "ElevationTargets", "SurfaceTargets",
+            "Pick", "PickMessage", "IsPickingArea", "IsPickingLinks", "LinkChoices", "ChosenText",
         ];
 
         // wait until the changes stop, then run and draw once
@@ -64,6 +66,8 @@ namespace Subassembly_Editor.Vm
             if (run == null && FindStart() is { } start) run = Run(start);
 
             UpdateProblems(run);
+            _shown = run?.Result;
+            if (_picking != null && !Nodes.Contains(_picking)) _picking.DonePickingCommand.Execute(null);
             PreviewError = run == null ? "" : run.Error.Length > 0 ? run.Error : run.Issues;
             if (run?.Result is not { } result)
             {
@@ -86,11 +90,23 @@ namespace Subassembly_Editor.Vm
             foreach (var p in result.Points)
                 points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
             var links = new List<PreviewLink>();
-            foreach (var link in result.Links)
+            foreach (var (id, link) in NamedLinks(result))
                 if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
-                    links.Add(new(from, to, link.Code, from.IsBuilt && to.IsBuilt));
+                    links.Add(new(from, to, link.Code, from.IsBuilt && to.IsBuilt)
+                    {
+                        Name = id,
+                        IsChosen = _picking?.Uses(id) == true
+                    });
 
-            Scene = new([.. points.Values], links) { Guides = Guides(), Surfaces = Surfaces() };
+            PreviewSettings.ShowUsedCodes(result.Shapes.Select(shape => shape.Code));
+
+            Scene = new([.. points.Values], links)
+            {
+                Guides = Guides(),
+                Surfaces = Surfaces(),
+                Shapes = Shapes(result, points),
+                Pick = _picking?.Pick ?? PickMode.None
+            };
         }
 
         // where the baseline and the targets are, measured from your origin
@@ -109,7 +125,7 @@ namespace Subassembly_Editor.Vm
                 guides.Add((t.Type == TargetParameterType.Offset
                         ? new PreviewGuide(label, t.Value - offset, true, "#E0B040")
                         : new PreviewGuide(label, t.Value - height, false, "#E0B040")) with
-                            { Target = t.Name });
+                { Target = t.Name });
             }
             return guides;
         }

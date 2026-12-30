@@ -15,11 +15,42 @@
 
         public string LinkColor { get; init; } = "#2DD4A7";
         public double LinkWidth { get; init; } = 2.5;
+
+        // shape fill: one colour for each code; "" is the colour of a shape with no code
+        public IReadOnlyDictionary<string, string> HatchColorByCode { get; init; } =
+            new Dictionary<string, string> { [""] = "#9CCC65" };
+        public double HatchOpacity { get; init; } = 0.35;      // 0 = invisible, 1 = solid
+
         public string PointColor { get; init; } = "#FFFFFF";
         public double PointSize { get; init; } = 4.5;         // radius in pixels
 
         public double NameSize { get; init; } = 12;           // point names
         public double CodeSize { get; init; } = 11;           // link codes
         public string CodeColor { get; init; } = "#6B7385";
+
+        // a code that is not in the list gets one of these, always the same one for the same code
+        private static readonly string[] Palette =
+            ["#4FA3FF", "#FFA94D", "#B197FC", "#FF6B81", "#3BC9DB", "#FFD43B", "#F783AC", "#63E6BE"];
+
+        // "Pave,Top" -> Pave, Top
+        public static string[] Codes(string text) =>
+            text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        // the colour of a shape: its first code that is in the list, else an automatic colour
+        public string HatchColor(string codes)
+        {
+            var list = Codes(codes);
+            if (list.Length == 0) return Stored("") ?? "#9CCC65";
+
+            foreach (var code in list)
+                if (Stored(code) is { } color) return color;
+
+            uint hash = 0;
+            foreach (char letter in list[0].ToUpperInvariant()) hash = unchecked(hash * 31 + letter);
+            return Palette[hash % (uint)Palette.Length];
+        }
+
+        private string? Stored(string code) => HatchColorByCode
+            .FirstOrDefault(x => x.Key.Equals(code, StringComparison.OrdinalIgnoreCase)).Value;
     }
 }

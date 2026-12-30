@@ -2,9 +2,22 @@
 {
     public sealed record PreviewPoint(string Name, double X, double Y, bool IsBuilt = true, bool IsNew = false);
 
-    public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true);
+    public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true)
+    {
+        public string Name { get; init; } = "";
+        public bool IsChosen { get; init; }     // part of the shape that is picking
+    }
 
-    
+    /// <summary>An area to hatch: one or more closed loops.</summary>
+    public sealed record PreviewShape(string Code, IReadOnlyList<IReadOnlyList<PreviewPoint>> Loops, bool IsBuilt = true);
+
+    /// <summary>What a click in the preview does for a shape.</summary>
+    public enum PickMode { None, Area, Links }
+
+    /// <summary>A click while picking: the place, and the link under the mouse ("" = none).</summary>
+    public sealed record PreviewPick(double X, double Y, string Link);
+
+
     /// <summary>One point of a surface profile.</summary>
     public sealed record PreviewVertex(Guid Id, double X, double Y);
 
@@ -36,6 +49,10 @@
 
         public IReadOnlyList<PreviewSurface> Surfaces { get; init; } = [];
 
+        public IReadOnlyList<PreviewShape> Shapes { get; init; } = [];
+
+        public PickMode Pick { get; init; }
+
         // shown only in the Visual Studio designer
         public static PreviewScene Sample { get; } = MakeSample();
 
@@ -46,7 +63,8 @@
             var p2 = new PreviewPoint("P2", 5.6, -0.172, IsBuilt: false);
             return new([origin, p1, p2], [new(origin, p1, "Top"), new(p1, p2, "Top", IsBuilt: false)])
             {
-                Guides = [new("Target (4.5)", 4.5, true, "#E0B040")]
+                Guides = [new("Target (4.5)", 4.5, true, "#E0B040")],
+                Shapes = [new("Pave", [[origin, p1, p2]])]
             };
         }
     }

@@ -28,20 +28,76 @@ namespace Subassembly_Editor.Options
         public string PointColor { get => _look.PointColor; set => Set(_look with { PointColor = value }); }
         public string CodeColor { get => _look.CodeColor; set => Set(_look with { CodeColor = value }); }
 
+        public double HatchOpacity { get => _look.HatchOpacity; set => Set(_look with { HatchOpacity = value }); }
+
+        // ----- shape colours -----
+        private IReadOnlyList<string> _usedCodes = [];
+        private IReadOnlyList<HatchColorVm>? _hatchColors;
+
+        // "No code" first, then the codes you gave a colour and the codes of your shapes
+        public IReadOnlyList<HatchColorVm> HatchColors => _hatchColors ??= MakeRows();
+
+        public void ShowUsedCodes(IEnumerable<string> codeLists)
+        {
+            _usedCodes = [.. codeLists.SelectMany(PreviewLook.Codes)];
+            RefreshRows();
+        }
+
+        public bool HasHatchColor(string code) => _look.HatchColorByCode.Keys.Any(k => Same(k, code));
+
+        public void SetHatchColor(string code, string color) => Set(_look with
+        {
+            HatchColorByCode = new Dictionary<string, string>(Without(code)) { [code] = color }
+        });
+
+        public void RemoveHatchColor(string code) => Set(_look with { HatchColorByCode = Without(code) });
+
+        private static bool Same(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase);
+
+        private Dictionary<string, string> Without(string code) =>
+            _look.HatchColorByCode.Where(x => !Same(x.Key, code)).ToDictionary(x => x.Key, x => x.Value);
+
+        private List<HatchColorVm> MakeRows() =>
+            [.. _look.HatchColorByCode.Keys.Concat(_usedCodes).Append("")
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Order(StringComparer.OrdinalIgnoreCase)          // "" sorts first
+                    .Select(code => new HatchColorVm(code, this))];
+
+        // the rows are made again only when the codes change
+        private void RefreshRows()
+        {
+            var rows = MakeRows();
+            if (_hatchColors == null || !rows.Select(r => r.Code).SequenceEqual(_hatchColors.Select(r => r.Code)))
+            {
+                _hatchColors = rows;
+                OnPropertyChanged(nameof(HatchColors));
+            }
+            else foreach (var row in _hatchColors) row.Refresh();
+        }
+
+        // the colour picker; null when you cancel
+        public static string? AskColor()
+        {
+            SolidColorBrush? brush = null;
+            return new ShowColorBox().ShowColorPicker(ref brush) ? brush?.Color.ToString() : null;
+        }
+
+        // only for the designer
+        public static IReadOnlyList<HatchColorVm> SampleColors { get; } = [new(""), new("Pave"), new("Base")];
+
         public RelayCommand ResetCommand => new(() => Set(new PreviewLook()));
 
         // the colour square: the parameter is the property name, such as "LinkColor"
         public RelayCommand<string> PickColorCommand => new(name =>
         {
-            SolidColorBrush? brush = null;
-            if (!new ShowColorBox().ShowColorPicker(ref brush) || brush == null) return;
-            GetType().GetProperty(name!)!.SetValue(this, brush.Color.ToString());
+            if (AskColor() is { } color) GetType().GetProperty(name!)!.SetValue(this, color);
         });
 
         private void Set(PreviewLook look)
         {
             _look = Checked(look, _look);
             OnPropertyChanged("");   // refresh all boxes; a wrong value goes back to the old one
+            RefreshRows();
             Save();
         }
 
@@ -50,8 +106,16 @@ namespace Subassembly_Editor.Options
         {
             static double Number(double value, double other) =>
                 value > 0 && double.IsFinite(value) ? value : other;
-            static string Colour(string? value, string other) =>
-                value != null && Regex.IsMatch(value, "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$") ? value : other;
+            static bool IsColour(string? value) =>
+                value != null && Regex.IsMatch(value, "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$");
+            static string Colour(string? value, string other) => IsColour(value) ? value! : other;
+
+            // every code keeps a good colour, and "No code" is always there
+            var hatch = new Dictionary<string, string>();
+            foreach (var (code, color) in look.HatchColorByCode ?? old.HatchColorByCode)
+                if (IsColour(color)) hatch[code] = color;
+                else if (old.HatchColorByCode.TryGetValue(code, out var before)) hatch[code] = before;
+            if (!hatch.ContainsKey("")) hatch[""] = old.HatchColorByCode.GetValueOrDefault("", "#9CCC65");
 
             return look with
             {
@@ -68,7 +132,9 @@ namespace Subassembly_Editor.Options
                 YAxisColor = Colour(look.YAxisColor, old.YAxisColor),
                 LinkColor = Colour(look.LinkColor, old.LinkColor),
                 PointColor = Colour(look.PointColor, old.PointColor),
-                CodeColor = Colour(look.CodeColor, old.CodeColor)
+                CodeColor = Colour(look.CodeColor, old.CodeColor),
+                HatchColorByCode = hatch,
+                HatchOpacity = Math.Min(Number(look.HatchOpacity, old.HatchOpacity), 1)
             };
         }
 
