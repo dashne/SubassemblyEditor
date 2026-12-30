@@ -6,7 +6,7 @@ using WPFLib.Common;
 namespace Subassembly_Editor.Vm
 {
     // surface profile points. Stored as X = offset from the baseline, Y = elevation
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         public RelayCommand<SurfaceEdit> AddVertexCommand => new(edit =>
         {
@@ -71,7 +71,8 @@ namespace Subassembly_Editor.Vm
             private set
             {
                 SetProperty(ref _editingSurface, value);
-                OnPropertyChanged(nameof(IsEditingSurface)); }
+                OnPropertyChanged(nameof(IsEditingSurface));
+            }
         }
         public bool IsEditingSurface => _editingSurface.Length > 0;
 

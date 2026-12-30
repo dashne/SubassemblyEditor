@@ -6,7 +6,7 @@ using System.IO;
 namespace Subassembly_Editor.Vm
 {
     // make the .pkt file for Civil 3D
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         // returns a text for the user; throws if the graph cannot be exported
         public string Export(string path)

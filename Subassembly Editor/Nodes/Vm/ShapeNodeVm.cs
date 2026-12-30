@@ -19,7 +19,7 @@ namespace Subassembly_Editor.Nodes.Vm
     }
 
     /// <summary>A closed area made from links, with a code.</summary>
-    public class ShapeNodeVm : NodeVm
+    public class ShapeNodeVm : SubassemblyNodeVm
     {
         private string _links = "", _code = "Pave";
         private IReadOnlyList<string> _earlier = [];

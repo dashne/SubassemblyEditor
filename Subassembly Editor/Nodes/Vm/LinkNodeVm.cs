@@ -3,7 +3,7 @@ using Core = SEdit.Core;
 namespace Subassembly_Editor.Nodes.Vm
 {
     /// <summary>A line with a code between two points that already exist.</summary>
-    public class LinkNodeVm : NodeVm
+    public class LinkNodeVm : SubassemblyNodeVm
     {
         public LinkNodeVm()
         {

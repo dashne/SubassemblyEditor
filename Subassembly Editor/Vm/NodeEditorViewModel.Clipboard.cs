@@ -1,7 +1,9 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using SEdit.Core;
+using Subassembly_Editor.Nodes.Vm;
 using System.Windows;
 using WPFLib.Common;
 using WPFLib.CustomClasses;
+using Point = System.Windows.Point;
 
 namespace Subassembly_Editor.Vm
 {
@@ -76,25 +78,21 @@ namespace Subassembly_Editor.Vm
         }
 
         // two nodes can't have the same name
-        private void Rename(List<NodeVm> copies)
+        protected virtual void Rename(List<NodeVm> copies)
         {
-            var points = new Dictionary<string, string>();   // "P2" -> "P5"
-            var links = new Dictionary<string, string>();    // "L2" -> "L5"
+            foreach (var node in copies) Renumber(node, copies);
+        }
 
-            foreach (var node in copies)
-            {
-                if (!Nodes.Any(n => n.Title == node.Title)) continue;   // free (after Cut)
-                var prefix = node.Title.TrimEnd("0123456789".ToCharArray());
-                if (prefix == node.Title) continue;                     // "Math" has no number
+        // true if the name was taken and the node got a new number
+        protected bool Renumber(NodeVm node, List<NodeVm> copies)
+        {
+            if (!Nodes.Any(n => n.Title == node.Title)) return false;   // free (after Cut)
 
-                var (point, link) = (node.PointName, node.LinkName);
-                node.Title = NextTitle(prefix, copies);
-                if (point.Length > 0) points[point] = node.PointName;
-                if (link.Length > 0) links[link] = node.LinkName;
-            }
+            var prefix = node.Title.TrimEnd("0123456789".ToCharArray());
+            if (prefix == node.Title) return false;                     // "Math" has no number
 
-            // copied nodes must use the new names of each other
-            foreach (var node in copies) node.Rename(points, links);
+            node.Title = NextTitle(prefix, copies);
+            return true;
         }
     }
 }

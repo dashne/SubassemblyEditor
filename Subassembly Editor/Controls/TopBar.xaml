@@ -7,7 +7,7 @@
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
              mc:Ignorable="d" d:DesignWidth="800"
-             d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
+             d:DataContext="{d:DesignInstance Type=root:SubassemblyEditorViewModel, IsDesignTimeCreatable=True}">
     <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="0,0,0,1" Padding="12,6">
         <DockPanel>
             <Button DockPanel.Dock="Right" Cursor="Hand" ToolTipService.ShowOnDisabled="True">

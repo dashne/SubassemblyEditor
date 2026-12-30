@@ -18,6 +18,7 @@
             set { SetProperty(ref _value, value); OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(OutputText)); }
         }
         public override bool HasFlow => false;
+        public override bool GivesLiteral => true;
         public override string Summary => Value;
         public override string OutputText => Value;
     }

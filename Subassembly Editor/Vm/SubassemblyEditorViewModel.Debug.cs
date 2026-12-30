@@ -6,7 +6,7 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
 {
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         private DebugRun? _run;
         private int _step = -1;
@@ -137,13 +137,6 @@ namespace Subassembly_Editor.Vm
             PreviewData.OriginOffset, PreviewData.OriginHeight,
             Side.Value == SEdit.Core.SASide.Left);
 
-        // a start node has no wire coming in; a chain wins over a lonely node, then the selected one
-        private NodeVm? FindStart() => Nodes
-            .Where(n => n.HasFlow && !Links.Any(l => l.To == n))
-            .OrderByDescending(n => Links.Any(l => l.From == n))
-            .ThenByDescending(n => n.IsSelected)
-            .FirstOrDefault();
-
         // you chose this step
         private void ShowStep(int step)
         {
@@ -270,7 +263,7 @@ namespace Subassembly_Editor.Vm
         }
 
         // something that changes the result was edited
-        private void GraphChanged()
+        protected override void GraphChanged()
         {
             if (_run != null) _stale = true;
             RequestPreview();

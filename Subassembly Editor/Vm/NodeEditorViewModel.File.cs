@@ -1,21 +1,20 @@
 ﻿using SEdit.Core;
 using Subassembly_Editor.Nodes.Vm;
-using Subassembly_Editor.Parameters;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Subassembly_Editor.Vm
 {
-    public partial class NodeEditorViewModel
+    public abstract partial class NodeEditorViewModel
     {
         private sealed record NodeData(string Type, Dictionary<string, JsonElement> Values);
         private sealed record FlowData(int From, int To, bool IsNo);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
+
+        // the nodes and wires; a derived class adds its own entries to the same file
         private sealed record GraphData(int Version, List<NodeData> Nodes,
-                                                    List<FlowData>? Flow, List<WireData>? Wires, string? Side = null,
-                                        List<Parameter>? Parameters = null,
-                                        PreviewDataVm.Saved? PreviewData = null,
-                                        List<TargetParameter>? Targets = null);
+                                        List<FlowData>? Flow, List<WireData>? Wires);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -24,17 +23,18 @@ namespace Subassembly_Editor.Vm
 
         public void New()
         {
-            StopDebug();   // another graph: nothing to stay on
-            Links.Clear();
-            DataLinks.Clear();
-            Nodes.Clear();
-            Side.Value = SASide.None;
-            Parameters.Reset([]);
-            TargetParameters.Reset([]);
-            PreviewData.Load(new());
+            Clear();
             ForgetEdits();   // another graph: nothing to undo
             FilePath = null;
             _savedText = Serialize();
+        }
+
+        /// <summary>Removes everything that a file holds.</summary>
+        protected virtual void Clear()
+        {
+            Links.Clear();
+            DataLinks.Clear();
+            Nodes.Clear();
         }
 
         public void Save(string path)
@@ -47,7 +47,8 @@ namespace Subassembly_Editor.Vm
 
         public void Load(string path)
         {
-            var graph = JsonSerializer.Deserialize<GraphData>(File.ReadAllText(path))
+            var text = File.ReadAllText(path);
+            var graph = JsonSerializer.Deserialize<GraphData>(text)
                         ?? throw new InvalidDataException("The file is empty.");
 
             // build everything FIRST: if the file is bad, your graph stays as it is
@@ -57,20 +58,23 @@ namespace Subassembly_Editor.Vm
             var wires = (graph.Wires ?? [])
                 .Select(w => (new DataLinkVm(nodes[w.From].Pin(w.FromPin), nodes[w.To].Pin(w.ToPin)), int.MaxValue))
                 .ToList();
-
-            // check the parameters before the old graph is removed
-            new ParametersVm().Reset(graph.Parameters ?? []);
+            var loadExtra = ReadExtra(text);   // checks now, before the old graph is removed
 
             New();
-            Parameters.Reset(graph.Parameters ?? []);
-            TargetParameters.Reset(graph.Targets ?? []);
-            PreviewData.Load(graph.PreviewData ?? new());   // an old file has none
-            Restore(nodes, flow, wires);
-            Side.Value = Enum.TryParse<SASide>(graph.Side, out var side) ? side : SASide.None;
+            loadExtra(() => Restore(nodes, flow, wires));
             ForgetEdits();   // loading is not something to undo
             FilePath = path;
             _savedText = Serialize();
         }
+
+        /// <summary>Adds more entries to the file.</summary>
+        protected virtual void SaveExtra(JsonObject file) { }
+
+        /// <summary>
+        /// Reads those entries and throws if they are bad. The returned action puts them into the editor;
+        /// it must call "restore" once, which adds the nodes and wires.
+        /// </summary>
+        protected virtual Action<Action> ReadExtra(string text) => restore => restore();
 
         private string Serialize()
         {
@@ -83,23 +87,21 @@ namespace Subassembly_Editor.Vm
             // a wire stores the NUMBER of each node in the list
             var flow = Links.Select(l => new FlowData(
                 Nodes.IndexOf(l.From), Nodes.IndexOf(l.To), l.IsNo)).ToList();
-
             var wires = DataLinks.Select(w => new WireData(
                 Nodes.IndexOf(w.From.Node), w.From.Node.PinName(w.From),
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
-            var options = new JsonSerializerOptions { WriteIndented = true };
-            return JsonSerializer.Serialize(new GraphData(2, nodes, flow, wires, Side.Value.ToString(), [.. Parameters.Models],
-                PreviewData.Snapshot(), [.. TargetParameters.Models]), options);
+            var file = (JsonObject)JsonSerializer.SerializeToNode(new GraphData(2, nodes, flow, wires))!;
+            SaveExtra(file);
+            return file.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         }
 
-        private static NodeVm CreateNode(NodeData data)
+        // the saved name is the class name; only the types of this editor can be loaded
+        private NodeVm CreateNode(NodeData data)
         {
-            var type = Type.GetType($"Subassembly_Editor.Nodes.Vm.{data.Type}");
-            if (type is null || !type.IsSubclassOf(typeof(NodeVm)))
-                throw new InvalidDataException($"Unknown node type: {data.Type}");
+            var node = Kinds.Select(kind => kind.Create()).FirstOrDefault(n => n.GetType().Name == data.Type)
+                       ?? throw new InvalidDataException($"Unknown node type: {data.Type}");
 
-            var node = (NodeVm)Activator.CreateInstance(type)!;
             foreach (var p in node.SavedProperties())
                 if (data.Values.TryGetValue(p.Name, out var value))
                     p.SetValue(node, value.Deserialize(p.PropertyType));

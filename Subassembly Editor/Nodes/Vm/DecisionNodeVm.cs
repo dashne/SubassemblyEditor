@@ -2,7 +2,7 @@
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public class DecisionNodeVm : NodeVm
+    public class DecisionNodeVm : SubassemblyNodeVm
     {
         private string _condition = "P1.X > 0";
 

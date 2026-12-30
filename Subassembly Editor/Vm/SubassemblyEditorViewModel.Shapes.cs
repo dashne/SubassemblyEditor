@@ -7,7 +7,7 @@ using WPFLib.Common;
 namespace Subassembly_Editor.Vm
 {
     /// <summary>Shapes in the preview: hatching, and picking their links.</summary>
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         private ShapeNodeVm? _picking;   // the shape that is picking links now
         private Result? _shown;          // the run that the preview draws

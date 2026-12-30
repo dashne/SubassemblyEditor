@@ -5,7 +5,7 @@ using Core = SEdit.Core;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    public class PointNodeVm : NodeVm
+    public class PointNodeVm : SubassemblyNodeVm
     {
         public PointNodeVm()
         {

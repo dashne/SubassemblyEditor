@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
 using System.Text;
 using System.Windows;
 using WPFLib.Common;
-using Core = SEdit.Core;
-using static System.FormattableString;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
@@ -43,6 +40,8 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>One line shown when the node is collapsed.</summary>
         public virtual string Summary => "";
         public virtual string TextFor(PinVm pin) => OutputText;
+        /// <summary>True when a wired field shows this node's text as written, not as an expression.</summary>
+        public virtual bool GivesLiteral => false;
 
         public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
         public Point FlowOutPoint => new(Location.X + 239, Location.Y + (HasNoOutput ? 48.5 : 18.5));
@@ -72,37 +71,16 @@ namespace Subassembly_Editor.Nodes.Vm
         public virtual string Warning => "";
         public bool HasWarning => Warning.Length > 0;
 
-        public virtual string PointName => "";          // the point this node makes
-        public virtual string LinkName => "";           // the name of its link
-        public virtual bool MakesLink => false;         // true when the link really exists
-
-        /// <summary>The editor tells the node which points and links exist before it.</summary>
-        public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }
-
-        /// <summary>Copied nodes got new names: use them ("P2" -> "P5").</summary>
-        public virtual void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links) { }
-
-        /// <summary>This node for Core (run and export). null: it is not a flow node.</summary>
-        public virtual Core.Node? ToCore(string? next, string? nextNo) => null;
-
         // a wired field gives the wired expression, otherwise the typed text
         protected static string Value(PinVm pin, string typed) => pin.IsConnected ? pin.Source : typed;
 
-        // Civil 3D has no point named "Origin": for it, an empty field means the origin
-        protected static string? NotOrigin(string point) =>
-            point.Equals("Origin", StringComparison.OrdinalIgnoreCase) ? null : point;
-
-        // "-2%" gives "-0.02"; in an expression "%" means remainder, so only a plain number is changed
-        protected static string Percent(string text) =>
-            text.Trim() is [.. var number, '%']
-            && double.TryParse(number, CultureInfo.InvariantCulture, out double value)
-                ? Invariant($"{value / 100}")
-                : text;
-
         // the values that describe a node (for copy and save)
         public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
-            .Where(p => p.SetMethod is { IsPublic: true } && p.Name is not ("IsSelected" or "IsFlowInConnected"
-                or "IsFlowOutConnected" or "IsFlowNoConnected" or "HasLink" or "Points" or "DebugState" or "DebugText"));
+            .Where(p => p.SetMethod is { IsPublic: true } && IsSaved(p.Name));
+
+        // false for what only belongs to the screen
+        protected virtual bool IsSaved(string property) => property is not ("IsSelected" or "IsFlowInConnected"
+            or "IsFlowOutConnected" or "IsFlowNoConnected" or "DebugState" or "DebugText");
 
         // a new node of the same type with the same values
         public NodeVm Clone()

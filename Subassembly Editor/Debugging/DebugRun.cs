@@ -131,13 +131,13 @@ namespace Subassembly_Editor.Debugging
         public static string Describe(double x, double y, BaselineValues baseline) =>
             Invariant($"X {x:0.000}   Y {y:0.000}\nOffset {baseline.OffsetOf(x):0.000}   Elev {baseline.ElevationOf(y):0.000}");
 
-        // each node turns itself into a Core node (NodeVm.ToCore)
+        // each node turns itself into a Core node (SubassemblyNodeVm.ToCore)
         private static Node Convert(NodeVm node, IReadOnlyCollection<LinkVm> links)
         {
             string? Target(bool isNo) =>
                 links.FirstOrDefault(l => l.From == node && l.IsNo == isNo) is { } wire ? Id(wire.To) : null;
 
-            return node.ToCore(Target(false), Target(true))
+            return (node as SubassemblyNodeVm)?.ToCore(Target(false), Target(true))
                    ?? throw new NotSupportedException($"{node.Title} cannot be debugged yet");
         }
     }

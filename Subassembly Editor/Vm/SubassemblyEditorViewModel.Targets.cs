@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace Subassembly_Editor.Vm
 {
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         private void WatchTargets()
         {

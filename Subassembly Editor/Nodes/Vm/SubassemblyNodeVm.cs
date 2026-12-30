@@ -1,0 +1,38 @@
+﻿using System.Globalization;
+using Core = SEdit.Core;
+using static System.FormattableString;
+
+namespace Subassembly_Editor.Nodes.Vm
+{
+    /// <summary>A node that knows about points, links and Core. The editor itself only knows NodeVm.</summary>
+    public class SubassemblyNodeVm : NodeVm
+    {
+        public virtual string PointName => "";          // the point this node makes
+        public virtual string LinkName => "";           // the name of its link
+        public virtual bool MakesLink => false;         // true when the link really exists
+
+        /// <summary>The editor tells the node which points and links exist before it.</summary>
+        public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }
+
+        /// <summary>Copied nodes got new names: use them ("P2" -> "P5").</summary>
+        public virtual void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links) { }
+
+        /// <summary>This node for Core (run and export). null: it is not a flow node.</summary>
+        public virtual Core.Node? ToCore(string? next, string? nextNo) => null;
+
+        // the editor fills these, so they are not saved
+        protected override bool IsSaved(string property) =>
+            base.IsSaved(property) && property is not ("HasLink" or "Points");
+
+        // Civil 3D has no point named "Origin": for it, an empty field means the origin
+        protected static string? NotOrigin(string point) =>
+            point.Equals("Origin", StringComparison.OrdinalIgnoreCase) ? null : point;
+
+        // "-2%" gives "-0.02"; in an expression "%" means remainder, so only a plain number is changed
+        protected static string Percent(string text) =>
+            text.Trim() is [.. var number, '%']
+            && double.TryParse(number, CultureInfo.InvariantCulture, out double value)
+                ? Invariant($"{value / 100}")
+                : text;
+    }
+}

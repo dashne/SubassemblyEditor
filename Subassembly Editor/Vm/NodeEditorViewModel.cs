@@ -1,6 +1,4 @@
 ﻿using Subassembly_Editor.Nodes.Vm;
-using Subassembly_Editor.Options;
-using Subassembly_Editor.Parameters;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
@@ -10,7 +8,11 @@ using WPFLib.CustomClasses;
 
 namespace Subassembly_Editor.Vm
 {
-    public partial class NodeEditorViewModel : ViewModelBase
+    /// <summary>
+    /// The node editor itself: nodes, pins, wires, undo, copy, files. It knows nothing about points or .pkt;
+    /// a derived class adds that through the "protected virtual" members.
+    /// </summary>
+    public abstract partial class NodeEditorViewModel : ViewModelBase
     {
         private Matrix _viewMatrix;
         private Rect _selectionBox;
@@ -24,12 +26,6 @@ namespace Subassembly_Editor.Vm
         public bool IsBoxSelecting { get => _isBoxSelecting; set => SetProperty(ref _isBoxSelecting, value); }
 
         public ObservableCollection<NodeVm> Nodes { get; } = [];
-        public SideVm Side { get; } = new();
-        public PreviewDataVm PreviewData { get; } = new();
-        public ParametersVm Parameters { get; } = new();
-        private TargetsVm? _targetParameters;
-        public TargetsVm TargetParameters => _targetParameters ??= new(() => Parameters.Models.Select(p => p.Name));
-        public PreviewSettings PreviewSettings { get; } = PreviewSettings.Load();
         public ObservableCollection<LinkVm> Links { get; } = [];
         public ObservableCollection<DataLinkVm> DataLinks { get; } = [];
 
@@ -66,7 +62,7 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes) node.IsSelected = false;
         });
 
-        private readonly History _history = new();
+        protected readonly History _history = new();
 
         public RelayCommand UndoCommand => new(() => Replay(_history.Undo));
         public RelayCommand RedoCommand => new(() => Replay(_history.Redo));
@@ -87,12 +83,15 @@ namespace Subassembly_Editor.Vm
                 undo: () => Restore(doomed, flow, data));
         });
 
+        /// <summary>The node types of this editor: menu name, color and how to make one.</summary>
+        protected abstract IReadOnlyList<NodeKind> Kinds { get; }
+
         // where the right-click happened (canvas position)
         public Point MenuPoint { get; set; }
 
         public RelayCommand<string> AddNodeCommand => new(kind =>
         {
-            var type = NodeCatalog.All.First(k => k.Name == kind);
+            var type = Kinds.First(k => k.Name == kind);
             var node = type.Create();
             if (type.Prefix.Length > 0) node.Title = NextTitle(type.Prefix);
             node.Location = MenuPoint;
@@ -122,21 +121,21 @@ namespace Subassembly_Editor.Vm
             foreach (var node in nodes) node.Location += delta;
         }
 
-        // "Point P" gives "Point P5" when the highest one is P4
-        private string NextTitle(string prefix, IEnumerable<NodeVm>? more = null)
+        // "Math M" gives "Math M5" when the highest one is M4
+        protected string NextTitle(string prefix, IEnumerable<NodeVm>? more = null)
         {
-            // Point P2 makes the link "L2", so points and Link nodes share one row of numbers
-            string[] shared = prefix is "Point P" or "Link L" ? ["Point P", "Link L"] : [prefix];
-
             int last = 0;
             foreach (var node in Nodes.Concat(more ?? []))
-                foreach (var start in shared)
+                foreach (var start in NumberedWith(prefix))
                     if (node.Title.StartsWith(start) && int.TryParse(node.Title[start.Length..], out int n))
                         last = Math.Max(last, n);
             return prefix + (last + 1);
         }
 
-        public NodeEditorViewModel()
+        /// <summary>The name starts that share one row of numbers with this one.</summary>
+        protected virtual IReadOnlyList<string> NumberedWith(string prefix) => [prefix];
+
+        protected NodeEditorViewModel()
         {
             Nodes.CollectionChanged += (_, e) =>
             {
@@ -147,46 +146,20 @@ namespace Subassembly_Editor.Vm
                     RememberValues(node);                    // to know the old value later
                 }
             };
+        }
 
-            if (DesignerProperties.GetIsInDesignMode(new DependencyObject()))
-                AddSampleNodes();
-
-            WatchEdits();        // Side and parameters
+        /// <summary>The derived class calls this in its constructor, after its sample nodes.</summary>
+        protected void StartEditing()
+        {
             ForgetEdits();       // the undo list starts empty
-
             _savedText = Serialize();
             Nodes.CollectionChanged += (_, _) => GraphChanged();
             Links.CollectionChanged += (_, _) => GraphChanged();
-            Side.PropertyChanged += (_, _) => GraphChanged();
-            PreviewData.PropertyChanged += (_, _) => GraphChanged();
-            Parameters.Changed += GraphChanged;
-            TargetParameters.Changed += GraphChanged;
-            WatchTargets();
-
             DataLinks.CollectionChanged += (_, _) => GraphChanged();
-            RequestPreview();
         }
 
-        private void AddSampleNodes()
-        {
-            // paste the cut lines here
-            var p2 = new PointNodeVm { Location = new Point(360, 60) };
-            var p3 = new PointNodeVm { Title = "Point P3", Type = "Angle and Distance", Location = new Point(700, 140) };
-            var number = new NumberNodeVm { Location = new Point(40, 220) };
-            Nodes.Add(p2);
-            Nodes.Add(p3);
-            Nodes.Add(new PointNodeVm { Title = "Point P4", Location = new Point(1040, 60) });
-            Nodes.Add(number);
-
-            Connect(p2, p3);
-            ConnectData(number.Output, p2.DxPin);
-            Nodes.Add(new TextNodeVm { Location = new Point(40, 400) });
-            Nodes.Add(new PropertyNodeVm { Location = new Point(360, 520) });
-            Nodes.Add(new MethodNodeVm { Location = new Point(700, 520) });
-            Nodes.Add(new PropertyNodeVm { Location = new Point(360, 720) });
-            Nodes.Add(new MathNodeVm { Location = new Point(40, 620) });
-            Nodes.Add(new MathNodeVm { Location = new Point(700, 720) });
-        }
+        /// <summary>Something that changes the result was edited.</summary>
+        protected virtual void GraphChanged() { }
 
         public void ConnectData(PinVm from, PinVm to)
         {
@@ -214,7 +187,7 @@ namespace Subassembly_Editor.Vm
         private IEnumerable<NodeVm> Targets(NodeVm n) => n.HasFlow
             ? [n] : DataLinks.Where(l => l.From.Node == n).SelectMany(l => Targets(l.To.Node));
 
-        private void RemoveData(DataLinkVm wire)
+        protected void RemoveData(DataLinkVm wire)
         {
             DataLinks.Remove(wire);
             wire.To.IsConnected = DataLinks.Any(l => l.To == wire.To);
@@ -225,7 +198,7 @@ namespace Subassembly_Editor.Vm
         }
 
         // true if 'first' is on EVERY flow path that reaches 'later'
-        private bool IsBefore(NodeVm first, NodeVm later)
+        protected bool IsBefore(NodeVm first, NodeVm later)
         {
             if (first == later || !Reaches(first, later, skip: null)) return false;
 
@@ -299,7 +272,7 @@ namespace Subassembly_Editor.Vm
         {
             var wires = DataLinks.Where(l => l.To == to).ToList();
             _system++;   // what a node changes by itself here is not a typed value
-            to.IsLiteral = wires.Count > 0 && wires[0].From.Node is TextNodeVm;
+            to.IsLiteral = wires.Count > 0 && wires[0].From.Node.GivesLiteral;
             to.SourceType = wires.Count > 0 ? wires[0].From.Type : null;
             to.Source = string.Join(",", wires.Select(l => l.From.Node.TextFor(l.From)));
             _system--;
@@ -307,28 +280,20 @@ namespace Subassembly_Editor.Vm
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
+            if (sender is not NodeVm node) return;
+
             // FIRST: the wires are still as they were before this value
-            if (sender is NodeVm changed) ValueChanged(changed, e.PropertyName);
-
-            if (!ScreenOnly.Contains(e.PropertyName ?? "")) GraphChanged();   // run again and redraw
-
-            if (sender is ShapeNodeVm shape && e.PropertyName == nameof(ShapeNodeVm.Pick))
-                PickChanged(shape);
-
-            if (e.PropertyName == nameof(PointNodeVm.HasLink) && sender is PointNodeVm point)
-            {
-                if (!point.HasLink) DisconnectData(point.LinkPin);
-                RefreshLists();   // a link appeared or disappeared
-            }
-            // a new output type drops the wires that no longer fit
-            if (sender is PropertyNodeVm property && e.PropertyName == nameof(PropertyNodeVm.Property))
-                foreach (var wire in DataLinks.Where(l => l.From == property.Output && !l.To.Accepts(l.From.Type)).ToList())
-                    RemoveData(wire);
+            ValueChanged(node, e.PropertyName);
+            NodeChanged(node, e.PropertyName);
 
             if (e.PropertyName != nameof(NodeVm.OutputText)) return;
-            foreach (var wire in DataLinks.Where(l => l.From.Node == sender).ToList())
+            foreach (var wire in DataLinks.Where(l => l.From.Node == node).ToList())
                 RefreshSource(wire.To);
         }
+
+        /// <summary>A property of a node changed.</summary>
+        protected virtual void NodeChanged(NodeVm node, string? property) { }
+
         private void RemoveNode(NodeVm node)
         {
             foreach (var wire in Links.Where(l => l.From == node || l.To == node).ToList())
@@ -388,18 +353,15 @@ namespace Subassembly_Editor.Vm
             RefreshFlowPins();
         }
 
-        // tell every node which points and links exist before it
-        private void RefreshLists()
-        {
-            var makers = Nodes.Where(n => n.PointName.Length > 0 || n.MakesLink).ToList();
-            foreach (var node in Nodes.Where(n => n.HasFlow).ToList())
-            {
-                var earlier = makers.Where(m => IsBefore(m, node)).ToList();
-                node.ShowEarlier(
-                    [.. earlier.Where(m => m.PointName.Length > 0).Select(m => m.PointName)],
-                    [.. earlier.Where(m => m.MakesLink).Select(m => m.LinkName)]);
-            }
-        }
+        /// <summary>Wires or nodes changed: lists that depend on "what is before me" are old.</summary>
+        protected virtual void RefreshLists() { }
+
+        // a start node has no wire coming in; a chain wins over a lonely node, then the selected one
+        protected NodeVm? FindStart() => Nodes
+            .Where(n => n.HasFlow && !Links.Any(l => l.To == n))
+            .OrderByDescending(n => Links.Any(l => l.From == n))
+            .ThenByDescending(n => n.IsSelected)
+            .FirstOrDefault();
 
         // light up the wires of the pin under the mouse, fade the others
         public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null)

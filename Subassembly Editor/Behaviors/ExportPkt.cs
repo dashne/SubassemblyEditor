@@ -15,7 +15,7 @@ namespace Subassembly_Editor.Behaviors
 
         private void OnClick(object sender, RoutedEventArgs e)
         {
-            if (AssociatedObject.DataContext is not NodeEditorViewModel vm) return;
+            if (AssociatedObject.DataContext is not SubassemblyEditorViewModel vm) return;
 
             var dialog = new SaveFileDialog
             {

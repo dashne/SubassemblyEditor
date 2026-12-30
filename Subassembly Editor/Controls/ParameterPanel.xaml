@@ -8,7 +8,7 @@
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="420" Foreground="White"
-             d:DataContext="{d:DesignInstance Type=root:NodeEditorViewModel, IsDesignTimeCreatable=True}">
+             d:DataContext="{d:DesignInstance Type=root:SubassemblyEditorViewModel, IsDesignTimeCreatable=True}">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

@@ -1,4 +1,4 @@
-﻿using Subassembly_Editor.Debugging;
+﻿using SEdit.Core;
 using Subassembly_Editor.Nodes.Vm;
 using System.Windows;
 using WPFLib.Common;
@@ -6,7 +6,7 @@ using WPFLib.Common;
 namespace Subassembly_Editor.Vm
 {
     /// <summary>All errors and warnings of the graph in one list.</summary>
-    public partial class NodeEditorViewModel
+    public abstract partial class NodeEditorViewModel
     {
         private IReadOnlyList<ProblemVm> _problems = [];
         private bool _isProblemsOpen;
@@ -56,8 +56,11 @@ namespace Subassembly_Editor.Vm
             ViewMatrix = view;
         });
 
-        // called after every change, with the run that draws the preview
-        private void UpdateProblems(DebugRun? run)
+        /// <summary>
+        /// Rebuilds the list: node warnings, red wires, "more" from the derived class,
+        /// and the nodes that the flow from "start" never reaches.
+        /// </summary>
+        protected void UpdateProblems(IEnumerable<ProblemVm> more, NodeVm? start)
         {
             var found = new List<ProblemVm>();
 
@@ -73,23 +76,10 @@ namespace Subassembly_Editor.Vm
                 found.Add(new(wire.To.Node,
                     $"{wire.To.Node.Title}: the value of {wire.From.Node.Title} is not ready before this node"));
 
-            // 3. what Core says while running
-            if (run != null)
-            {
-                if (run.Error.Length > 0)
-                {
-                    var node = run.Steps.LastOrDefault()?.Node;   // the step that failed
-                    found.Add(new(node, node == null ? run.Error : $"{node.Title}: {run.Error}"));
-                }
-                foreach (var issue in run.Result?.ExecutionIssues ?? [])
-                {
-                    var node = run.Steps.FirstOrDefault(s => s.Node.Title.EndsWith(" " + issue.NodeId))?.Node;
-                    found.Add(new(node, $"{node?.Title ?? issue.NodeId}: {issue.Message}"));
-                }
-            }
+            // 3. what the derived class found, such as errors of a run
+            found.AddRange(more);
 
             // 4. nodes that the flow never reaches
-            var start = run?.Steps.FirstOrDefault()?.Node ?? FindStart();
             if (start != null)
             {
                 var reached = new HashSet<NodeVm> { start };
@@ -101,6 +91,8 @@ namespace Subassembly_Editor.Vm
                 foreach (var node in Nodes.Where(n => n.HasFlow && !reached.Contains(n)))
                     found.Add(new(node, $"{node.Title} is not connected to the flow", IsError: false));
             }
+
+
 
             // errors first; a new list only when something is different
             var sorted = found.OrderByDescending(p => p.IsError).ToList();

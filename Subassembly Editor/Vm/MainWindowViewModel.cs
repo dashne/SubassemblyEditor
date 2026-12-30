@@ -8,17 +8,17 @@ namespace Subassembly_Editor.Vm
 {
     public class MainWindowViewModel : ViewModelBase
     {
-        private NodeEditorViewModel _nodeEditor = new();
+        private SubassemblyEditorViewModel _nodeEditor = new();
 
-        public NodeEditorViewModel NodeEditor
+        public SubassemblyEditorViewModel NodeEditor
         {
             get => _nodeEditor;
             set => SetProperty(ref _nodeEditor, value);
-        } 
+        }
 
         public MainWindowViewModel()
         {
-            
+
         }
     }
 }

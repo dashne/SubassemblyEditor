@@ -7,7 +7,7 @@ using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
 {
-    public partial class NodeEditorViewModel
+    public partial class SubassemblyEditorViewModel
     {
         private PreviewScene _scene = PreviewScene.Empty;
         private string _previewError = "";
