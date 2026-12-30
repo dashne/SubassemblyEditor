@@ -6,6 +6,7 @@
     {
         public string Name { get; init; } = "";
         public bool IsChosen { get; init; }     // part of the shape that is picking
+        public bool IsAuxiliary { get; init; }  // drawn dashed
     }
 
     /// <summary>An area to hatch: one or more closed loops.</summary>

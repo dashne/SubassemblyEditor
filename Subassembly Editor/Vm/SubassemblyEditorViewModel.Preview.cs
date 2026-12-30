@@ -21,7 +21,7 @@ namespace Subassembly_Editor.Vm
         [
             "Location", "FlowInPoint", "FlowOutPoint", "FlowNoPoint", "IsSelected", "IsExpanded",
             "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
-            "Summary", "Points", "ReferencePoints", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets",
+            "Summary", "Points", "ReferencePoints", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets", "ShowsLinkOutput",
             "ElevationTargets", "SurfaceTargets",
             "Pick", "PickMessage", "IsPickingArea", "IsPickingLinks", "LinkChoices", "ChosenText",
         ];
@@ -87,7 +87,7 @@ namespace Subassembly_Editor.Vm
                 ["Origin"] = new("Origin", 0, 0)
             };
             bool left = Side.Value == SEdit.Core.SASide.Left;
-            foreach (var p in result.Points)
+            foreach (var p in result.Points.Concat(result.AuxiliaryPoints))
                 points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
             var links = new List<PreviewLink>();
             foreach (var (id, link) in NamedLinks(result))
@@ -97,6 +97,10 @@ namespace Subassembly_Editor.Vm
                         Name = id,
                         IsChosen = _picking?.Uses(id) == true
                     });
+
+            foreach (var link in result.AuxiliaryLinks)   // no code, drawn dashed
+                if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
+                    links.Add(new(from, to, "", from.IsBuilt && to.IsBuilt) { IsAuxiliary = true });
 
             PreviewSettings.ShowUsedCodes(result.Shapes.Select(shape => shape.Code));
 

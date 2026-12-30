@@ -21,6 +21,10 @@ namespace Subassembly_Editor.Nodes.Vm
                 };
         }
 
+        /// <summary>An auxiliary link: no code. Set when the node is made.</summary>
+        public bool IsAuxiliary { get; set; }
+        public bool UsesCodes => !IsAuxiliary;
+
         public PinVm StartPin { get; }
         public PinVm EndPin { get; }
         public PinVm CodePin { get; }
@@ -63,9 +67,9 @@ namespace Subassembly_Editor.Nodes.Vm
         private static string Shown(PinVm pin, string chosen) => pin.IsConnected ? pin.Source : chosen;
 
         public override string Summary => $"{Shown(StartPin, Start)} → {Shown(EndPin, End)}";
-        public override string OutputText => Title.Replace("Link ", "");
-        public override string LinkName => OutputText;
-        public override bool MakesLink => true;
+        public override string OutputText => Id;   // "Link L2" gives "L2"
+        public override string LinkName => IsAuxiliary ? "" : OutputText;
+        public override bool MakesLink => !IsAuxiliary;   // a Shape cannot use an auxiliary link
 
         public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) =>
             Points = ["Origin", .. points];
@@ -88,7 +92,9 @@ namespace Subassembly_Editor.Nodes.Vm
             // not finished yet: a link of no length, so the run does not stop (export is blocked by the warning)
             if (start.Length == 0 || end.Length == 0) start = end = "Origin";
 
-            return new Core.LinkNode { Id = Id, Next = next, Start = start, End = end, Code = Value(CodePin, Code) };
+            return IsAuxiliary
+                ? new Core.AuxiliaryLinkNode { Id = Id, Next = next, Start = start, End = end }
+                : new Core.LinkNode { Id = Id, Next = next, Start = start, End = end, Code = Value(CodePin, Code) };
         }
 
         public override string Warning

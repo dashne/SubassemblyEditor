@@ -77,18 +77,20 @@
                       Visibility="{Binding UsesElevationTarget, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding ElevationTargets}" SelectedItem="{Binding ElevationTarget}"/>
             </g:PinRow>
-            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
             <CheckBox Content="Add link" IsChecked="{Binding HasLink}" IsEnabled="{Binding CanAddLink}"/>
-            <g:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" IsEnabled="{Binding HasLink}">
+            <g:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" IsEnabled="{Binding HasLink}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding LinkCode, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
 
             <!-- outputs (pictures only until the pins step) -->
             <g:OutputRow Label="Point" Pin="{Binding PointPin}"/>
             <g:OutputRow Label="Link" Pin="{Binding LinkPin}"
-                         Visibility="{Binding HasLink, Converter={StaticResource Show}}"/>
+                         Visibility="{Binding ShowsLinkOutput, Converter={StaticResource Show}}"/>
         </StackPanel>
     </g:NodeCard>
 </UserControl>

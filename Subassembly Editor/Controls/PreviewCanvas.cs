@@ -318,6 +318,7 @@ namespace Subassembly_Editor.Controls
                 var pen = link.IsBuilt
                     ? new Pen(Paint(look.LinkColor), look.LinkWidth)
                     : new Pen(grey, 1.5) { DashStyle = DashStyles.Dash };
+                if (link.IsAuxiliary && link.IsBuilt) pen.DashStyle = DashStyles.Dash;
                 var a = ToScreen(link.Start.X, link.Start.Y);
                 var b = ToScreen(link.End.X, link.End.Y);
                 if (link.IsChosen) pen = new Pen(Paint("#FFD24A"), look.LinkWidth + 2);

@@ -32,6 +32,12 @@ namespace Subassembly_Editor.Nodes.Vm
                 };
         }
 
+        /// <summary>An auxiliary point: no point code and no link code. Set when the node is made.</summary>
+        public bool IsAuxiliary { get; set; }
+        public bool UsesCodes => !IsAuxiliary;
+        // an auxiliary link has no output pin yet: Core gives it its own name
+        public bool ShowsLinkOutput => HasLink && !IsAuxiliary;
+
         public PinVm DxPin { get; }
         public PinVm DyPin { get; }
         public PinVm AnglePin { get; }
@@ -164,6 +170,7 @@ namespace Subassembly_Editor.Nodes.Vm
         {
             OnPropertyChanged(nameof(CanAddLink));
             OnPropertyChanged(nameof(HasLink));
+            OnPropertyChanged(nameof(ShowsLinkOutput));
         }
         [CodeList] public string LinkCode { get => _linkCode; set => SetProperty(ref _linkCode, value); }
 
@@ -199,10 +206,10 @@ namespace Subassembly_Editor.Nodes.Vm
                 return $"from {Shown(FromPin, From)} · {string.Join(", ", parts)}";
             }
         }
-        public override string OutputText => Title.Replace("Point ", "");
+        public override string OutputText => Id;   // "Point P2" gives "P2"
         public override string PointName => OutputText;
         public override string LinkName => "L" + Title.Replace("Point P", "");
-        public override bool MakesLink => HasLink;
+        public override bool MakesLink => ShowsLinkOutput;   // a Shape cannot use an auxiliary link
         public override string TextFor(PinVm pin) => pin == LinkPin ? LinkName : OutputText;
 
 
@@ -218,9 +225,45 @@ namespace Subassembly_Editor.Nodes.Vm
         }
 
         public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
-            result.Points.LastOrDefault(p => p.Name == made.Id) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : "";
+            (IsAuxiliary ? result.AuxiliaryPoints : result.Points).LastOrDefault(p => p.Name == made.Id) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : "";
 
-        public override Core.Node ToCore(string? next, string? nextNo) => new Core.PointNode
+        public override Core.Node ToCore(string? next, string? nextNo)
+        {
+            var point = ToCorePoint(next);
+            if (!IsAuxiliary) return point with
+            {
+                Code = Value(CodePin, Code),
+                LinkCode = HasLink ? Value(LinkCodePin, LinkCode) : null,
+                LinkId = HasLink ? LinkName : null,   // without it Core names the link "P2", not "L2"
+            };
+
+            // the same geometry, as an auxiliary point
+            return new Core.AuxiliaryPointNode
+            {
+                Id = point.Id,
+                Next = point.Next,
+                AddLink = HasLink,
+                GeometryType = point.GeometryType,
+                From = point.From,
+                ReferencePoint = point.ReferencePoint,
+                DestinationPoint = point.DestinationPoint,
+                ReverseAngleReference = point.ReverseAngleReference,
+                ReverseSlopeDirection = point.ReverseSlopeDirection,
+                InterpolateParameter = point.InterpolateParameter,
+                Dx = point.Dx,
+                Dy = point.Dy,
+                Angle = point.Angle,
+                Distance = point.Distance,
+                Slope = point.Slope,
+                Code = null,
+                LinkCode = null,
+                OffsetTarget = point.OffsetTarget,
+                ElevationTarget = point.ElevationTarget,
+                SurfaceTarget = point.SurfaceTarget,
+            };
+        }
+
+        private Core.PointNode ToCorePoint(string? next) => new()
         {
             Id = Id,
             Next = next,
@@ -238,9 +281,6 @@ namespace Subassembly_Editor.Nodes.Vm
             Angle = UsesAngle ? Value(AnglePin, Angle) : null,
             Distance = UsesDistance ? Value(DistancePin, Distance) : null,
             Slope = UsesSlope ? Percent(Value(SlopePin, Slope)) : null,
-            Code = Value(CodePin, Code),
-            LinkCode = HasLink ? Value(LinkCodePin, LinkCode) : null,
-            LinkId = HasLink ? LinkName : null,   // without it Core names the link "P2", not "L2"
             OffsetTarget = UsesOffsetTarget && OffsetTarget != NoTarget ? OffsetTarget : null,
             ElevationTarget = UsesElevationTarget && ElevationTarget != NoTarget ? ElevationTarget : null,
             SurfaceTarget = UsesSurfaceTarget && SurfaceTarget != NoTarget ? SurfaceTarget : null,
