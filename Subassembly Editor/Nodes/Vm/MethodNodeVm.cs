@@ -7,8 +7,8 @@
         public MethodNodeVm()
         {
             Title = "Method";
-            SourcePin = new(this, type: PinType.Point);
-            ArgumentPin = new(this, type: PinType.PointOrText);
+            SourcePin = new(this, type: PinTypes.Point);
+            ArgumentPin = new(this, type: PinTypes.PointOrText);
             Output = new(this, isOutput: true);
             SourcePin.PropertyChanged += (_, e) =>
             {
@@ -26,7 +26,7 @@
         public PinVm ArgumentPin { get; }
         public PinVm Output { get; }
         private static readonly string[] PointMethods = ["DistanceTo", "SlopeTo"];
-        public IReadOnlyList<string> Methods => SourcePin.SourceType == PinType.Point ? PointMethods : [];
+        public IReadOnlyList<string> Methods => SourcePin.SourceType == PinTypes.Point ? PointMethods : [];
 
         public string Method
         {

@@ -11,7 +11,7 @@
         public PropertyNodeVm()
         {
             Title = "Property";
-            SourcePin = new(this, type: PinType.Element);
+            SourcePin = new(this, type: PinTypes.Element);
             Output = new(this, isOutput: true);
             SourcePin.PropertyChanged += OnSourceChanged;
         }
@@ -19,12 +19,10 @@
         public PinVm SourcePin { get; }
         public PinVm Output { get; }
 
-        public IReadOnlyList<string> Properties => SourcePin.SourceType switch
-        {
-            PinType.Point => PointProperties,
-            PinType.Link => LinkProperties,
-            _ => []
-        };
+        public IReadOnlyList<string> Properties => 
+            SourcePin.SourceType == PinTypes.Point ? PointProperties
+            : SourcePin.SourceType == PinTypes.Link ? LinkProperties
+            : [];
         public string Property
         {
             get => _property;
@@ -49,7 +47,7 @@
             {
                 OnPropertyChanged(nameof(Properties));
                 if (Properties.Count > 0 && !Properties.Contains(Property))
-                    Property = SourcePin.SourceType == PinType.Link ? "Slope" : "X";
+                    Property = SourcePin.SourceType == PinTypes.Link ? "Slope" : "X";
                 OnPropertyChanged(nameof(Property));   // reselect it in the combobox
             }
             Refresh();

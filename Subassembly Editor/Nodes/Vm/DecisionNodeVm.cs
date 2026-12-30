@@ -24,6 +24,13 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public override bool HasNoOutput => true;
 
+        public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline)
+        {
+            var branch = (Core.BranchNode)made;
+            if (branch is { Then: null, Else: null }) return "";
+            return next == branch.Then ? "True" : "False";
+        }
+
         public override Core.Node ToCore(string? next, string? nextNo) => new Core.BranchNode
         {
             Id = Id,

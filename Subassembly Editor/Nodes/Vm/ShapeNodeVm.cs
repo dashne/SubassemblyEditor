@@ -124,6 +124,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public override void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links) =>
             Links = string.Join(",", Chosen.Select(l => links.GetValueOrDefault(l, l)));
 
+        public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
+            ((Core.ShapeNode)made).Links;
+
         public override Core.Node ToCore(string? next, string? nextNo) => new Core.ShapeNode
         {
             Id = Id,

@@ -1,0 +1,13 @@
+namespace Subassembly_Editor.Nodes.Vm
+{
+    /// <summary>The pin types that only subassemblies have.</summary>
+    public static class PinTypes
+    {
+        private const string Color = "#B98CFF";
+
+        public static PinType Point { get; } = new(Color);
+        public static PinType Link { get; } = new(Color);
+        public static PinType Element { get; } = new(Color, alsoTakes: [Point, Link]);
+        public static PinType PointOrText { get; } = new(Color, alsoTakes: [Point, PinType.Text]);
+    }
+}

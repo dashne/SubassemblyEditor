@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NodeGraph.Editor;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -27,6 +28,24 @@ namespace NodeGraph.Controls
             set => SetValue(FileFilterProperty, value);
         }
 
-        public NodeCanvas() => InitializeComponent();
+        public NodeCanvas()
+        {
+            InitializeComponent();
+            DataContextChanged += (_, _) => AddNodeViews();
+        }
+
+        // one DataTemplate for each node type that names its view
+        private void AddNodeViews()
+        {
+            if (DataContext is not NodeEditorViewModel editor) return;
+
+            foreach (var kind in editor.MenuKinds)
+            {
+                if (kind.View is not { } view) continue;
+                var node = kind.Create().GetType();
+                Resources[new DataTemplateKey(node)] =
+                    new DataTemplate(node) { VisualTree = new FrameworkElementFactory(view) };
+            }
+        }
     }
 }

@@ -171,7 +171,7 @@ namespace NodeGraph.Editor
             if (!IsInOrder(from.Node, to.Node)) return;
 
             // text inputs keep many wires; the others keep one
-            foreach (var old in DataLinks.Where(l => l.To == to && (to.Type != PinType.Text || l.From == from)).ToList())
+            foreach (var old in DataLinks.Where(l => l.To == to && (!to.Type.ManyWires || l.From == from)).ToList())
                 RemoveData(old);
 
             DataLinks.Add(new DataLinkVm(from, to));

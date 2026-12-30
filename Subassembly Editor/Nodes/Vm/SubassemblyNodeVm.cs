@@ -20,6 +20,9 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>This node for Core (run and export). null: it is not a flow node.</summary>
         public virtual Core.Node? ToCore(string? next, string? nextNo) => null;
 
+        /// <summary>What the debugger shows for this node; "made" is what ToCore gave.</summary>
+        public virtual string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) => "";
+
         // the editor fills these, so they are not saved
         protected override bool IsSaved(string property) =>
             base.IsSaved(property) && property is not ("HasLink" or "Points");

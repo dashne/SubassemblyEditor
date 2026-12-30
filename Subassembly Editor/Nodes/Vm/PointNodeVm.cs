@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Subassembly_Editor.Debugging;
 using Core = SEdit.Core;
 
 namespace Subassembly_Editor.Nodes.Vm
@@ -12,9 +13,9 @@ namespace Subassembly_Editor.Nodes.Vm
             Title = "Point P2";
             DxPin = new(this); DyPin = new(this); AnglePin = new(this);
             DistancePin = new(this); SlopePin = new(this);
-            PointPin = new(this, isOutput: true, PinType.Point);
-            LinkPin = new(this, isOutput: true, PinType.Link);
-            FromPin = new(this, type: PinType.Point);
+            PointPin = new(this, isOutput: true, PinTypes.Point);
+            LinkPin = new(this, isOutput: true, PinTypes.Link);
+            FromPin = new(this, type: PinTypes.Point);
             CodePin = new(this, type: PinType.Text);
             LinkCodePin = new(this, type: PinType.Text);
 
@@ -215,6 +216,9 @@ namespace Subassembly_Editor.Nodes.Vm
             if (points.TryGetValue(ReferencePoint, out var reference)) ReferencePoint = reference;
             if (points.TryGetValue(DestinationPoint, out var to)) DestinationPoint = to;
         }
+
+        public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
+            result.Points.LastOrDefault(p => p.Name == made.Id) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : "";
 
         public override Core.Node ToCore(string? next, string? nextNo) => new Core.PointNode
         {

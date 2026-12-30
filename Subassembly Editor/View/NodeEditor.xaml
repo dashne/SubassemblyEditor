@@ -5,41 +5,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
              xmlns:graph="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
-             xmlns:view1="clr-namespace:Subassembly_Editor.Nodes.View"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
-             xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              d:DataContext="{d:DesignInstance Type=root:SubassemblyEditorViewModel, IsDesignTimeCreatable=True}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
-        <!-- which view draws which node -->
-        <DataTemplate DataType="{x:Type vm:PointNodeVm}">
-            <view1:PointNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:LinkNodeVm}">
-            <view1:LinkNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ShapeNodeVm}">
-            <view1:ShapeNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:NumberNodeVm}">
-            <view1:NumberNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:TextNodeVm}">
-            <view1:TextNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:PropertyNodeVm}">
-            <view1:PropertyNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:MethodNodeVm}">
-            <view1:MethodNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:MathNodeVm}">
-            <view1:MathNodeView/>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:DecisionNodeVm}">
-            <view1:DecisionNodeView/>
-        </DataTemplate>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
     <DockPanel>

@@ -3,7 +3,19 @@ using WPFLib.Common;
 
 namespace NodeGraph.Nodes
 {
-    public enum PinType { Number, Point, Link, Text, Element, Boolean, PointOrText }
+    /// <summary>A kind of value that a pin gives or takes. An app can make its own.</summary>
+    public sealed class PinType(string color, bool manyWires = false, params PinType[] alsoTakes)
+    {
+        public static PinType Number { get; } = new("#FFA53D");
+        public static PinType Text { get; } = new("#5CB8FF", manyWires: true);
+        public static PinType Boolean { get; } = new("#6EE787");
+
+        public string Color { get; } = color;
+        /// <summary>True when an input of this type keeps many wires.</summary>
+        public bool ManyWires { get; } = manyWires;
+
+        public bool Accepts(PinType from) => this == from || alsoTakes.Contains(from);
+    }
 
     public class PinVm : ViewModelBase
     {
@@ -11,11 +23,11 @@ namespace NodeGraph.Nodes
         private Point _offset;
         private bool _isHidden;
 
-        public PinVm(NodeVm node, bool isOutput = false, PinType type = PinType.Number)
+        public PinVm(NodeVm node, bool isOutput = false, PinType? type = null)
         {
             Node = node;
             IsOutput = isOutput;
-            Type = type;
+            _type = type ?? PinType.Number;
             node.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(NodeVm.Location) or nameof(NodeVm.IsExpanded))
@@ -31,17 +43,9 @@ namespace NodeGraph.Nodes
             get => _type;
             set { SetProperty(ref _type, value); OnPropertyChanged(nameof(Color)); }
         }
-        public string Color => Type switch
-        {
-            PinType.Number => "#FFA53D",
-            PinType.Text => "#5CB8FF",
-            PinType.Boolean => "#6EE787",
-            _ => "#B98CFF"
-        };
+        public string Color => Type.Color;
 
-        public bool Accepts(PinType from) => Type == from
-                                             || (Type == PinType.Element && from is PinType.Point or PinType.Link)
-                                             || (Type == PinType.PointOrText && from is PinType.Point or PinType.Text);
+        public bool Accepts(PinType from) => Type.Accepts(from);
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
         public bool IsHidden { get => _isHidden; set => SetProperty(ref _isHidden, value); }
 

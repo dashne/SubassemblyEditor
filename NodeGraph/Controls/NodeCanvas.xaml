@@ -4,9 +4,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:NodeGraph.Behaviors"
-             xmlns:controls="clr-namespace:NodeGraph.Controls">
+             xmlns:controls="clr-namespace:NodeGraph.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             d:DesignHeight="450" d:DesignWidth="800"
+             >
     <!-- the grid with nodes and wires. Its DataContext is a NodeEditorViewModel;
-         the node views come from the DataTemplates of whoever uses this control -->
+         each node view is named by its NodeKind -->
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>

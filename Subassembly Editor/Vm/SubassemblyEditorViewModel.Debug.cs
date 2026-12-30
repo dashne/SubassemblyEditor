@@ -226,7 +226,7 @@ namespace Subassembly_Editor.Vm
         // what the wire's expression is worth before this step runs; empty if it is not a number
         private string NumberOn(DataLinkVm wire, IReadOnlyDictionary<string, double> variables)
         {
-            if (wire.From.Type is not (PinType.Number or PinType.Boolean)) return "";
+            if (wire.From.Type != PinType.Number && wire.From.Type != PinType.Boolean) return "";
 
             double Look(string name)
             {

@@ -8,10 +8,10 @@ namespace Subassembly_Editor.Nodes.Vm
         public LinkNodeVm()
         {
             Title = "Link L1";
-            StartPin = new(this, type: PinType.Point);
-            EndPin = new(this, type: PinType.Point);
+            StartPin = new(this, type: PinTypes.Point);
+            EndPin = new(this, type: PinTypes.Point);
             CodePin = new(this, type: PinType.Text);
-            LinkPin = new(this, isOutput: true, PinType.Link);
+            LinkPin = new(this, isOutput: true, PinTypes.Link);
 
             // refresh the collapsed text when a wired point changes
             foreach (var pin in new[] { StartPin, EndPin })
@@ -74,6 +74,12 @@ namespace Subassembly_Editor.Nodes.Vm
         {
             if (points.TryGetValue(Start, out var start)) Start = start;
             if (points.TryGetValue(End, out var end)) End = end;
+        }
+
+        public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline)
+        {
+            var link = (Core.LinkNode)made;
+            return $"{(link.Start.Length == 0 ? "Origin" : link.Start)} → {link.End}";
         }
 
         public override Core.Node ToCore(string? next, string? nextNo)

@@ -42,15 +42,8 @@ namespace Subassembly_Editor.Debugging
                 bool failed = run.Error.Length > 0 && i == result.Trace.Count - 1;
                 string? next = i + 1 < result.Trace.Count ? result.Trace[i + 1].NodeId : null;
 
-                string text = failed ? run.Error : core.First(n => n.Id == id) switch
-                {
-                    PointNode => PointText(result, id, baseline),
-                    LinkNode l => $"{(l.Start.Length == 0 ? "Origin" : l.Start)} → {l.End}",
-                    BranchNode { Then: null, Else: null } => "",
-                    BranchNode b => next == b.Then ? "True" : "False",
-                    ShapeNode s => s.Links,
-                    _ => ""
-                };
+                string text = failed ? run.Error
+                    : ((SubassemblyNodeVm)nodes[id]).StepText(core.First(n => n.Id == id), result, next, baseline);
                 if (!failed && result.ExecutionIssues.FirstOrDefault(x => x.NodeId == id) is { } issue)
                     text = issue.Message;
                 run.Steps.Add(new DebugStep(nodes[id], text));
@@ -123,9 +116,6 @@ namespace Subassembly_Editor.Debugging
 
         // "Point P2" gives "P2"
         private static string Id(NodeVm node) => node.Title[(node.Title.LastIndexOf(' ') + 1)..];
-
-        private static string PointText(Result result, string id, BaselineValues baseline) =>
-            result.Points.LastOrDefault(p => p.Name == id) is { } p ? Describe(p.X, p.Y, baseline) : "";
 
         // X, Y from the subassembly origin; Offset, Elevation from the corridor
         public static string Describe(double x, double y, BaselineValues baseline) =>
