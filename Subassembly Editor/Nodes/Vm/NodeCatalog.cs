@@ -11,6 +11,7 @@ namespace Subassembly_Editor.Nodes.Vm
             new("Link",     "#4FC3F7", () => new LinkNodeVm(), typeof(LinkNodeView),     "Link L"),
             new("Aux Point", "#2DD4A7", () => new PointNodeVm { IsAuxiliary = true, Title = "AuxPoint AP1" }, typeof(PointNodeView), "AuxPoint AP"),
             new("Aux Link",  "#4FC3F7", () => new LinkNodeVm { IsAuxiliary = true, Title = "AuxLink AL1" },   typeof(LinkNodeView),  "AuxLink AL"),
+            new("Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm(), typeof(SurfaceLinkNodeView), "Surface Link L"),
             new("Shape",    "#9CCC65", () => new ShapeNodeVm(), typeof(ShapeNodeView),    "Shape S"),
             new("Number",   "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView),   "Number N"),
             new("Text",     "#5CB8FF", () => new TextNodeVm(), typeof(TextNodeView),     "Text T"),

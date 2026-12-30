@@ -130,7 +130,7 @@ namespace NodeGraph.Editor
             foreach (var node in Nodes.Concat(more ?? []))
                 foreach (var start in NumberedWith(prefix))
                     if (node.Title.StartsWith(start) && int.TryParse(node.Title[start.Length..], out int n))
-                        last = Math.Max(last, n);
+                        last = Math.Max(last, n + node.Numbers - 1);
             return prefix + (last + 1);
         }
 

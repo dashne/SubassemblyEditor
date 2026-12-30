@@ -4,10 +4,16 @@ using static System.FormattableString;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
+    /// <summary>Marks a drop-down that holds a target name, so renaming the target updates it.</summary>
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class TargetNameAttribute : Attribute;
+
     /// <summary>A node that knows about points, links and Core. The editor itself only knows NodeVm.</summary>
     public class SubassemblyNodeVm : NodeVm
     {
         public virtual string PointName => "";          // the point this node makes
+        /// <summary>All the points it makes; a node with more than one overrides this.</summary>
+        public virtual IReadOnlyList<string> PointNames => PointName.Length > 0 ? [PointName] : [];
         public virtual string LinkName => "";           // the name of its link
         public virtual bool MakesLink => false;         // true when the link really exists
 
@@ -16,6 +22,15 @@ namespace Subassembly_Editor.Nodes.Vm
 
         /// <summary>Copied nodes got new names: use them ("P2" -> "P5").</summary>
         public virtual void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links) { }
+
+        /// <summary>The editor tells the node which targets exist.</summary>
+        public virtual void ShowTargets(IReadOnlyList<string> offsets, IReadOnlyList<string> elevations,
+                                        IReadOnlyList<string> surfaces)
+        { }
+
+        /// <summary>The rows this node adds to the debugger's values panel.</summary>
+        public virtual IEnumerable<(string Name, string Text)> DebugPoints(string stepText, Core.Result result,
+                                                                          Core.BaselineValues baseline) => [];
 
         /// <summary>This node for Core (run and export). null: it is not a flow node.</summary>
         public virtual Core.Node? ToCore(string? next, string? nextNo) => null;

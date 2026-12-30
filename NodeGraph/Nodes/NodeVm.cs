@@ -36,6 +36,8 @@ namespace NodeGraph.Nodes
         public virtual string OutputText => Title;
         /// <summary>One line shown when the node is collapsed.</summary>
         public virtual string Summary => "";
+        /// <summary>How many numbers the title takes: with 2, "... 3" also uses 4.</summary>
+        public virtual int Numbers => 1;
         public virtual string TextFor(PinVm pin) => OutputText;
         /// <summary>True when a wired field shows this node's text as written, not as an expression.</summary>
         public virtual bool GivesLiteral => false;

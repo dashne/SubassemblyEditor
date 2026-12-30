@@ -121,8 +121,10 @@ namespace Subassembly_Editor.Vm
             new DebugValue("Origin", DebugRun.Describe(0, 0, _run.Baseline)),
             .. _run.Steps.Take(_step + 1)
                 .Select((step, i) => (step, i))
-                .Where(x => x.step.Node is PointNodeVm && x.step.Node.DebugState != DebugState.Error)
-                .Select(x => new DebugValue(x.step.Node.OutputText, x.step.Text, x.i == _step))
+                .Where(x => x.step.Node.DebugState != DebugState.Error)
+                .SelectMany(x => ((SubassemblyNodeVm)x.step.Node)
+                    .DebugPoints(x.step.Text, _run.Result!, _run.Baseline)
+                    .Select(p => new DebugValue(p.Name, p.Text, x.i == _step)))
         ];
 
         // the whole graph, run once

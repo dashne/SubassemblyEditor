@@ -56,7 +56,7 @@ namespace Subassembly_Editor.Vm
 
         // Point P2 makes the link "L2", so points and Link nodes share one row of numbers
         protected override IReadOnlyList<string> NumberedWith(string prefix) =>
-            prefix is "Point P" or "Link L" ? ["Point P", "Link L"] : [prefix];
+            prefix is "Point P" or "Link L" or "Surface Link L" ? ["Point P", "Link L", "Surface Link L"] : [prefix];
 
         protected override void NodeChanged(NodeVm node, string? property)
         {
@@ -70,6 +70,8 @@ namespace Subassembly_Editor.Vm
                 if (!point.HasLink) DisconnectData(point.LinkPin);
                 RefreshLists();   // a link appeared or disappeared
             }
+            if (property == nameof(SubassemblyNodeVm.PointNames)) RefreshLists();   // a point got a new name
+
             // a new output type drops the wires that no longer fit
             if (node is PropertyNodeVm changed && property == nameof(PropertyNodeVm.Property))
                 foreach (var wire in DataLinks.Where(l => l.From == changed.Output && !l.To.Accepts(l.From.Type)).ToList())
@@ -80,12 +82,12 @@ namespace Subassembly_Editor.Vm
         protected override void RefreshLists()
         {
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
-            var makers = nodes.Where(n => n.PointName.Length > 0 || n.MakesLink).ToList();
+            var makers = nodes.Where(n => n.PointNames.Count > 0 || n.MakesLink).ToList();
             foreach (var node in nodes.Where(n => n.HasFlow))
             {
                 var earlier = makers.Where(m => IsBefore(m, node)).ToList();
                 node.ShowEarlier(
-                    [.. earlier.Where(m => m.PointName.Length > 0).Select(m => m.PointName)],
+                    [.. earlier.SelectMany(m => m.PointNames)],
                     [.. earlier.Where(m => m.MakesLink).Select(m => m.LinkName)]);
             }
         }
@@ -98,10 +100,10 @@ namespace Subassembly_Editor.Vm
             foreach (var node in copies)
             {
                 var named = node as SubassemblyNodeVm;
-                var (point, link) = (named?.PointName ?? "", named?.LinkName ?? "");
+                var (old, link) = (named?.PointNames ?? [], named?.LinkName ?? "");
                 if (!Renumber(node, copies) || named == null) continue;
 
-                if (point.Length > 0) points[point] = named.PointName;
+                foreach (var (was, now) in old.Zip(named.PointNames)) points[was] = now;
                 if (link.Length > 0) links[link] = named.LinkName;
             }
             foreach (var node in copies.OfType<SubassemblyNodeVm>()) node.Rename(points, links);

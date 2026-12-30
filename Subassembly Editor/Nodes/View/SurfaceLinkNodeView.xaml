@@ -1,0 +1,55 @@
+﻿<UserControl x:Class="Subassembly_Editor.Nodes.View.SurfaceLinkNodeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
+             xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SurfaceLinkNodeVm, IsDesignTimeCreatable=True}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Show"/>
+    </UserControl.Resources>
+
+    <g:NodeCard BorderBrush="#26C6DA">
+        <StackPanel>
+            <g:PinRow Label="Surface" PinVisibility="Hidden">
+                <ComboBox ItemsSource="{Binding SurfaceTargets}" SelectedItem="{Binding SurfaceTarget}"/>
+            </g:PinRow>
+            <g:PinRow Label="Start offset" PinVisibility="Hidden">
+                <ComboBox ItemsSource="{Binding OffsetTargets}" SelectedItem="{Binding StartOffsetTarget}"/>
+            </g:PinRow>
+            <g:PinRow Label="Start X" Pin="{Binding StartXPin}" IsConnected="{Binding StartXPin.IsConnected}"
+                      Visibility="{Binding UsesStartX, Converter={StaticResource Show}}">
+                <TextBox Text="{Binding StartX, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="End offset" PinVisibility="Hidden">
+                <ComboBox ItemsSource="{Binding OffsetTargets}" SelectedItem="{Binding EndOffsetTarget}"/>
+            </g:PinRow>
+            <g:PinRow Label="End X" Pin="{Binding EndXPin}" IsConnected="{Binding EndXPin.IsConnected}"
+                      Visibility="{Binding UsesEndX, Converter={StaticResource Show}}">
+                <TextBox Text="{Binding EndX, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="Depth" Pin="{Binding DepthPin}" IsConnected="{Binding DepthPin.IsConnected}">
+                <TextBox Text="{Binding Depth, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="Layout depth" PinVisibility="Hidden">
+                <TextBox Text="{Binding LayoutDepth, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+                <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="Start code" Pin="{Binding StartCodePin}" IsConnected="{Binding StartCodePin.IsConnected}">
+                <TextBox Text="{Binding StartPointCode, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <g:PinRow Label="End code" Pin="{Binding EndCodePin}" IsConnected="{Binding EndCodePin.IsConnected}">
+                <TextBox Text="{Binding EndPointCode, UpdateSourceTrigger=PropertyChanged}"/>
+            </g:PinRow>
+            <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
+                       Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
+            <g:OutputRow Label="{Binding StartPointName}" Pin="{Binding StartPointPin}"/>
+            <g:OutputRow Label="{Binding EndPointName}" Pin="{Binding EndPointPin}"/>
+            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"/>
+        </StackPanel>
+    </g:NodeCard>
+</UserControl>

@@ -90,10 +90,13 @@ namespace NodeGraph.Editor
         // true if the name was taken and the node got a new number
         protected bool Renumber(NodeVm node, List<NodeVm> copies)
         {
-            if (!Nodes.Any(n => n.Title == node.Title)) return false;   // free (after Cut)
-
             var prefix = node.Title.TrimEnd("0123456789".ToCharArray());
-            if (prefix == node.Title) return false;                     // "Math" has no number
+            if (!int.TryParse(node.Title[prefix.Length..], out int first)) return false;   // "Math" has no number
+
+            bool taken = Nodes.Any(other => NumberedWith(prefix).Any(start =>
+                other.Title.StartsWith(start) && int.TryParse(other.Title[start.Length..], out int n)
+                && n < first + node.Numbers && first < n + other.Numbers));
+            if (!taken) return false;   // free (after Cut)
 
             node.Title = NextTitle(prefix, copies);
             return true;

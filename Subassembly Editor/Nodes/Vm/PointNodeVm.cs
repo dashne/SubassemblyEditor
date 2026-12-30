@@ -208,6 +208,11 @@ namespace Subassembly_Editor.Nodes.Vm
         }
         public override string OutputText => Id;   // "Point P2" gives "P2"
         public override string PointName => OutputText;
+        public override IEnumerable<(string Name, string Text)> DebugPoints(string stepText, Core.Result result,
+            Core.BaselineValues baseline) => [(OutputText, stepText)];
+        public override void ShowTargets(IReadOnlyList<string> offsets, IReadOnlyList<string> elevations,
+                                         IReadOnlyList<string> surfaces) =>
+            (OffsetTargets, ElevationTargets, SurfaceTargets) = (offsets, elevations, surfaces);
         public override string LinkName => "L" + Title.Replace("Point P", "");
         public override bool MakesLink => ShowsLinkOutput;   // a Shape cannot use an auxiliary link
         public override string TextFor(PinVm pin) => pin == LinkPin ? LinkName : OutputText;
@@ -330,16 +335,19 @@ namespace Subassembly_Editor.Nodes.Vm
                 RefreshWarning();
             }
         }
+        [TargetName]
         public string SurfaceTarget
         {
             get => _surfaceTarget;
             set { if (value is null) return; SetProperty(ref _surfaceTarget, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
         }
+        [TargetName]
         public string OffsetTarget
         {
             get => _offsetTarget;
             set { if (value is null) return; SetProperty(ref _offsetTarget, value); OnPropertyChanged(nameof(Summary)); RefreshWarning(); }
         }
+        [TargetName]
         public string ElevationTarget
         {
             get => _elevationTarget;
