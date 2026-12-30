@@ -8,10 +8,10 @@
              Width="240" Foreground="White" BorderBrush="#2DD4A7"
              d:DataContext="{d:DesignInstance Type=vm:NodeVm, IsDesignTimeCreatable=True}">
     <UserControl.Resources>
-        <!-- the flat TextBox, ComboBox and CheckBox are shared: edit them in Styles/FlatControls.xaml -->
+        <!-- the flat TextBox, ComboBox and CheckBox are shared: edit them in NodeGraph/Styles/FlatControls.xaml -->
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+                <ResourceDictionary Source="/NodeGraph;component/Styles/FlatControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>

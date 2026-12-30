@@ -6,6 +6,8 @@
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:graph="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
+             xmlns:graphBehaviors="clr-namespace:NodeGraph.Behaviors;assembly=NodeGraph"
              xmlns:view1="clr-namespace:Subassembly_Editor.Nodes.View"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
@@ -52,7 +54,7 @@
         <!-- the rest of the space: the canvas and what floats over it -->
         <Grid>
             <b:Interaction.Behaviors>
-                <behaviors:ReportSize Size="{Binding ViewportSize, Mode=TwoWay}"/>
+                <graphBehaviors:ReportSize Size="{Binding ViewportSize, Mode=TwoWay}"/>
             </b:Interaction.Behaviors>
 
             <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
@@ -67,8 +69,8 @@
                     <KeyBinding Key="Escape" Command="{Binding StopDebugCommand}"/>
                 </Grid.InputBindings>
                 <b:Interaction.Behaviors>
-                    <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
-                    <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
+                    <graphBehaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
+                    <graphBehaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
                     <behaviors:NodeEditorConnect/>
                     <behaviors:NodeEditorBoxSelect Host="{Binding ElementName=NodesHost}"/>
                     <behaviors:NodeEditorFiles/>
@@ -111,7 +113,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
+                            <graph:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
                                Stroke="White" StrokeThickness="3"/>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsNo}" Value="True">
@@ -149,7 +151,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
+                            <graph:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
                                Stroke="{Binding From.Color}" StrokeThickness="2" Label="{Binding Value}"/>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
@@ -179,25 +181,25 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <controls:NodeItemsControl x:Name="NodesHost" 
+                <graph:NodeItemsControl x:Name="NodesHost" 
                                        ItemsSource="{Binding Nodes}"
                                        MovedCommand="{Binding NodesMovedCommand}"
                                        DraggingCommand="{Binding DraggingCommand}"
                                        ClickedCommand="{Binding JumpCommand}"
                                        >
 
-                    <controls:NodeItemsControl.RenderTransform>
+                    <graph:NodeItemsControl.RenderTransform>
                         <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                    </controls:NodeItemsControl.RenderTransform>
+                    </graph:NodeItemsControl.RenderTransform>
 
-                    <controls:NodeItemsControl.ItemsPanel>
+                    <graph:NodeItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <Canvas/>
                         </ItemsPanelTemplate>
-                    </controls:NodeItemsControl.ItemsPanel>
+                    </graph:NodeItemsControl.ItemsPanel>
 
-                    <controls:NodeItemsControl.ItemContainerStyle>
-                        <Style TargetType="controls:NodeContainer">
+                    <graph:NodeItemsControl.ItemContainerStyle>
+                        <Style TargetType="graph:NodeContainer">
                             <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
                             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                             <Style.Triggers>
@@ -207,26 +209,26 @@
                             </Style.Triggers>
                         </Style>
 
-                    </controls:NodeItemsControl.ItemContainerStyle>
+                    </graph:NodeItemsControl.ItemContainerStyle>
 
                     <!-- Visuals only: no drag code here -->
                     <!--
-                <controls:NodeItemsControl.ItemTemplate>
+                <graph:NodeItemsControl.ItemTemplate>
                     <DataTemplate>
                         <controls:NodeCard>
                             <TextBlock Text="Body"/>
                         </controls:NodeCard>
                     </DataTemplate>
-                </controls:NodeItemsControl.ItemTemplate>-->
-                </controls:NodeItemsControl>
+                </graph:NodeItemsControl.ItemTemplate>-->
+                </graph:NodeItemsControl>
                 <Canvas IsHitTestVisible="False">
                     <Canvas.RenderTransform>
                         <MatrixTransform Matrix="{Binding ViewMatrix}"/>
                     </Canvas.RenderTransform>
-                    <controls:Wire Start="{Binding PendingStart}" End="{Binding PendingEnd}"
+                    <graph:Wire Start="{Binding PendingStart}" End="{Binding PendingEnd}"
                                Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
                                Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
-                    <controls:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
+                    <graph:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
                                Visibility="{Binding IsDataWiring, Converter={StaticResource Show}}"
                                Stroke="{Binding PendingPin.Color}" StrokeThickness="2" StrokeDashArray="4 3"/>
                 </Canvas>

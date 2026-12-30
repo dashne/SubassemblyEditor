@@ -7,7 +7,7 @@
         xmlns:view="clr-namespace:Subassembly_Editor.View"
         xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
         xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
-        xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
+        xmlns:graph="clr-namespace:NodeGraph.Behaviors;assembly=NodeGraph"
         mc:Ignorable="d"
         Background="#14171D"
         Title="MainWindow" Height="600" Width="1200">
@@ -16,7 +16,7 @@
     </Window.DataContext>
     <!-- Ctrl+Z and Ctrl+Y for the whole window: nodes and parameters -->
     <b:Interaction.Behaviors>
-        <behaviors:UndoKeys UndoCommand="{Binding NodeEditor.UndoCommand}"
+        <graph:UndoKeys UndoCommand="{Binding NodeEditor.UndoCommand}"
                             RedoCommand="{Binding NodeEditor.RedoCommand}"/>
     </b:Interaction.Behaviors>
     <DockPanel>

@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Input;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public class NodeItemsControl : ItemsControl
     {

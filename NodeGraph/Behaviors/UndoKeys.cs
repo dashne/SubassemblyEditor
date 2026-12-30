@@ -1,10 +1,10 @@
-﻿using Microsoft.Xaml.Behaviors;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using Microsoft.Xaml.Behaviors;
 
-namespace Subassembly_Editor.Behaviors
+namespace NodeGraph.Behaviors
 {
     /// <summary>Ctrl+Z and Ctrl+Y work everywhere, also while the cursor is in a text box.</summary>
     public class UndoKeys : Behavior<Window>

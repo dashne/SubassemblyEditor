@@ -12,7 +12,7 @@
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Styles/FlatControls.xaml"/>
+                <ResourceDictionary Source="/NodeGraph;component/Styles/FlatControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <Style x:Key="Title" TargetType="TextBlock">

@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public class NodeContainer : ContentControl
     {

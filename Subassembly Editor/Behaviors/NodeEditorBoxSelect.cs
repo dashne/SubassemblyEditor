@@ -2,7 +2,7 @@
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Xaml.Behaviors;
-using Subassembly_Editor.Controls;
+using NodeGraph.Controls;
 using Subassembly_Editor.Vm;
 
 namespace Subassembly_Editor.Behaviors

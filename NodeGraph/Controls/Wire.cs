@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public class Wire : Shape
     {

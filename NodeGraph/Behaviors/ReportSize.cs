@@ -1,7 +1,7 @@
-﻿using Microsoft.Xaml.Behaviors;
-using System.Windows;
+﻿using System.Windows;
+using Microsoft.Xaml.Behaviors;
 
-namespace Subassembly_Editor.Behaviors
+namespace NodeGraph.Behaviors
 {
     /// <summary>Tells the view model how big an element is on screen.</summary>
     public class ReportSize : Behavior<FrameworkElement>
