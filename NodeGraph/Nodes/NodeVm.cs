@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Text;
+﻿using System.Reflection;
 using System.Windows;
 using WPFLib.Common;
 
-namespace Subassembly_Editor.Nodes.Vm
+namespace NodeGraph.Nodes
 {
     public enum DebugState { None, Done, Now, Error, Next, Skipped }
     public class NodeVm : ViewModelBase

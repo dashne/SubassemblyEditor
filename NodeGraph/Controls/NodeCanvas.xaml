@@ -1,0 +1,188 @@
+﻿<UserControl x:Class="NodeGraph.Controls.NodeCanvas"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:behaviors="clr-namespace:NodeGraph.Behaviors"
+             xmlns:controls="clr-namespace:NodeGraph.Controls">
+    <!-- the grid with nodes and wires. Its DataContext is a NodeEditorViewModel;
+         the node views come from the DataTemplates of whoever uses this control -->
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Show"/>
+    </UserControl.Resources>
+    <Grid>
+        <b:Interaction.Behaviors>
+            <behaviors:ReportSize Size="{Binding ViewportSize, Mode=TwoWay}"/>
+        </b:Interaction.Behaviors>
+
+        <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
+            <Grid.InputBindings>
+                <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
+                <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
+                <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
+                <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>
+                <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}"/>
+            </Grid.InputBindings>
+            <b:Interaction.Behaviors>
+                <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
+                <behaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
+                <behaviors:NodeEditorConnect/>
+                <behaviors:NodeEditorBoxSelect Host="{Binding ElementName=NodesHost}"/>
+                <behaviors:NodeEditorFiles Filter="{Binding FileFilter, ElementName=Root}"/>
+            </b:Interaction.Behaviors>
+
+            <Rectangle>
+                <Rectangle.ContextMenu>
+                    <ContextMenu>
+                        <ContextMenu.Template>
+                            <ControlTemplate TargetType="ContextMenu">
+                                <controls:AddNodeMenu/>
+                            </ControlTemplate>
+                        </ContextMenu.Template>
+                    </ContextMenu>
+                </Rectangle.ContextMenu>
+                <Rectangle.Fill>
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+                        <DrawingBrush.Transform>
+                            <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                        </DrawingBrush.Transform>
+                        <DrawingBrush.Drawing>
+                            <GeometryDrawing Geometry="M0,0 L20,0 M0,0 L0,20">
+                                <GeometryDrawing.Pen>
+                                    <Pen Brush="#333333" Thickness="1"/>
+                                </GeometryDrawing.Pen>
+                            </GeometryDrawing>
+                        </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+
+            <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
+                <ItemsControl.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
+                           Stroke="White" StrokeThickness="3"/>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsNo}" Value="True">
+                                <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                <Setter TargetName="Flow" Property="StrokeThickness" Value="5"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsDimmed}" Value="True">
+                                <Setter TargetName="Flow" Property="Opacity" Value="0.2"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsTaken}" Value="True">
+                                <Setter TargetName="Flow" Property="Stroke" Value="#2DD4A7"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSkipped}" Value="True">
+                                <Setter TargetName="Flow" Property="Opacity" Value="0.25"/>
+                            </DataTrigger>
+                            <!-- last, so it wins: a dragged node can be dropped here -->
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Flow" Property="Stroke" Value="#FFD24A"/>
+                                <Setter TargetName="Flow" Property="StrokeThickness" Value="6"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding DataLinks}" IsHitTestVisible="False" Focusable="False">
+                <ItemsControl.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
+                           Stroke="{Binding From.Color}" StrokeThickness="2" Label="{Binding Value}"/>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
+                                <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsValid}" Value="False">
+                                <Setter TargetName="Line" Property="Stroke" Value="#FF5C5C"/>
+                                <Setter TargetName="Line" Property="StrokeDashArray" Value="6 3"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsTaken}" Value="True">
+                                <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsDimmed}" Value="True">
+                                <Setter TargetName="Line" Property="Opacity" Value="0.2"/>
+                            </DataTrigger>
+                            <!-- last, so it wins: a dragged node can be dropped here -->
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Line" Property="Stroke" Value="#FFD24A"/>
+                                <Setter TargetName="Line" Property="StrokeThickness" Value="6"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <controls:NodeItemsControl x:Name="NodesHost" 
+                                   ItemsSource="{Binding Nodes}"
+                                   MovedCommand="{Binding NodesMovedCommand}"
+                                   DraggingCommand="{Binding DraggingCommand}"
+                                   ClickedCommand="{Binding NodeClickedCommand, ElementName=Root}"
+                                   >
+
+                <controls:NodeItemsControl.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </controls:NodeItemsControl.RenderTransform>
+
+                <controls:NodeItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </controls:NodeItemsControl.ItemsPanel>
+
+                <controls:NodeItemsControl.ItemContainerStyle>
+                    <Style TargetType="controls:NodeContainer">
+                        <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
+                        <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Panel.ZIndex" Value="1"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+
+                </controls:NodeItemsControl.ItemContainerStyle>
+            </controls:NodeItemsControl>
+            <Canvas IsHitTestVisible="False">
+                <Canvas.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </Canvas.RenderTransform>
+                <controls:Wire Start="{Binding PendingStart}" End="{Binding PendingEnd}"
+                           Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
+                           Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
+                <controls:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
+                           Visibility="{Binding IsDataWiring, Converter={StaticResource Show}}"
+                           Stroke="{Binding PendingPin.Color}" StrokeThickness="2" StrokeDashArray="4 3"/>
+            </Canvas>
+            <Canvas IsHitTestVisible="False">
+                <Rectangle Canvas.Left="{Binding SelectionBox.X}" Canvas.Top="{Binding SelectionBox.Y}"
+                       Width="{Binding SelectionBox.Width}" Height="{Binding SelectionBox.Height}"
+                       Visibility="{Binding IsBoxSelecting, Converter={StaticResource Show}}"
+                       Fill="#222DD4A7" Stroke="#2DD4A7" StrokeThickness="1"/>
+            </Canvas>
+        </Grid>
+    </Grid>
+</UserControl>

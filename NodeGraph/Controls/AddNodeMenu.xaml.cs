@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public partial class AddNodeMenu : UserControl
     {

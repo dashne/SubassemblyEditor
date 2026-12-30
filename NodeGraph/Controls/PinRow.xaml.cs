@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using NodeGraph.Nodes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -10,13 +8,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Subassembly_Editor.Nodes.Vm;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
-    /// <summary>
-    /// Interaction logic for PinRow.xaml
-    /// </summary>
     public partial class PinRow : UserControl
     {
         public static readonly DependencyProperty PinProperty =

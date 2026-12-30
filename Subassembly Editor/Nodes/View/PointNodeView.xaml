@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
              xmlns:vm1="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm1:PointNodeVm, IsDesignTimeCreatable=True}">
@@ -11,84 +11,84 @@
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
-    <c:NodeCard>
+    <g:NodeCard>
         <StackPanel>
-            <c:PinRow Label="Type" PinVisibility="Hidden">
+            <g:PinRow Label="Type" PinVisibility="Hidden">
                 <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}"/>
-            </c:PinRow>
-            <c:PinRow Label="From" Pin="{Binding FromPin}" IsConnected="{Binding FromPin.IsConnected}">
+            </g:PinRow>
+            <g:PinRow Label="From" Pin="{Binding FromPin}" IsConnected="{Binding FromPin.IsConnected}">
                 <ComboBox ItemsSource="{Binding Points}" SelectedItem="{Binding From}"/>
-            </c:PinRow>
+            </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
-            <c:PinRow Label="Reference" PinVisibility="Hidden" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
+            <g:PinRow Label="Reference" PinVisibility="Hidden" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding ReferencePoints}" SelectedItem="{Binding ReferencePoint}"/>
-            </c:PinRow>
+            </g:PinRow>
             <CheckBox Content="Reverse angle reference" IsChecked="{Binding ReverseAngle}"
                       Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"/>
-            <c:PinRow Label="To point" PinVisibility="Hidden" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
+            <g:PinRow Label="To point" PinVisibility="Hidden" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding DestinationPoints}" SelectedItem="{Binding DestinationPoint}"/>
-            </c:PinRow>
+            </g:PinRow>
 
-            <c:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"
+            <g:PinRow Label="Angle" Visibility="{Binding UsesAngle, Converter={StaticResource Show}}"
                       Pin="{Binding AnglePin}"
                       IsConnected="{Binding AnglePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Angle, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:PinRow Label="Slope" Visibility="{Binding UsesSlope, Converter={StaticResource Show}}"
+            </g:PinRow>
+            <g:PinRow Label="Slope" Visibility="{Binding UsesSlope, Converter={StaticResource Show}}"
                       Pin="{Binding SlopePin}"
                       IsConnected="{Binding SlopePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Slope, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
             <CheckBox Content="Reverse slope direction" IsChecked="{Binding ReverseSlope}"
                       Visibility="{Binding UsesReverseSlope, Converter={StaticResource Show}}"/>
-            <c:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}"
+            <g:PinRow Label="Distance" Visibility="{Binding UsesDistance, Converter={StaticResource Show}}"
                       Pin="{Binding DistancePin}"
                       IsConnected="{Binding DistancePin.IsConnected}"
                       >
                 <TextBox Text="{Binding Distance, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:PinRow Label="Delta X" Visibility="{Binding UsesDx, Converter={StaticResource Show}}"
+            </g:PinRow>
+            <g:PinRow Label="Delta X" Visibility="{Binding UsesDx, Converter={StaticResource Show}}"
                       Pin="{Binding DxPin}"
                       IsConnected="{Binding DxPin.IsConnected}"
                       >
                 <TextBox Text="{Binding Dx, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:PinRow Label="Delta Y" Visibility="{Binding UsesDy, Converter={StaticResource Show}}"
+            </g:PinRow>
+            <g:PinRow Label="Delta Y" Visibility="{Binding UsesDy, Converter={StaticResource Show}}"
                       Pin="{Binding DyPin}"
                       IsConnected="{Binding DyPin.IsConnected}"
                       >
                 <TextBox Text="{Binding Dy, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:PinRow Label="Parameter" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
+            </g:PinRow>
+            <g:PinRow Label="Parameter" Visibility="{Binding UsesInterpolate, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding InterpolateParameter, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:PinRow Label="Surface" PinVisibility="Hidden"
+            </g:PinRow>
+            <g:PinRow Label="Surface" PinVisibility="Hidden"
                       Visibility="{Binding UsesSurfaceTarget, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding SurfaceTargets}" SelectedItem="{Binding SurfaceTarget}"/>
-            </c:PinRow>
-            <c:PinRow Label="Offset target" PinVisibility="Hidden"
+            </g:PinRow>
+            <g:PinRow Label="Offset target" PinVisibility="Hidden"
                       Visibility="{Binding UsesOffsetTarget, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding OffsetTargets}" SelectedItem="{Binding OffsetTarget}"/>
-            </c:PinRow>
-            <c:PinRow Label="Elev. target" PinVisibility="Hidden"
+            </g:PinRow>
+            <g:PinRow Label="Elev. target" PinVisibility="Hidden"
                       Visibility="{Binding UsesElevationTarget, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding ElevationTargets}" SelectedItem="{Binding ElevationTarget}"/>
-            </c:PinRow>
-            <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            </g:PinRow>
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
             <CheckBox Content="Add link" IsChecked="{Binding HasLink}" IsEnabled="{Binding CanAddLink}"/>
-            <c:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" IsEnabled="{Binding HasLink}">
+            <g:PinRow Label="Link code" Pin="{Binding LinkCodePin}" IsConnected="{Binding LinkCodePin.IsConnected}" IsEnabled="{Binding HasLink}">
                 <TextBox Text="{Binding LinkCode, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
 
             <!-- outputs (pictures only until the pins step) -->
-            <c:OutputRow Label="Point" Pin="{Binding PointPin}"/>
-            <c:OutputRow Label="Link" Pin="{Binding LinkPin}"
+            <g:OutputRow Label="Point" Pin="{Binding PointPin}"/>
+            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"
                          Visibility="{Binding HasLink, Converter={StaticResource Show}}"/>
         </StackPanel>
-    </c:NodeCard>
+    </g:NodeCard>
 </UserControl>

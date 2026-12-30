@@ -1,6 +1,6 @@
 ﻿using WPFLib.Common;
 
-namespace Subassembly_Editor.Nodes.Vm
+namespace NodeGraph.Nodes
 {
     public class LinkVm(NodeVm from, NodeVm to, bool isNo = false) : ViewModelBase
     {

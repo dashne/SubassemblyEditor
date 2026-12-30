@@ -1,9 +1,5 @@
 ﻿namespace Subassembly_Editor.Nodes.Vm
 {
-    /// <summary>One node type: menu name, menu color, how to make it and how to number it.</summary>
-    public sealed record NodeKind(string Name, string Color, Func<NodeVm> Create,
-        string Prefix = "", bool NewGroup = false);
-
     /// <summary>All node types. A new node gets ONE line here.</summary>
     public static class NodeCatalog
     {

@@ -1,4 +1,4 @@
-﻿namespace Subassembly_Editor.Vm
+﻿namespace NodeGraph.Editor
 {
     public class History
     {

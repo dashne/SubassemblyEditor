@@ -3,16 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:TextNodeVm, IsDesignTimeCreatable=True}">
-    <c:NodeCard BorderBrush="#5CB8FF">
+    <g:NodeCard BorderBrush="#5CB8FF">
         <StackPanel>
-            <c:PinRow Label="Text" PinVisibility="Hidden">
+            <g:PinRow Label="Text" PinVisibility="Hidden">
                 <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
-            <c:OutputRow Label="Text" Pin="{Binding Output}"/>
+            </g:PinRow>
+            <g:OutputRow Label="Text" Pin="{Binding Output}"/>
         </StackPanel>
-    </c:NodeCard>
+    </g:NodeCard>
 </UserControl>

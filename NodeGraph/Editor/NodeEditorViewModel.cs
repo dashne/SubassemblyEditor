@@ -1,12 +1,11 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Media;
 using WPFLib.Common;
-using WPFLib.CustomClasses;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     /// <summary>
     /// The node editor itself: nodes, pins, wires, undo, copy, files. It knows nothing about points or .pkt;
@@ -85,6 +84,9 @@ namespace Subassembly_Editor.Vm
 
         /// <summary>The node types of this editor: menu name, color and how to make one.</summary>
         protected abstract IReadOnlyList<NodeKind> Kinds { get; }
+
+        /// <summary>The same list, for the add-node menu.</summary>
+        public IReadOnlyList<NodeKind> MenuKinds => Kinds;
 
         // where the right-click happened (canvas position)
         public Point MenuPoint { get; set; }

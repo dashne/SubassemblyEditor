@@ -1,10 +1,9 @@
-﻿using SEdit.Core;
-using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     public abstract partial class NodeEditorViewModel
     {

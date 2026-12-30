@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
              xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
-             xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ShapeNodeVm, IsDesignTimeCreatable=True}">
@@ -13,7 +13,7 @@
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
-    <c:NodeCard BorderBrush="#9CCC65">
+    <g:NodeCard BorderBrush="#9CCC65">
         <StackPanel>
             <TextBlock Text="{Binding ChosenText}" Foreground="#E6E9EF" TextWrapping="Wrap" Margin="0,0,0,4"/>
             <Button Content="Add links..." Style="{StaticResource FlatButton}">
@@ -23,9 +23,9 @@
             </Button>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
-            <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
         </StackPanel>
-    </c:NodeCard>
+    </g:NodeCard>
 </UserControl>

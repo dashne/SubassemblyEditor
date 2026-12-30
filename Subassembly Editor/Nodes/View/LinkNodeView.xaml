@@ -1,9 +1,9 @@
-<UserControl x:Class="Subassembly_Editor.Nodes.View.LinkNodeView"
+﻿<UserControl x:Class="Subassembly_Editor.Nodes.View.LinkNodeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:LinkNodeVm, IsDesignTimeCreatable=True}">
@@ -11,21 +11,21 @@
         <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
-    <c:NodeCard BorderBrush="#4FC3F7">
+    <g:NodeCard BorderBrush="#4FC3F7">
         <StackPanel>
-            <c:PinRow Label="Start" Pin="{Binding StartPin}" IsConnected="{Binding StartPin.IsConnected}">
+            <g:PinRow Label="Start" Pin="{Binding StartPin}" IsConnected="{Binding StartPin.IsConnected}">
                 <ComboBox ItemsSource="{Binding Ends}" SelectedItem="{Binding Start}"/>
-            </c:PinRow>
-            <c:PinRow Label="End" Pin="{Binding EndPin}" IsConnected="{Binding EndPin.IsConnected}">
+            </g:PinRow>
+            <g:PinRow Label="End" Pin="{Binding EndPin}" IsConnected="{Binding EndPin.IsConnected}">
                 <ComboBox ItemsSource="{Binding Ends}" SelectedItem="{Binding End}"/>
-            </c:PinRow>
+            </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
-            <c:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
 
-            <c:OutputRow Label="Link" Pin="{Binding LinkPin}"/>
+            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"/>
         </StackPanel>
-    </c:NodeCard>
+    </g:NodeCard>
 </UserControl>

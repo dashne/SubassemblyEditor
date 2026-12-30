@@ -1,8 +1,7 @@
-﻿using SEdit.Core;
-using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.Reflection;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     // undo for what you type or choose in a node
     public abstract partial class NodeEditorViewModel

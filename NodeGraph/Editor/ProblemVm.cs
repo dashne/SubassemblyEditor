@@ -1,6 +1,6 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     /// <summary>One line of the problems list. Node is null when no single node is to blame.</summary>
     public sealed record ProblemVm(NodeVm? Node, string Message, bool IsError = true)

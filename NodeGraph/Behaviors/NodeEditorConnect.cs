@@ -1,11 +1,11 @@
-﻿using Microsoft.Xaml.Behaviors;
-using Subassembly_Editor.Controls;
-using Subassembly_Editor.Nodes.Vm;
-using Subassembly_Editor.Vm;
+﻿using NodeGraph.Nodes;
+using NodeGraph.Controls;
+using NodeGraph.Editor;
+using Microsoft.Xaml.Behaviors;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Subassembly_Editor.Behaviors
+namespace NodeGraph.Behaviors
 {
     public class NodeEditorConnect : Behavior<FrameworkElement>
     {

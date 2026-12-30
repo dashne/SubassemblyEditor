@@ -1,9 +1,8 @@
-﻿using NodeGraph.Controls;
+﻿using NodeGraph.Nodes;
 using System.Windows;
 using System.Windows.Media;
-using Subassembly_Editor.Nodes.Vm;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public static class PinAnchor
     {

@@ -1,11 +1,11 @@
-﻿using System.Windows;
+﻿using NodeGraph.Editor;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Xaml.Behaviors;
 using NodeGraph.Controls;
-using Subassembly_Editor.Vm;
 
-namespace Subassembly_Editor.Behaviors
+namespace NodeGraph.Behaviors
 {
     public class NodeEditorBoxSelect : Behavior<FrameworkElement>
     {

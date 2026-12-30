@@ -1,15 +1,25 @@
-﻿using Microsoft.Win32;
+﻿using NodeGraph.Editor;
+using Microsoft.Win32;
 using Microsoft.Xaml.Behaviors;
-using Subassembly_Editor.Vm;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Subassembly_Editor.Behaviors
+namespace NodeGraph.Behaviors
 {
     public class NodeEditorFiles : Behavior<FrameworkElement>
     {
-        private const string Filter = "Subassembly graph (*.sagraph)|*.sagraph";
+        /// <summary>The file type of the open and save dialogs.</summary>
+        public static readonly DependencyProperty FilterProperty = DependencyProperty.Register(
+            nameof(Filter), typeof(string), typeof(NodeEditorFiles),
+            new PropertyMetadata("Node graph (*.graph)|*.graph"));
+
+        public string Filter
+        {
+            get => (string)GetValue(FilterProperty);
+            set => SetValue(FilterProperty, value);
+        }
+
         private Window? _window;
 
         private NodeEditorViewModel? Vm => AssociatedObject.DataContext as NodeEditorViewModel;

@@ -3,11 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
-             xmlns:behaviors="clr-namespace:Subassembly_Editor.Behaviors"
              xmlns:controls="clr-namespace:Subassembly_Editor.Controls"
              xmlns:graph="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
-             xmlns:graphBehaviors="clr-namespace:NodeGraph.Behaviors;assembly=NodeGraph"
              xmlns:view1="clr-namespace:Subassembly_Editor.Nodes.View"
              xmlns:root="clr-namespace:Subassembly_Editor.Vm"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
@@ -53,196 +50,19 @@
 
         <!-- the rest of the space: the canvas and what floats over it -->
         <Grid>
-            <b:Interaction.Behaviors>
-                <graphBehaviors:ReportSize Size="{Binding ViewportSize, Mode=TwoWay}"/>
-            </b:Interaction.Behaviors>
+            <!-- the debugger keys; they reach here from the focused canvas -->
+            <Grid.InputBindings>
+                <KeyBinding Key="F10" Command="{Binding StepNextCommand}"/>
+                <KeyBinding Key="F9" Command="{Binding StepBackCommand}"/>
+                <KeyBinding Key="Escape" Command="{Binding StopDebugCommand}"/>
+            </Grid.InputBindings>
 
-            <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
-                <Grid.InputBindings>
-                    <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
-                    <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
-                    <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
-                    <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>
-                    <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}"/>
-                    <KeyBinding Key="F10" Command="{Binding StepNextCommand}"/>
-                    <KeyBinding Key="F9" Command="{Binding StepBackCommand}"/>
-                    <KeyBinding Key="Escape" Command="{Binding StopDebugCommand}"/>
-                </Grid.InputBindings>
-                <b:Interaction.Behaviors>
-                    <graphBehaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
-                    <graphBehaviors:NodeEditorZoom ViewMatrix="{Binding ViewMatrix}"/>
-                    <behaviors:NodeEditorConnect/>
-                    <behaviors:NodeEditorBoxSelect Host="{Binding ElementName=NodesHost}"/>
-                    <behaviors:NodeEditorFiles/>
-                </b:Interaction.Behaviors>
-
-                <Rectangle>
-                    <Rectangle.ContextMenu>
-                        <ContextMenu>
-                            <ContextMenu.Template>
-                                <ControlTemplate TargetType="ContextMenu">
-                                    <controls:AddNodeMenu/>
-                                </ControlTemplate>
-                            </ContextMenu.Template>
-                        </ContextMenu>
-                    </Rectangle.ContextMenu>
-                    <Rectangle.Fill>
-                        <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
-                            <DrawingBrush.Transform>
-                                <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                            </DrawingBrush.Transform>
-                            <DrawingBrush.Drawing>
-                                <GeometryDrawing Geometry="M0,0 L20,0 M0,0 L0,20">
-                                    <GeometryDrawing.Pen>
-                                        <Pen Brush="#333333" Thickness="1"/>
-                                    </GeometryDrawing.Pen>
-                                </GeometryDrawing>
-                            </DrawingBrush.Drawing>
-                        </DrawingBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-
-                <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
-                    <ItemsControl.RenderTransform>
-                        <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                    </ItemsControl.RenderTransform>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <graph:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
-                               Stroke="White" StrokeThickness="3"/>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsNo}" Value="True">
-                                    <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
-                                    <Setter TargetName="Flow" Property="StrokeThickness" Value="5"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsDimmed}" Value="True">
-                                    <Setter TargetName="Flow" Property="Opacity" Value="0.2"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsTaken}" Value="True">
-                                    <Setter TargetName="Flow" Property="Stroke" Value="#2DD4A7"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsSkipped}" Value="True">
-                                    <Setter TargetName="Flow" Property="Opacity" Value="0.25"/>
-                                </DataTrigger>
-                                <!-- last, so it wins: a dragged node can be dropped here -->
-                                <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
-                                    <Setter TargetName="Flow" Property="Stroke" Value="#FFD24A"/>
-                                    <Setter TargetName="Flow" Property="StrokeThickness" Value="6"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <ItemsControl ItemsSource="{Binding DataLinks}" IsHitTestVisible="False" Focusable="False">
-                    <ItemsControl.RenderTransform>
-                        <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                    </ItemsControl.RenderTransform>
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <graph:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
-                               Stroke="{Binding From.Color}" StrokeThickness="2" Label="{Binding Value}"/>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
-                                    <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsValid}" Value="False">
-                                    <Setter TargetName="Line" Property="Stroke" Value="#FF5C5C"/>
-                                    <Setter TargetName="Line" Property="StrokeDashArray" Value="6 3"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsTaken}" Value="True">
-                                    <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
-                                    <Setter TargetName="Line" Property="StrokeThickness" Value="4"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsDimmed}" Value="True">
-                                    <Setter TargetName="Line" Property="Opacity" Value="0.2"/>
-                                </DataTrigger>
-                                <!-- last, so it wins: a dragged node can be dropped here -->
-                                <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
-                                    <Setter TargetName="Line" Property="Stroke" Value="#FFD24A"/>
-                                    <Setter TargetName="Line" Property="StrokeThickness" Value="6"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <graph:NodeItemsControl x:Name="NodesHost" 
-                                       ItemsSource="{Binding Nodes}"
-                                       MovedCommand="{Binding NodesMovedCommand}"
-                                       DraggingCommand="{Binding DraggingCommand}"
-                                       ClickedCommand="{Binding JumpCommand}"
-                                       >
-
-                    <graph:NodeItemsControl.RenderTransform>
-                        <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                    </graph:NodeItemsControl.RenderTransform>
-
-                    <graph:NodeItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas/>
-                        </ItemsPanelTemplate>
-                    </graph:NodeItemsControl.ItemsPanel>
-
-                    <graph:NodeItemsControl.ItemContainerStyle>
-                        <Style TargetType="graph:NodeContainer">
-                            <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}"/>
-                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
-                            <Style.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Panel.ZIndex" Value="1"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-
-                    </graph:NodeItemsControl.ItemContainerStyle>
-
-                    <!-- Visuals only: no drag code here -->
-                    <!--
-                <graph:NodeItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <controls:NodeCard>
-                            <TextBlock Text="Body"/>
-                        </controls:NodeCard>
-                    </DataTemplate>
-                </graph:NodeItemsControl.ItemTemplate>-->
-                </graph:NodeItemsControl>
-                <Canvas IsHitTestVisible="False">
-                    <Canvas.RenderTransform>
-                        <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                    </Canvas.RenderTransform>
-                    <graph:Wire Start="{Binding PendingStart}" End="{Binding PendingEnd}"
-                               Visibility="{Binding IsWiring, Converter={StaticResource Show}}"
-                               Stroke="White" StrokeThickness="2" StrokeDashArray="4 3"/>
-                    <graph:Wire Start="{Binding PendingPin.Anchor}" End="{Binding PendingEnd}"
-                               Visibility="{Binding IsDataWiring, Converter={StaticResource Show}}"
-                               Stroke="{Binding PendingPin.Color}" StrokeThickness="2" StrokeDashArray="4 3"/>
-                </Canvas>
-                <Canvas IsHitTestVisible="False">
-                    <Rectangle Canvas.Left="{Binding SelectionBox.X}" Canvas.Top="{Binding SelectionBox.Y}"
-                           Width="{Binding SelectionBox.Width}" Height="{Binding SelectionBox.Height}"
-                           Visibility="{Binding IsBoxSelecting, Converter={StaticResource Show}}"
-                           Fill="#222DD4A7" Stroke="#2DD4A7" StrokeThickness="1"/>
-                </Canvas>
-            </Grid>
+            <graph:NodeCanvas NodeClickedCommand="{Binding JumpCommand}"
+                              FileFilter="Subassembly graph (*.sagraph)|*.sagraph"/>
             <controls:DebugBar HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0"
                                Visibility="{Binding IsDebugging, Converter={StaticResource Show}}"
                                d:Visibility="Visible"/>
-            <controls:ProblemsPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"/>
+            <graph:ProblemsPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12"/>
         </Grid>
     </DockPanel>
 </UserControl>

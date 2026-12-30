@@ -1,9 +1,8 @@
-﻿using SEdit.Core;
-using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.Windows;
 using WPFLib.Common;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     /// <summary>All errors and warnings of the graph in one list.</summary>
     public abstract partial class NodeEditorViewModel

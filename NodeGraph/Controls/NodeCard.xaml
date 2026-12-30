@@ -1,9 +1,9 @@
-﻿<UserControl x:Class="Subassembly_Editor.Controls.NodeCard"
+﻿<UserControl x:Class="NodeGraph.Controls.NodeCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
+             xmlns:vm="clr-namespace:NodeGraph.Nodes"
              mc:Ignorable="d"
              Width="240" Foreground="White" BorderBrush="#2DD4A7"
              d:DataContext="{d:DesignInstance Type=vm:NodeVm, IsDesignTimeCreatable=True}">

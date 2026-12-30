@@ -1,11 +1,9 @@
-﻿using SEdit.Core;
-using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.Windows;
 using WPFLib.Common;
-using WPFLib.CustomClasses;
 using Point = System.Windows.Point;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     public partial class NodeEditorViewModel
     {

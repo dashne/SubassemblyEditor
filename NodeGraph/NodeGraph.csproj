@@ -11,4 +11,13 @@
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Editor\" />
+    <Folder Include="Nodes\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WPFLib\WPFLib.csproj" />
+  </ItemGroup>
+
 </Project>

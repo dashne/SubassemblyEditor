@@ -1,8 +1,8 @@
-﻿using System.Windows;
+﻿using NodeGraph.Nodes;
+using System.Windows;
 using System.Windows.Controls;
-using Subassembly_Editor.Nodes.Vm;
 
-namespace Subassembly_Editor.Controls
+namespace NodeGraph.Controls
 {
     public partial class OutputRow : UserControl
     {

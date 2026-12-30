@@ -1,8 +1,8 @@
-﻿using Subassembly_Editor.Nodes.Vm;
+﻿using NodeGraph.Nodes;
 using System.Windows;
 using WPFLib.Common;
 
-namespace Subassembly_Editor.Vm
+namespace NodeGraph.Editor
 {
     /// <summary>Drop a node on a wire to put it between two nodes: flow nodes on white wires,
     /// value nodes (Math...) on data wires.</summary>

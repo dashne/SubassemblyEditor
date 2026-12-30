@@ -3,18 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:c="clr-namespace:Subassembly_Editor.Controls"
+             xmlns:g="clr-namespace:NodeGraph.Controls;assembly=NodeGraph"
              xmlns:vm="clr-namespace:Subassembly_Editor.Nodes.Vm"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:NumberNodeVm, IsDesignTimeCreatable=True}">
-    <c:NodeCard BorderBrush="#FFA53D">
+    <g:NodeCard BorderBrush="#FFA53D">
         <StackPanel>
-            <c:PinRow Label="Value" PinVisibility="Hidden">
+            <g:PinRow Label="Value" PinVisibility="Hidden">
                 <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
-            </c:PinRow>
+            </g:PinRow>
 
             <!-- output pin on the right edge -->
-            <c:OutputRow Label="Number" Pin="{Binding Output}"/>
+            <g:OutputRow Label="Number" Pin="{Binding Output}"/>
         </StackPanel>
-    </c:NodeCard>
+    </g:NodeCard>
 </UserControl>

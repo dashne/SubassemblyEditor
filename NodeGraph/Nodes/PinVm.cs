@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using WPFLib.Common;
 
-namespace Subassembly_Editor.Nodes.Vm
+namespace NodeGraph.Nodes
 {
     public enum PinType { Number, Point, Link, Text, Element, Boolean, PointOrText }
 
