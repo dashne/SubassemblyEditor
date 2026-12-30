@@ -19,14 +19,20 @@ namespace NodeGraph.Editor
             DeleteSelectedCommand.Execute(null);
         });
 
-        public RelayCommand PasteCommand => new(() =>
+        public RelayCommand PasteCommand => new(() => Paste(MousePoint));   // Ctrl+V
+        public RelayCommand PasteAtMenuCommand => new(() => Paste(MenuPoint));
+
+        public bool CanPaste => _clipboard != null;
+        public void RefreshPaste() => OnPropertyChanged(nameof(CanPaste));   // when a menu opens
+
+        // the top-left of the group goes to 'point'
+        private void Paste(Point point)
         {
             if (_clipboard is not { } clip) return;
 
-            // the top-left of the group goes to the mouse
             var corner = new Point(clip.Nodes.Min(n => n.Location.X), clip.Nodes.Min(n => n.Location.Y));
-            Insert(clip, MousePoint - corner);
-        });
+            Insert(clip, point - corner);
+        }
 
         public RelayCommand DuplicateCommand => new(() =>
         {

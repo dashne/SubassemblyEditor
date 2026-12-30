@@ -3,13 +3,17 @@ using NodeGraph.Controls;
 using NodeGraph.Editor;
 using Microsoft.Xaml.Behaviors;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace NodeGraph.Behaviors
 {
     public class NodeEditorConnect : Behavior<FrameworkElement>
     {
         private NodeEditorViewModel? Vm => AssociatedObject.DataContext as NodeEditorViewModel;
+        private bool _wireClick;   // the right click removed a wire: no menu
 
         protected override void OnAttached()
         {
@@ -18,6 +22,7 @@ namespace NodeGraph.Behaviors
             AssociatedObject.MouseLeftButtonUp += OnUp;
             AssociatedObject.LostMouseCapture += OnLost;
             AssociatedObject.PreviewMouseRightButtonDown += OnRightDown;
+            AssociatedObject.PreviewMouseRightButtonUp += OnRightUp;
         }
 
         protected override void OnDetaching()
@@ -27,6 +32,7 @@ namespace NodeGraph.Behaviors
             AssociatedObject.MouseLeftButtonUp -= OnUp;
             AssociatedObject.LostMouseCapture -= OnLost;
             AssociatedObject.PreviewMouseRightButtonDown -= OnRightDown;
+            AssociatedObject.PreviewMouseRightButtonUp -= OnRightUp;
         }
 
         // screen position -> canvas position (removes pan and zoom)
@@ -106,12 +112,15 @@ namespace NodeGraph.Behaviors
         private void OnRightDown(object sender, MouseButtonEventArgs e)
         {
             if (Vm is null) return;
+            _wireClick = false;
             Vm.MenuPoint = ToCanvas(e);
+            Vm.RefreshPaste();
             if (e.OriginalSource is System.Windows.Shapes.Rectangle) AssociatedObject.Focus();
             // data pin: field dot or output ring
             if (e.OriginalSource is DependencyObject source && PinAnchor.GetPin(source) is { } pin)
             {
                 ChangeWires(() => Vm.DisconnectData(pin));
+                _wireClick = true;
                 e.Handled = true;
                 return;
             }
@@ -121,8 +130,36 @@ namespace NodeGraph.Behaviors
             {
                 var tag = (string)circle.Tag;
                 ChangeWires(() => Vm.Disconnect(node, tag != "FlowIn", tag == "FlowNo"));
+                _wireClick = true;
                 e.Handled = true;
+                return;
             }
+
+            SelectForMenu(e.OriginalSource as DependencyObject);
+        }
+
+        // the menu opens on button up, so a handled "up" stops it
+        private void OnRightUp(object sender, MouseButtonEventArgs e)
+        {
+            if (_wireClick) e.Handled = true;
+            _wireClick = false;
+        }
+
+        // right click on a node outside the selection selects only that node
+        private static void SelectForMenu(DependencyObject? source)
+        {
+            while (source != null && source is not NodeContainer)
+            {
+                if (source is TextBoxBase) return;   // a text box has its own menu
+                source = source is Visual
+                    ? VisualTreeHelper.GetParent(source)
+                    : LogicalTreeHelper.GetParent(source);
+            }
+
+            if (source is not NodeContainer container) return;
+            if (!container.IsSelected)
+                ((NodeItemsControl)ItemsControl.ItemsControlFromItemContainer(container)).SelectOnly(container);
+            container.Focus();
         }
         private void ChangeWires(Action change)
         {

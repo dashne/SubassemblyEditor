@@ -32,22 +32,38 @@
     </UserControl.Resources>
 
     <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="8" Padding="4">
-        <!-- the list comes from the editor's view model -->
-        <ItemsControl ItemsSource="{Binding MenuKinds}" d:ItemsSource="{x:Static n:NodeKind.Sample}" ButtonBase.Click="OnItemClick" Focusable="False">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel>
-                        <Rectangle x:Name="Line" Height="1" Fill="#2C313B" Margin="6,4" Visibility="Collapsed"/>
-                        <Button Content="{Binding Name}" CommandParameter="{Binding Name}" BorderBrush="{Binding Color}"
+        <StackPanel>
+            <Button Content="Paste" Click="OnItemClick" Command="{Binding PasteAtMenuCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CanPaste}" Value="False">
+                                <Setter Property="IsEnabled" Value="False"/>
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>
+
+            <!-- the list comes from the editor's view model -->
+            <ItemsControl ItemsSource="{Binding MenuKinds}" d:ItemsSource="{x:Static n:NodeKind.Sample}" ButtonBase.Click="OnItemClick" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <Rectangle x:Name="Line" Height="1" Fill="#2C313B" Margin="6,4" Visibility="Collapsed"/>
+                            <Button Content="{Binding Name}" CommandParameter="{Binding Name}" BorderBrush="{Binding Color}"
                                 Command="{Binding DataContext.AddNodeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                    </StackPanel>
-                    <DataTemplate.Triggers>
-                        <DataTrigger Binding="{Binding NewGroup}" Value="True">
-                            <Setter TargetName="Line" Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </DataTemplate.Triggers>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding NewGroup}" Value="True">
+                                <Setter TargetName="Line" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
     </Border>
 </UserControl>

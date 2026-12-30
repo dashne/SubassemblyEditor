@@ -1,0 +1,16 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+
+namespace NodeGraph.Controls
+{
+    public partial class NodeMenu : UserControl
+    {
+        public NodeMenu() => InitializeComponent();
+
+        // a normal button does not close the menu, so we close it here
+        private void OnItemClick(object sender, RoutedEventArgs e)
+        {
+            if (TemplatedParent is ContextMenu menu) menu.IsOpen = false;
+        }
+    }
+}
