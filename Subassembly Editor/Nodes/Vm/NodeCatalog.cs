@@ -40,6 +40,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2,2 L2,8 Q2,14 8,14 L14,14"),
             new("Offset Geometry", "#4DB6AC", () => new OffsetNodeVm(), typeof(OffsetNodeView), "Offset L", "Advanced Geometry",
                 "M2,12 L7,5 L14,9 M4,15 L8,9.5 L14,13"),
+            new("Get Mark Point", "#FFB74D", () => new MarkPointNodeVm(), typeof(MarkPointNodeView), "Mark Point P", "Advanced Geometry",
+                "M8,14.5 L4,8 A4.6,4.6 0 1 1 12,8 Z M7,5.8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
 
             // General
             new("Number", "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView), "Number N",

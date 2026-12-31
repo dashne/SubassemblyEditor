@@ -15,6 +15,28 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
     public IReadOnlyList<string> Issues { get; } = issues;
 }
 
+// ===================== READ BEFORE CHANGING THE .PKT OUTPUT =====================
+// Subassembly Composer (SAC) gives only ".pkt file is invalid" and no reason.
+// Learned from real SAC files (2026-12-31, Offset Geometry):
+//
+// 1. THE ORDER OF XML ATTRIBUTES MATTERS. On CreateOffset, OffsetNumber before
+//    Links makes the whole file invalid. SAC writes attributes in alphabetical
+//    order (Links, OffsetDistance, OffsetNumber): copy the order of a SAC file.
+//
+// 2. Some activities keep what they generate INSIDE them. CreateOffset has
+//    .Activities (a CreatePoint with all its arguments for each point, a
+//    CreateLink for each link), .ComponentNames, ._offsetLinks and
+//    ._offsetPoints. Each inner activity needs its own ActivityId.
+//
+// HOW TO ADD OR FIX A NODE
+//    - Make the same subassembly in SAC, save it, and unzip the .pkt
+//      (it is a zip; compare the .xaml part with ours).
+//    - Still invalid? Start from the file that opens, change ONE difference
+//      at a time, and open each copy in SAC.
+//
+// NOT CONFIRMED: Offset codes open in SAC, but no SAC file with codes was compared.
+// CreateLoop (Loop Geometry) may need inner activities like CreateOffset.
+// ===============================================================================
 /// <summary>
 /// Writes a Subassembly Composer .pkt (a ZIP of ATC, XAML and metadata files).
 /// Only what real SAC files and the Composer assemblies have confirmed is written; anything else is refused, never guessed.
@@ -58,7 +80,10 @@ public static partial class PktWriter
 
     private enum Kind { Point, GetMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch }
 
-    private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra);
+    private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
+
+    // what an Offset Geometry makes: SAC stores it inside the activity
+    private sealed record OffsetShape(string[] Sources, List<Point> Points, List<(string Name, Link Link)> Links);
 
     private sealed record FlowEdges(string? Next, string? Then, string? Else);
 
@@ -623,7 +648,36 @@ public static partial class PktWriter
             points.Add(node.StartPointName);
             points.Add(node.EndPointName);
             foreach (string inner in node.InnerPointNames) points.Add(inner);
-            acts.Add(new Act(Kind.OffsetGeometry, node with { Links = string.Join(",", exportedLinks) }, linkName, args, null));
+            acts.Add(new Act(Kind.OffsetGeometry, node with { Links = string.Join(",", exportedLinks) }, linkName, args, null,
+                CalculateOffset(node, exportedLinks, outputLinkIds)));
+        }
+
+        // runs the graph to get the points and links of an Offset Geometry
+        OffsetShape? CalculateOffset(OffsetGeometryNode node, string[] sources, string[] linkIds)
+        {
+            Result? result;
+            string error = "";
+            try { result = Executor.Run(graph); }
+            catch (GraphException ex) { result = ex.PartialResult; error = ex.Message; }
+
+            var made = new List<(string Name, Link Link)>();
+            var madePoints = new List<Point>();
+            foreach (string id in linkIds)
+            {
+                int index = result?.LinkIds.FindIndex(x => string.Equals(x, id, StringComparison.OrdinalIgnoreCase)) ?? -1;
+                if (index < 0) break;
+                Link link = result!.Links[index];
+                made.Add((id, link));
+                foreach (string name in new[] { link.Start, link.End })
+                    if (madePoints.All(point => point.Name != name)
+                        && result.Points.LastOrDefault(point => point.Name == name) is { } point)
+                        madePoints.Add(point);
+            }
+
+            if (made.Count == linkIds.Length && made.Count > 0) return new OffsetShape(sources, madePoints, made);
+            string reason = result?.ExecutionIssues.FirstOrDefault(issue => issue.NodeId == node.Id)?.Message ?? error;
+            issues.Add($"'{node.Id}' Offset Geometry could not be calculated. {reason}");
+            return null;
         }
 
         void AddLoopGeometry(LoopGeometryNode node)
@@ -1601,6 +1655,58 @@ public static partial class PktWriter
         return $"this:Subassembly.{target.Name}=\"[new PreviewSurfaceTarget(&quot;{target.Name}&quot;, {target.IsEnabled}, {Num(x1)}, {Num(y1)}, {Num(x2)}, {Num(y2)})]\"";
     }
 
+    // every argument SAC writes for a point inside Offset Geometry (copied from a SAC file)
+    private static string[] OffsetPointArguments(int id, string x, string y)
+    {
+        static string Value(string type, string key, string value) =>
+            $"<InArgument x:TypeArguments=\"x:{type}\" x:Key=\"{key}\">{value}</InArgument>";
+        string Named(string type, string key, string name) =>
+            $"<InArgument x:TypeArguments=\"{type}\" x:Key=\"{key}\" x:Name=\"__{name}{id}\" />";
+        string Again(string key, string name) => $"<x:Reference>__{name}{id}<x:Key>{key}</x:Key></x:Reference>";
+
+        return
+        [
+            Value("String", "AngleReferencePoint6", "None"),
+            Value("Boolean", "ReverseAngleReference6", "False"),
+            Value("Double", "Angle6", "0"),
+            Value("Double", "DeltaX6", "0"),
+            Named("asw:OffsetTarget", "OffsetTarget6", "offset"),
+            Value("String", "AngleReferencePoint7", "None"),
+            Value("Boolean", "ReverseAngleReference7", "False"),
+            Value("Double", "Angle7", "0"),
+            Value("Double", "DeltaY7", "0"),
+            Named("asw:ElevationTarget", "ElevationTarget7", "elevation"),
+            Value("String", "AngleReferencePoint8", "None"),
+            Value("Boolean", "ReverseAngleReference8", "False"),
+            Value("Double", "Angle8", "0"),
+            Value("Double", "Distance8", "0"),
+            Value("Double", "DeltaX1", x),
+            Value("Double", "DeltaY1", y),
+            Value("Double", "DeltaX4", "0"),
+            Named("asw:SurfaceTarget", "SurfaceTarget4", "surface"),
+            Again("OffsetTarget4", "offset"),
+            Value("Double", "DeltaYForLayout4", "0"),
+            Value("String", "DestPoint", "None"),
+            Value("Double", "InterpolateParam", "0.5"),
+            Value("Double", "Slope2", "-0.02"),
+            Value("Double", "DeltaX2", "10"),
+            Again("OffsetTarget2", "offset"),
+            Again("ElevationTarget2", "elevation"),
+            Named("asw:CrossSegmentType", "Superelevation2", "superelevation"),
+            Value("Double", "Slope5", "0.5"),
+            Value("Double", "DeltaY5", "10"),
+            Again("OffsetTarget5", "offset"),
+            Again("ElevationTarget5", "elevation"),
+            Again("Superelevation5", "superelevation"),
+            Value("Boolean", "ReverseSlopeDirection5", "False"),
+            Value("Double", "Slope3", "-0.02"),
+            Again("SurfaceTarget3", "surface"),
+            Value("Boolean", "ReverseSlopeDirection3", "False"),
+            Value("Double", "DeltaXForLayout3", "5"),
+            Value("Boolean", "ShowErrors", "True"),
+        ];
+    }
+
     private static string Xaml(Plan plan)
     {
         var side = plan.Side ?? new Parameter("Side", -1)
@@ -1754,6 +1860,8 @@ public static partial class PktWriter
                 }
             }
         }
+
+        int extraId = plan.Acts.Count;   // IDs for activities inside another activity
 
         void Step(int i, int indent)
         {
@@ -1995,10 +2103,81 @@ public static partial class PktWriter
 
                 case Kind.OffsetGeometry:
                     var offsetGeometry = (OffsetGeometryNode)act.Node;
-                    Line(2, $"<asa1:CreateOffset ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(act.Name)}\" Geometry=\"[Geometry]\" {Tail} OffsetNumber=\"{SecurityElement.Escape(offsetGeometry.OffsetNumber)}\" Links=\"{SecurityElement.Escape(offsetGeometry.Links)}\" OffsetDistance=\"{act.Args[0]}\" ShowErrors=\"True\" SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">");
-                    if (!string.IsNullOrWhiteSpace(offsetGeometry.OffsetCodes))
+                    var made = act.Offset!;
+                    string offsetName = "O" + offsetGeometry.OffsetNumber.TrimStart('O');
+                    bool hasCodes = !string.IsNullOrWhiteSpace(offsetGeometry.OffsetCodes);
+                    // keep this order: SAC rejects the file if OffsetNumber comes before Links
+                    Line(2, $"<asa1:CreateOffset {(hasCodes ? "" : "OffsetCodes=\"{x:Null}\" ")}ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(offsetName)}\" Geometry=\"[Geometry]\" sap:VirtualizedContainerService.HintSize=\"200,51\" Links=\"{SecurityElement.Escape(offsetGeometry.Links)}\" OffsetDistance=\"{act.Args[0]}\" OffsetNumber=\"{SecurityElement.Escape(offsetName)}\" ShowErrors=\"True\" SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">");
+                    if (hasCodes)
                         List((e, t) => Line(e, t), "CreateOffset.OffsetCodes", offsetGeometry.OffsetCodes);
+
+                    // the points and links it makes; their IDs must not repeat any other
+                    static string Number(double value) => value.ToString("0.##########", CultureInfo.InvariantCulture);
+                    static int Capacity(int count) { int size = 4; while (size < count) size *= 2; return size; }
+                    const string none = "\"{x:Null}\"";
+                    var pointIds = new Dictionary<string, int>();
+                    var childLinkIds = new List<int>();
+                    foreach (var (_, edge) in made.Links)
+                    {
+                        if (!pointIds.ContainsKey(edge.Start)) pointIds[edge.Start] = ++extraId;
+                        if (!pointIds.ContainsKey(edge.End)) pointIds[edge.End] = ++extraId;
+                        childLinkIds.Add(++extraId);
+                    }
+
+                    Line(4, "<asa1:CreateOffset.Activities>");
+                    foreach (var vertex in made.Points)
+                    {
+                        string name = SecurityElement.Escape(vertex.Name)!;
+                        Line(6, $"<asa1:CreatePoint AutoLinkCodes={none} AutoLinkGeometryName={none} Geometry={none} PointCodes={none} SubassemblyErrorCenter={none} SubassemblyRunMode={none} ActivityId=\"{pointIds[vertex.Name]}\" ApplyAOR=\"False\" AutoLink=\"False\" DisplayName=\"{name}\" FromPoint=\"Origin\" PointNumber=\"{name}\" Positioning=\"DeltaXAndDeltaY\" ShowErrors=\"True\" Side=\"1\">");
+                        Line(8, "<asa1:CreatePoint.Arguments>");
+                        foreach (string argument in OffsetPointArguments(pointIds[vertex.Name], Number(vertex.X), Number(vertex.Y)))
+                            Line(10, argument);
+                        Line(8, "</asa1:CreatePoint.Arguments>");
+                        Line(6, "</asa1:CreatePoint>");
+                    }
+                    for (int n = 0; n < made.Links.Count; n++)
+                    {
+                        var (id, edge) = made.Links[n];
+                        string name = SecurityElement.Escape(id)!;
+                        Line(6, $"<asa1:CreateLink Geometry={none} LinkCodes={none} SubassemblyErrorCenter={none} SubassemblyRunMode={none} ActivityId=\"{childLinkIds[n]}\" ApplyAOR=\"False\" DisplayName=\"{name}\" EndPoint=\"{SecurityElement.Escape(edge.End)}\" IsEnabled=\"True\" LinkNumber=\"{name}\" ShowErrors=\"True\" StartPoint=\"{SecurityElement.Escape(edge.Start)}\" />");
+                    }
+                    Line(4, "</asa1:CreateOffset.Activities>");
+
+                    Line(4, "<asa1:CreateOffset.ComponentNames>");
+                    foreach (string source in made.Sources)
+                        Line(6, $"<x:String>{SecurityElement.Escape(source)}</x:String>");
+                    Line(4, "</asa1:CreateOffset.ComponentNames>");
                     Expanded();
+
+                    // the calculated geometry; a point is written once and referenced after that
+                    var written = new HashSet<string>();
+                    Line(4, "<asa1:CreateOffset._offsetLinks>");
+                    Line(6, $"<scg:List x:TypeArguments=\"asw:Link\" Capacity=\"{Capacity(made.Links.Count)}\">");
+                    for (int n = 0; n < made.Links.Count; n++)
+                    {
+                        var edge = made.Links[n].Link;
+                        Line(8, $"<asw:Link Codes={none} ActivityId=\"{childLinkIds[n]}\" ApplyAOR=\"False\" IsAuxiliary=\"False\">");
+                        Line(10, "<asw:Link.Points>");
+                        Line(12, "<scg:List x:TypeArguments=\"asw:Point\" Capacity=\"4\">");
+                        foreach (string name in new[] { edge.Start, edge.End })
+                        {
+                            var end = made.Points.First(x => x.Name == name);
+                            Line(14, written.Add(name)
+                                ? $"<asw:Point Codes={none} x:Name=\"__OffsetPoint{pointIds[name]}\" ActivityId=\"{pointIds[name]}\" IsAuxiliary=\"False\" X=\"{Number(end.X)}\" Y=\"{Number(end.Y)}\" />"
+                                : $"<x:Reference>__OffsetPoint{pointIds[name]}</x:Reference>");
+                        }
+                        Line(12, "</scg:List>");
+                        Line(10, "</asw:Link.Points>");
+                        Line(8, "</asw:Link>");
+                    }
+                    Line(6, "</scg:List>");
+                    Line(4, "</asa1:CreateOffset._offsetLinks>");
+                    Line(4, "<asa1:CreateOffset._offsetPoints>");
+                    Line(6, $"<scg:List x:TypeArguments=\"asw:Point\" Capacity=\"{Capacity(made.Points.Count)}\">");
+                    foreach (var vertex in made.Points)
+                        Line(8, $"<x:Reference>__OffsetPoint{pointIds[vertex.Name]}</x:Reference>");
+                    Line(6, "</scg:List>");
+                    Line(4, "</asa1:CreateOffset._offsetPoints>");
                     Line(2, "</asa1:CreateOffset>");
                     break;
 

@@ -117,7 +117,7 @@ namespace Subassembly_Editor.Nodes.Vm
         private string _referencePoint = NoReference;
         private string _destinationPoint = "";
         private bool _reverseAngle, _reverseSlope;
-        private string _dx = "3", _dy = "0", _angle = "45", _distance = "2.5",
+        private string _dx = "0", _dy = "0", _angle = "45", _distance = "2.5",
                        _slope = "-2%", _interpolate = "0.5", _code = "Crown", _linkCode = "Top";
         private bool _addLink = true;
 
