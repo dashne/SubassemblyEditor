@@ -140,7 +140,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public override void ShowTargets(IReadOnlyList<string> offsets, IReadOnlyList<string> elevations,
                                          IReadOnlyList<string> surfaces)
         {
-            _surfaces = [None, .. surfaces];
+            _surfaces = surfaces;   // "(none)" is already first
             OnPropertyChanged(nameof(SurfaceTargets));
             OnPropertyChanged(nameof(SurfaceTarget));
             RefreshWarning();

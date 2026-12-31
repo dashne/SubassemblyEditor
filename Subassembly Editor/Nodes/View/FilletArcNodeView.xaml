@@ -39,9 +39,9 @@
             <g:PinRow Label="End code" Pin="{Binding EndCodePin}" IsConnected="{Binding EndCodePin.IsConnected}">
                 <TextBox Text="{Binding EndPointCode, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
-            <g:OutputRow Label="{Binding StartPointName}" Pin="{Binding StartPointPin}"/>
-            <g:OutputRow Label="{Binding EndPointName}" Pin="{Binding EndPointPin}"/>
-            <g:OutputRow Label="{Binding LinkName}" Pin="{Binding LinkPin}"/>
+            <g:OutputRow Label="{Binding StartPointName, StringFormat='Start Point [{0}]'}" Pin="{Binding StartPointPin}"/>
+            <g:OutputRow Label="{Binding EndPointName, StringFormat='End Point [{0}]'}" Pin="{Binding EndPointPin}"/>
+            <g:OutputRow Label="{Binding LinkName, StringFormat='Link [{0}]'}" Pin="{Binding LinkPin}"/>
         </StackPanel>
     </g:NodeCard>
 </UserControl>

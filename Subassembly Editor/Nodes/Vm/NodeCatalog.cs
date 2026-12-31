@@ -38,6 +38,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2,13 Q8,-2 14,13 M1,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M12,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0"),
             new("Fillet Arc", "#F06292", () => new FilletArcNodeVm(), typeof(FilletArcNodeView), "Fillet Arc L", "Advanced Geometry",
                 "M2,2 L2,8 Q2,14 8,14 L14,14"),
+            new("Daylight Rounding", "#AED581", () => new DaylightRoundingNodeVm(), typeof(DaylightRoundingNodeView), "Daylight Rounding L", "Advanced Geometry",
+                "M2,4 L7,9 Q9,11 12,11 L14.5,11 M2,11 L5,11"),
             new("Offset Geometry", "#4DB6AC", () => new OffsetNodeVm(), typeof(OffsetNodeView), "Offset L", "Advanced Geometry",
                 "M2,12 L7,5 L14,9 M4,15 L8,9.5 L14,13"),
             new("Loop Geometry", "#BA68C8", () => new LoopNodeVm(), typeof(LoopNodeView), "Loop LO", "Advanced Geometry",
