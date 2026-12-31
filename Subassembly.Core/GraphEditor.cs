@@ -1594,14 +1594,43 @@ public static class GraphEditor
         return ids;
     }
 
+    /// <summary>A point node, or an end point that a surface link makes.</summary>
+    public static bool IsPointName(Graph graph, string name)
+    {
+        bool Same(string other) => string.Equals(other, name, StringComparison.OrdinalIgnoreCase);
+        return graph.Nodes.Any(node => node switch
+        {
+            PointNode point => Same(point.Id),
+            SurfaceLinkNode link => Same(link.StartPointName) || Same(link.EndPointName),
+            AuxiliarySurfaceLinkNode link => Same(link.StartPointName) || Same(link.EndPointName),
+            _ => false
+        });
+    }
+
+    /// <summary>The numbers a formula can read from a link, as in "L2.XLength".</summary>
+    public static IReadOnlySet<string> LinkNumberMembers { get; } = new HashSet<string>(StringComparer.Ordinal)
+        { "Slope", "Length", "XLength", "YLength", "MaxY", "MinY", "LinearRegressionSlope", "LinearRegressionInterceptY" };
+
+    /// <summary>The names of every link the graph makes, normal and auxiliary.</summary>
+    public static IReadOnlyList<string> AllLinkIds(Graph graph)
+    {
+        Graph flattened = Flatten(graph);
+        return LinkIdsMadeBy(flattened, flattened.Nodes);
+    }
+
     /// <summary>Links an intersection can select, including generated point links and auxiliary link outputs.</summary>
     public static IReadOnlyList<string> IntersectionLinkOptions(Graph graph, string nodeId, IReadOnlyList<TraceStep>? executionTrace = null)
     {
         Graph flattened = Flatten(graph);
         var previous = NodesBefore(flattened, nodeId, executionTrace);
+        return LinkIdsMadeBy(flattened, previous);
+    }
+
+    private static IReadOnlyList<string> LinkIdsMadeBy(Graph flattened, IEnumerable<Node> nodes)
+    {
         var auxiliaryOutputs = AuxiliaryLinkOutputs(flattened).GroupBy(output => output.ProducerId, IdComparer)
             .ToDictionary(group => group.Key, group => group.Select(output => output.Id), IdComparer);
-        return previous.SelectMany(node => node switch
+        return nodes.SelectMany(node => node switch
         {
             SurfaceLinkNode surfaceLink => [surfaceLink.LinkId ?? surfaceLink.Id],
             CurveNode curve => [curve.LinkId ?? curve.Id],

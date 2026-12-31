@@ -2513,7 +2513,12 @@ public sealed class Executor
         if (dot > 0)
         {
             string owner = name[..dot], member = name[(dot + 1)..];
-            if (member == "IsValid" && _graph.Nodes.OfType<PointNode>().Any(p => string.Equals(p.Id, owner, StringComparison.OrdinalIgnoreCase)))
+            // "L2.XLength", "AL1.Slope": a number read from a link made earlier
+            if (GraphEditor.LinkNumberMembers.Contains(member) && _linksById.TryGetValue(owner, out var link))
+                return EvalLinkProperty(new PropertyNode { Id = owner, Property = member }, link, scope).Number;
+            if (member == "IsValid" && GraphEditor.AllLinkIds(_graph).Contains(owner, StringComparer.OrdinalIgnoreCase))
+                return _linksById.ContainsKey(owner) && !_invalidLinkIds.Contains(owner) ? 1 : 0;
+            if (member == "IsValid" && GraphEditor.IsPointName(_graph, owner))
                 return scope.Points.TryGetValue(owner, out var made) && made.IsValid ? 1 : 0;
             if (_graph.Targets.Contains(owner))
             {

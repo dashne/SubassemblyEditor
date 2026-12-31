@@ -1405,11 +1405,13 @@ public static partial class PktWriter
                         int memberStart = i;
                         while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_')) i++;
                         string member = text[memberStart..i];
-                        bool pointMember = graph.Nodes.OfType<PointNode>().Any(point => string.Equals(point.Id, name, StringComparison.OrdinalIgnoreCase)) &&
-                            member is "X" or "Y" or "Offset" or "Elevation";
+                        bool pointMember = GraphEditor.IsPointName(graph, name) &&
+                            member is "X" or "Y" or "Offset" or "Elevation" or "IsValid";
+                        bool linkMember = (member == "IsValid" || GraphEditor.LinkNumberMembers.Contains(member)) &&
+                            GraphEditor.AllLinkIds(graph).Contains(name, StringComparer.OrdinalIgnoreCase);
                         bool targetMember = graph.Targets.Contains(name, StringComparer.OrdinalIgnoreCase) &&
                             member is "IsValid" or "Offset" or "Elevation";
-                        if (!pointMember && !targetMember)
+                        if (!pointMember && !targetMember && !linkMember)
                             throw new FormatException($"'{name}.{member}' (unsupported member)");
                         sb.Append(name).Append('.').Append(member);
                         continue;
