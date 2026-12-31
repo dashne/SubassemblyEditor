@@ -13,7 +13,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2.5,8 a5.5,5.5 0 1 0 11.0,0 a5.5,5.5 0 1 0 -11.0,0 M7,8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
             new("Link", "#4FC3F7", () => new LinkNodeVm(), typeof(LinkNodeView), "Link L", "Geometry",
                 "M4.5,11.5 L11.5,4.5 M1,13 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M11,3 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0"),
-            
+
             new("Shape", "#9CCC65", () => new ShapeNodeVm(), typeof(ShapeNodeView), "Shape S", "Geometry",
                 "M8,2 L14,6.5 L12,13.5 L3,14 L2,6 Z"),
 
@@ -36,6 +36,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M1.5,11 L5.5,6 L10,9.5 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
             new("Curve", "#7E8CFF", () => new CurveNodeVm(), typeof(CurveNodeView), "Curve L", "Advanced Geometry",
                 "M2,13 Q8,-2 14,13 M1,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M12,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0"),
+            new("Fillet Arc", "#F06292", () => new FilletArcNodeVm(), typeof(FilletArcNodeView), "Fillet Arc L", "Advanced Geometry",
+                "M2,2 L2,8 Q2,14 8,14 L14,14"),
 
             // General
             new("Number", "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView), "Number N",
