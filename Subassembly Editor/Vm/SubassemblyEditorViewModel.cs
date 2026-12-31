@@ -59,8 +59,8 @@ namespace Subassembly_Editor.Vm
         protected override IReadOnlyList<string> NumberedWith(string prefix) => prefix switch
         {
             // "Intersection P" is the old name, still found in saved graphs
-            "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" or "Curve L" or "Fillet Arc L" =>
-                ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P", "Curve L", "Fillet Arc L"],
+            "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" or "Curve L" or "Fillet Arc L" or "Offset L" =>
+                ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P", "Curve L", "Fillet Arc L", "Offset L"],
             "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" or "AuxCurve AL" =>
                 ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP", "AuxCurve AL"],
             _ => [prefix]
@@ -72,6 +72,9 @@ namespace Subassembly_Editor.Vm
 
             if (node is ShapeNodeVm shape && property == nameof(ShapeNodeVm.Pick))
                 PickChanged(shape);
+
+            if (node is OffsetNodeVm offset && property == nameof(OffsetNodeVm.Links))
+                KeepNamesFree(offset);
 
             if (node is PointNodeVm point && property == nameof(PointNodeVm.HasLink))
             {
@@ -86,6 +89,21 @@ namespace Subassembly_Editor.Vm
                     RemoveData(wire);
         }
 
+        // an offset takes more numbers when you choose more links: move it if a later node has them
+        private void KeepNamesFree(OffsetNodeVm offset)
+        {
+            if (_replaying || !int.TryParse(offset.Id.TrimStart('L'), out int first)) return;
+            const string prefix = "Offset L";
+            bool taken = Nodes.Any(other => other != offset && NumberedWith(prefix).Any(start =>
+                other.Title.StartsWith(start) && int.TryParse(other.Title[start.Length..], out int n)
+                && n < first + offset.Numbers && first < n + other.Numbers));
+            if (!taken) return;
+
+            _system++;   // not typed by the user: no undo step of its own
+            offset.Title = NextTitle(prefix);
+            _system--;
+        }
+
         // tell every node which points and links exist before it
         protected override void RefreshLists()
         {
@@ -96,8 +114,8 @@ namespace Subassembly_Editor.Vm
                 var earlier = makers.Where(m => IsBefore(m, node)).ToList();
                 node.ShowEarlier(
                     [.. earlier.SelectMany(m => m.PointNames)],
-                    [.. earlier.Where(m => m.MakesLink).Select(m => m.LinkName)]);
-                node.ShowAllLinks([.. earlier.Where(m => m.HasAnyLink).Select(m => m.LinkName)]);
+                    [.. earlier.Where(m => m.MakesLink).SelectMany(m => m.LinkNames)]);
+                node.ShowAllLinks([.. earlier.Where(m => m.HasAnyLink).SelectMany(m => m.LinkNames)]);
             }
         }
 
@@ -109,11 +127,11 @@ namespace Subassembly_Editor.Vm
             foreach (var node in copies)
             {
                 var named = node as SubassemblyNodeVm;
-                var (old, link) = (named?.PointNames ?? [], named?.LinkName ?? "");
+                var (old, oldLinks) = (named?.PointNames ?? [], named?.LinkNames ?? []);
                 if (!Renumber(node, copies) || named == null) continue;
 
                 foreach (var (was, now) in old.Zip(named.PointNames)) points[was] = now;
-                if (link.Length > 0) links[link] = named.LinkName;
+                foreach (var (was, now) in oldLinks.Zip(named.LinkNames)) links[was] = now;
             }
             foreach (var node in copies.OfType<SubassemblyNodeVm>()) node.Rename(points, links);
         }

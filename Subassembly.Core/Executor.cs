@@ -605,7 +605,10 @@ public sealed class Executor
                 outputPoints.Add(outputPoints[0]);
                 continue;
             }
-            string name = i == 0 ? node.StartPointName : i == offset.Count - 1 ? node.EndPointName : NewGeneratedPointId();
+            string name = i == 0 ? node.StartPointName : i == offset.Count - 1 ? node.EndPointName
+                : node.InnerPointNames.Count == 0 ? NewGeneratedPointId()
+                : i <= node.InnerPointNames.Count ? node.InnerPointNames[i - 1]
+                : throw new GraphException(node.Id, "only straight links between two points can be offset");
             outputPoints.Add(AddGeneratedPoint(name, offset[i].X, offset[i].Y, null, scope));
         }
         string code = string.Join(",", node.OffsetCodes.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));

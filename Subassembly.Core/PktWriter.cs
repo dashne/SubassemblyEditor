@@ -622,6 +622,7 @@ public static partial class PktWriter
             links[linkName] = linkName;
             points.Add(node.StartPointName);
             points.Add(node.EndPointName);
+            foreach (string inner in node.InnerPointNames) points.Add(inner);
             acts.Add(new Act(Kind.OffsetGeometry, node with { Links = string.Join(",", exportedLinks) }, linkName, args, null));
         }
 

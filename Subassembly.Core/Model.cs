@@ -447,6 +447,10 @@ public sealed record OffsetGeometryNode : LinkNode
     public string Links { get; init; } = "";
     public string OffsetDistance { get; init; } = "0";
     public string OffsetCodes { get; init; } = "";
+    /// <summary>Names of the offset links, chosen by the editor. Empty: Core picks them.</summary>
+    public IReadOnlyList<string> OutputLinkNames { get; init; } = [];
+    /// <summary>Names of the points between Start and End. Empty: Core picks them.</summary>
+    public IReadOnlyList<string> InnerPointNames { get; init; } = [];
     public string StartPointName { get; init; } = "";
     public string EndPointName { get; init; } = "";
     public string? Comment { get; init; }

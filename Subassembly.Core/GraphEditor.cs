@@ -168,6 +168,7 @@ public static class GraphEditor
 
     public static IReadOnlyList<string> OffsetOutputLinkIds(Graph graph, OffsetGeometryNode target)
     {
+        if (target.OutputLinkNames.Count > 0) return target.OutputLinkNames;
         Graph flattened = Flatten(graph);
         var reserved = new List<string>();
         foreach (Node candidate in flattened.Nodes)
@@ -1658,7 +1659,8 @@ public static class GraphEditor
             .Concat(previous.OfType<SurfaceLinkNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
             .Concat(previous.OfType<DaylightRoundingNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
             .Concat(previous.OfType<FilletArcNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
-            .Concat(previous.OfType<OffsetGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
+            .Concat(previous.OfType<OffsetGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }
+                .Concat(link.InnerPointNames)))
             .Concat(previous.OfType<LoopGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
             .Where(name => !string.IsNullOrWhiteSpace(name) && !IdComparer.Equals(name, nodeId));
         if (includeOrigin) options = options.Prepend("Origin");

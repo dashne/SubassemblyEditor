@@ -59,6 +59,7 @@ public static class GraphValidator
             }))
             .ToList();
         var points = namedPoints.Select(point => point.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        points.UnionWith(graph.Nodes.OfType<OffsetGeometryNode>().SelectMany(node => node.InnerPointNames));
         foreach (var duplicate in namedPoints.Where(point => !string.IsNullOrWhiteSpace(point.Name))
                      .GroupBy(point => point.Name, StringComparer.OrdinalIgnoreCase)
                      .Where(group => group.Select(point => point.NodeId).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
@@ -157,32 +158,32 @@ public static class GraphValidator
                     issues.Add(new Issue(node.Id, input, "output port has no value input"));
 
             foreach (var (input, sourceId, outputPort) in GraphEditor.DataInputEdges(node))
-                {
-                    DataType? expected = GraphEditor.InputType(node, input);
-                    var source = graph.Nodes.FirstOrDefault(candidate => string.Equals(candidate.Id, sourceId, StringComparison.OrdinalIgnoreCase));
-                    if (expected is null)
-                        issues.Add(new Issue(node.Id, input, "not a data input"));
-                    else if (source == null)
-                        issues.Add(new Issue(node.Id, input, $"source node '{sourceId}' not found"));
-                    else if (GraphEditor.OutputType(source, outputPort) != expected)
-                        issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output {expected}"));
-                    else if (GraphEditor.IsPointReferenceInput(node, input) && !GraphEditor.IsPointOutput(source, outputPort))
-                        issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output a Point"));
-                    else if (GraphEditor.IsLinkReferenceInput(node, input) && !GraphEditor.IsLinkOutput(source, outputPort))
-                        issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output a Link"));
-                    else if (source is LoopGeometryNode && outputPort == LoopGeometryNode.LinksOutputPin && !GraphEditor.IsMultiLinkInput(node, input))
-                        issues.Add(new Issue(node.Id, input, "Loop Geometry Links output must connect to a multi-link input"));
-                    else if (source is OffsetGeometryNode && outputPort == OffsetGeometryNode.LinksOutputPin && !GraphEditor.IsMultiLinkInput(node, input))
-                        issues.Add(new Issue(node.Id, input, "Offset Geometry Links output must connect to a multi-link input"));
-                    else if (GraphEditor.IsGeometryReferenceInput(node, input) &&
-                             !GraphEditor.IsGeometryOutputAvailableBefore(graph, sourceId, outputPort, node.Id))
-                        issues.Add(new Issue(node.Id, input, $"source '{sourceId}' is not available before this node on its execution path"));
-                    else if (node is ShapeNode && input == "Links" && GraphEditor.IsAuxiliaryLinkOutput(source, outputPort))
-                        issues.Add(new Issue(node.Id, input, $"auxiliary link '{sourceId}' cannot be used by a shape"));
-                    else if (node is PropertyNode property && input == "Element" &&
-                             !PropertyNode.PropertiesFor(source, outputPort).Contains(property.Property, StringComparer.Ordinal))
-                        issues.Add(new Issue(node.Id, input, $"'{property.Property}' is not available from '{sourceId}'"));
-                }
+            {
+                DataType? expected = GraphEditor.InputType(node, input);
+                var source = graph.Nodes.FirstOrDefault(candidate => string.Equals(candidate.Id, sourceId, StringComparison.OrdinalIgnoreCase));
+                if (expected is null)
+                    issues.Add(new Issue(node.Id, input, "not a data input"));
+                else if (source == null)
+                    issues.Add(new Issue(node.Id, input, $"source node '{sourceId}' not found"));
+                else if (GraphEditor.OutputType(source, outputPort) != expected)
+                    issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output {expected}"));
+                else if (GraphEditor.IsPointReferenceInput(node, input) && !GraphEditor.IsPointOutput(source, outputPort))
+                    issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output a Point"));
+                else if (GraphEditor.IsLinkReferenceInput(node, input) && !GraphEditor.IsLinkOutput(source, outputPort))
+                    issues.Add(new Issue(node.Id, input, $"source '{sourceId}' must output a Link"));
+                else if (source is LoopGeometryNode && outputPort == LoopGeometryNode.LinksOutputPin && !GraphEditor.IsMultiLinkInput(node, input))
+                    issues.Add(new Issue(node.Id, input, "Loop Geometry Links output must connect to a multi-link input"));
+                else if (source is OffsetGeometryNode && outputPort == OffsetGeometryNode.LinksOutputPin && !GraphEditor.IsMultiLinkInput(node, input))
+                    issues.Add(new Issue(node.Id, input, "Offset Geometry Links output must connect to a multi-link input"));
+                else if (GraphEditor.IsGeometryReferenceInput(node, input) &&
+                         !GraphEditor.IsGeometryOutputAvailableBefore(graph, sourceId, outputPort, node.Id))
+                    issues.Add(new Issue(node.Id, input, $"source '{sourceId}' is not available before this node on its execution path"));
+                else if (node is ShapeNode && input == "Links" && GraphEditor.IsAuxiliaryLinkOutput(source, outputPort))
+                    issues.Add(new Issue(node.Id, input, $"auxiliary link '{sourceId}' cannot be used by a shape"));
+                else if (node is PropertyNode property && input == "Element" &&
+                         !PropertyNode.PropertiesFor(source, outputPort).Contains(property.Property, StringComparer.Ordinal))
+                    issues.Add(new Issue(node.Id, input, $"'{property.Property}' is not available from '{sourceId}'"));
+            }
 
             switch (node)
             {

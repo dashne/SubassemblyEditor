@@ -15,6 +15,8 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>All the points it makes; a node with more than one overrides this.</summary>
         public virtual IReadOnlyList<string> PointNames => PointName.Length > 0 ? [PointName] : [];
         public virtual string LinkName => "";           // the name of its link
+        /// <summary>All the links it makes; a node with more than one overrides this.</summary>
+        public virtual IReadOnlyList<string> LinkNames => LinkName.Length > 0 ? [LinkName] : [];
         public virtual bool MakesLink => false;         // true when the link really exists
 
         /// <summary>The editor tells the node which points and links exist before it.</summary>
