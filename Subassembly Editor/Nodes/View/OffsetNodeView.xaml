@@ -34,6 +34,9 @@
                 <TextBox Text="{Binding Codes, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
             <TextBlock Text="{Binding Makes}" Foreground="#8B94A5" TextWrapping="Wrap" Margin="0,4,0,2"/>
+            <g:OutputRow Label="First point" Pin="{Binding FirstPointPin}"/>
+            <g:OutputRow Label="Last point" Pin="{Binding LastPointPin}"/>
+            <g:OutputRow Label="Links" Pin="{Binding LinksPin}"/>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
         </StackPanel>

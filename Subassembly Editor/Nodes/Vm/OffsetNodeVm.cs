@@ -20,7 +20,7 @@ namespace Subassembly_Editor.Nodes.Vm
     public class OffsetNodeVm : SubassemblyNodeVm
     {
         private string _links = "", _distance = "0.5", _codes = "Datum";
-        private IReadOnlyList<string> _earlier = [];
+        private IReadOnlyList<string> _earlier = [], _curved = [];
         private IReadOnlyList<OffsetLinkVm> _choices = [];
 
         public OffsetNodeVm()
@@ -28,6 +28,9 @@ namespace Subassembly_Editor.Nodes.Vm
             Title = "Offset L1";
             DistancePin = new(this);
             CodePin = new(this, type: PinType.Text);
+            FirstPointPin = new(this, isOutput: true, PinTypes.Point);
+            LastPointPin = new(this, isOutput: true, PinTypes.Point);
+            LinksPin = new(this, isOutput: true, PinTypes.Links);
 
             PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Title)) RefreshNames(); };
             DistancePin.PropertyChanged += (_, e) =>
@@ -39,6 +42,9 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public PinVm DistancePin { get; }
         public PinVm CodePin { get; }
+        public PinVm FirstPointPin { get; }
+        public PinVm LastPointPin { get; }
+        public PinVm LinksPin { get; }
 
         // the chosen links: "L2,L3"
         public string Links
@@ -76,6 +82,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public override bool HasAnyLink => Chosen.Length > 0;
         public override bool MakesLink => Chosen.Length > 0;
         public override string OutputText => Id;
+        // the point wires give a point; the links wire gives the offset itself
+        public override string TextFor(PinVm pin) =>
+            pin == FirstPointPin ? $"P{Number}" : pin == LastPointPin ? $"P{Number + Math.Max(1, Chosen.Length)}" : Id;
 
         public string Makes => Chosen.Length == 0 ? "Choose the links to offset"
             : $"Makes {string.Join(", ", LinkNames)} and {string.Join(", ", PointNames)}";
@@ -85,6 +94,7 @@ namespace Subassembly_Editor.Nodes.Vm
             OnPropertyChanged(nameof(Makes));
             OnPropertyChanged(nameof(LinkNames));
             OnPropertyChanged(nameof(PointNames));
+            OnPropertyChanged(nameof(OutputText));   // the wired nodes read the new names
             OnPropertyChanged(nameof(Summary));
             RefreshWarning();
         }
@@ -97,10 +107,19 @@ namespace Subassembly_Editor.Nodes.Vm
             RefreshWarning();
         }
 
-        // a chosen link that is gone stays in the list, so it can be unchecked
+        /// <summary>The editor tells which earlier links are not straight.</summary>
+        public void ShowCurved(IReadOnlyList<string> curved)
+        {
+            if (_curved.SequenceEqual(curved)) return;
+            _curved = curved;
+            RefreshChoices();
+            RefreshWarning();
+        }
+
+        // curved links are not offered; a chosen one that is gone or curved stays, so it can be unchecked
         private void RefreshChoices()
         {
-            _choices = [.. _earlier.Union(Chosen).Select(name => new OffsetLinkVm(name, this))];
+            _choices = [.. _earlier.Except(_curved).Union(Chosen).Select(name => new OffsetLinkVm(name, this))];
             OnPropertyChanged(nameof(LinkChoices));
         }
 
@@ -116,7 +135,9 @@ namespace Subassembly_Editor.Nodes.Vm
             {
                 if (Chosen.Length == 0) return "Choose at least 1 link";
                 var missing = Chosen.Where(l => !_earlier.Contains(l)).ToList();
-                return missing.Count > 0 ? $"Not before this node: {string.Join(", ", missing)}" : "";
+                if (missing.Count > 0) return $"Not before this node: {string.Join(", ", missing)}";
+                var curved = Chosen.Where(_curved.Contains).ToList();
+                return curved.Count > 0 ? $"A curved link cannot be offset: {string.Join(", ", curved)}" : "";
             }
         }
 

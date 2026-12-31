@@ -103,6 +103,7 @@ namespace Subassembly_Editor.Nodes.Vm
         // ---- names: "Curve L3" makes L3, "AuxCurve AL3" makes AL3 ----
         public override string OutputText => Id;
         public override string LinkName => Id;
+        public override bool HasStraightLinks => false;
         public override bool MakesLink => !IsAuxiliary;   // a Shape cannot use an auxiliary link
 
         private static string Shown(PinVm pin, string chosen) => pin.IsConnected ? pin.Source : chosen;

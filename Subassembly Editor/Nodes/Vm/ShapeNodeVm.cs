@@ -37,9 +37,9 @@ namespace Subassembly_Editor.Nodes.Vm
         }
 
         public PinVm CodePin { get; }
-        public PinVm LinksPin { get; }   // the links of a loop, added to the chosen ones
+        public PinVm LinksPin { get; }   // the links of a loop or offset, added to the chosen ones
 
-        public string LinksFrom => LinksPin.IsConnected ? $"All links of {LinksPin.Source}" : "Wire a loop here";
+        public string LinksFrom => LinksPin.IsConnected ? $"All links of {LinksPin.Source}" : "Wire a loop or offset here";
 
         // the chosen links: "L2,L3,L4"
         public string Links
@@ -143,7 +143,10 @@ namespace Subassembly_Editor.Nodes.Vm
             // one link alone would stop the run, so send none (the warning blocks export)
             Links = Chosen.Length < 2 && !LinksPin.IsConnected ? "" : Links,
             DataInputs = LinksPin.IsConnected ? new() { ["Links"] = LinksPin.Source } : null,
-            DataInputPorts = LinksPin.IsConnected ? new() { ["Links"] = Core.LoopGeometryNode.LinksOutputPin } : null,
+            DataInputPorts = !LinksPin.IsConnected ? null : new()
+            {
+                ["Links"] = LinksPin.Source.StartsWith("LO") ? Core.LoopGeometryNode.LinksOutputPin : Core.OffsetGeometryNode.LinksOutputPin
+            },
             Code = Value(CodePin, Code)
         };
 

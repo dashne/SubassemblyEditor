@@ -19,6 +19,7 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>All the links it makes; a node with more than one overrides this.</summary>
         public virtual IReadOnlyList<string> LinkNames => LinkName.Length > 0 ? [LinkName] : [];
         public virtual bool MakesLink => false;         // true when the link really exists
+        public virtual bool HasStraightLinks => true;   // only straight links can be offset
 
         /// <summary>The editor tells the node which points and links exist before it.</summary>
         public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }

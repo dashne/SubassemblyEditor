@@ -656,10 +656,18 @@ public static partial class PktWriter
         // runs the graph to get the points and links of an Offset Geometry
         OffsetShape? CalculateOffset(OffsetGeometryNode node, string[] sources, string[] linkIds)
         {
-            Result? result;
             string error = "";
-            try { result = Executor.Run(graph); }
-            catch (GraphException ex) { result = ex.PartialResult; error = ex.Message; }
+            Result? Run(Graph what)
+            {
+                try { return Executor.Run(what); }
+                catch (GraphException ex) { error = ex.Message; return ex.PartialResult; }
+            }
+
+            Result? result = Run(graph);
+            // on a Decision branch the preview values do not take: run the path to this node
+            if (result?.LinkIds.Contains(linkIds.FirstOrDefault() ?? "", StringComparer.OrdinalIgnoreCase) != true
+                && PathTo(graph, node.Id) is { } path)
+                result = Run(path);
 
             var made = new List<(string Name, Link Link)>();
             var madePoints = new List<Point>();
@@ -1323,6 +1331,36 @@ public static partial class PktWriter
 
     // The editor names a loop's last point like any point ("P3"). SAC only knows it as
     // "LO3.EndPoint", so every use of the name is changed before writing.
+    // the graph cut to the one path from the entry to a node; its Decisions are left out
+    private static Graph? PathTo(Graph graph, string target)
+    {
+        var byId = graph.Nodes.ToDictionary(node => node.Id, StringComparer.OrdinalIgnoreCase);
+        var visited = new HashSet<string>();
+
+        // "after": where to go on when a branch ends
+        List<string>? Find(string? id, List<string> after)
+        {
+            if (id == null) return after.Count == 0 ? null : Find(after[0], after[1..]);
+            if (!byId.TryGetValue(id, out Node? node) || !visited.Add($"{id}|{string.Join(",", after)}")) return null;
+            if (string.Equals(id, target, StringComparison.OrdinalIgnoreCase)) return [node.Id];
+            if (node is BranchNode branch)
+            {
+                if (branch.Next != null) after = [branch.Next, .. after];
+                return Find(branch.Then, after) ?? Find(branch.Else, after);
+            }
+            return Find(node.Next, after) is { } rest ? [node.Id, .. rest] : null;
+        }
+
+        if (Find(graph.Entry, []) is not { } path) return null;
+        return graph with
+        {
+            Entry = path[0],
+            Nodes = [.. graph.Nodes.Select(node => path.IndexOf(node.Id) is int i && i >= 0
+                ? node with { Next = i + 1 < path.Count ? path[i + 1] : null }
+                : node)]
+        };
+    }
+
     private static Graph UseSacLoopPoints(Graph graph)
     {
         var names = graph.Nodes.OfType<LoopGeometryNode>()

@@ -130,6 +130,8 @@ namespace Subassembly_Editor.Vm
                 node.ShowEarlier(
                     [.. earlier.SelectMany(m => m.PointNames)],
                     [.. earlier.Where(m => m.MakesLink).SelectMany(m => m.LinkNames)]);
+                if (node is OffsetNodeVm offset)
+                    offset.ShowCurved([.. earlier.Where(m => !m.HasStraightLinks).SelectMany(m => m.LinkNames)]);
                 node.ShowAllLinks([.. earlier.Where(m => m.HasAnyLink).SelectMany(m => m.LinkNames)]);
             }
         }
