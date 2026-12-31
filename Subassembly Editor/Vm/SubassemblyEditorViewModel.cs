@@ -59,10 +59,10 @@ namespace Subassembly_Editor.Vm
         protected override IReadOnlyList<string> NumberedWith(string prefix) => prefix switch
         {
             // "Intersection P" is the old name, still found in saved graphs
-            "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" =>
-                ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P"],
-            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" =>
-                ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP"],
+            "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" or "Curve L" =>
+                ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P", "Curve L"],
+            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" or "AuxCurve AL" =>
+                ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP", "AuxCurve AL"],
             _ => [prefix]
         };
 

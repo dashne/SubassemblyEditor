@@ -13,6 +13,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2.5,8 a5.5,5.5 0 1 0 11.0,0 a5.5,5.5 0 1 0 -11.0,0 M7,8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
             new("Link", "#4FC3F7", () => new LinkNodeVm(), typeof(LinkNodeView), "Link L", "Geometry",
                 "M4.5,11.5 L11.5,4.5 M1,13 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M11,3 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0"),
+            
             new("Shape", "#9CCC65", () => new ShapeNodeVm(), typeof(ShapeNodeView), "Shape S", "Geometry",
                 "M8,2 L14,6.5 L12,13.5 L3,14 L2,6 Z"),
 
@@ -21,6 +22,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M13.4,9 A5.5,5.5 0 0 1 9,13.4 M7,13.4 A5.5,5.5 0 0 1 2.6,9 M2.6,7 A5.5,5.5 0 0 1 7,2.6 M9,2.6 A5.5,5.5 0 0 1 13.4,7 M7,8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
             new("Aux Link", "#4FC3F7", () => new LinkNodeVm { IsAuxiliary = true, Title = "AuxLink AL1" }, typeof(LinkNodeView), "AuxLink AL", "Auxiliary",
                 "M4.5,11.5 L6,10 M7.2,8.8 L8.8,7.2 M10,6 L11.5,4.5 M1,13 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M11,3 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0"),
+            new("Aux Curve", "#7E8CFF", () => new CurveNodeVm { IsAuxiliary = true, Title = "AuxCurve AL1" }, typeof(CurveNodeView), "AuxCurve AL", "Auxiliary",
+                "M2,13 Q3.2,10 4.6,8.4 M6,7 Q8,5.4 10,7 M11.4,8.4 Q12.8,10 14,13 M1,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M12,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0"),
             new("Aux Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm { IsAuxiliary = true, Title = "AuxSurface Link AL1" }, typeof(SurfaceLinkNodeView), "AuxSurface Link AL", "Auxiliary",
                 "M1.5,11 L3,9.1 M4.2,7.6 L5.5,6 L6.5,6.8 M8.2,8.1 L10,9.5 L11,8.3 M12.6,6.3 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
             new("Aux Intersection", "#2DD4A7", () => new IntersectionNodeVm { IsAuxiliary = true, Title = "AuxIntersection AP1" }, typeof(IntersectionNodeView), "AuxIntersection AP", "Auxiliary",
@@ -31,6 +34,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2,3 L5.8,6.8 M10.2,9.2 L14,13 M2,13 L5.8,9.2 M10.2,6.8 L14,3 M5.5,8 a2.5,2.5 0 1 0 5.0,0 a2.5,2.5 0 1 0 -5.0,0"),
             new("Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm(), typeof(SurfaceLinkNodeView), "Surface Link L", "Advanced Geometry",
                 "M1.5,11 L5.5,6 L10,9.5 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
+            new("Curve", "#7E8CFF", () => new CurveNodeVm(), typeof(CurveNodeView), "Curve L", "Advanced Geometry",
+                "M2,13 Q8,-2 14,13 M1,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M12,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0"),
 
             // General
             new("Number", "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView), "Number N",

@@ -65,7 +65,9 @@ namespace Subassembly_Editor.Vm
             [.. result.Links.Select((link, i) => (i < result.LinkIds.Count ? result.LinkIds[i] : "", link))];
 
         private static Dictionary<string, SEdit.Core.Point> PointsByName(Result result) =>
-            result.Points.Concat(result.AuxiliaryLinkPoints).GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+            result.Points.Concat(result.AuxiliaryLinkPoints)
+                .Concat(result.Links.SelectMany(l => l.PathPoints ?? []))   // the points inside a curve
+                .GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase);
 
         // the closed loops of every shape, as preview points
