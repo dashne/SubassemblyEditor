@@ -61,8 +61,8 @@ namespace Subassembly_Editor.Vm
             // "Intersection P" is the old name, still found in saved graphs
             "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" or "Curve L" or "Fillet Arc L" or "Offset L" or "Mark Point P" or "Daylight Rounding L" =>
                 ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P", "Curve L", "Fillet Arc L", "Offset L", "Mark Point P", "Daylight Rounding L"],
-            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" or "AuxCurve AL" =>
-                ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP", "AuxCurve AL"],
+            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" or "AuxCurve AL" or "AuxMark Point AP" =>
+                ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP", "AuxCurve AL", "AuxMark Point AP"],
             _ => [prefix]
         };
 

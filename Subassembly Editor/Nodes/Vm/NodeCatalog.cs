@@ -26,6 +26,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 "M2,13 Q3.2,10 4.6,8.4 M6,7 Q8,5.4 10,7 M11.4,8.4 Q12.8,10 14,13 M1,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0 M12,13 a1.5,1.5 0 1 0 3,0 a1.5,1.5 0 1 0 -3,0"),
             new("Aux Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm { IsAuxiliary = true, Title = "AuxSurface Link AL1" }, typeof(SurfaceLinkNodeView), "AuxSurface Link AL", "Auxiliary",
                 "M1.5,11 L3,9.1 M4.2,7.6 L5.5,6 L6.5,6.8 M8.2,8.1 L10,9.5 L11,8.3 M12.6,6.3 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
+            new("Aux Mark Point", "#FFB74D", () => new MarkPointNodeVm { IsAuxiliary = true, Title = "AuxMark Point AP1" }, typeof(MarkPointNodeView), "AuxMark Point AP", "Auxiliary",
+                "M8,14.5 L4,8 A4.6,4.6 0 1 1 12,8 Z M7,5.8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
             new("Aux Intersection", "#2DD4A7", () => new IntersectionNodeVm { IsAuxiliary = true, Title = "AuxIntersection AP1" }, typeof(IntersectionNodeView), "AuxIntersection AP", "Auxiliary",
                 "M2,3 L3.2,4.2 M4.6,5.6 L5.8,6.8 M10.2,9.2 L11.4,10.4 M12.8,11.8 L14,13 M2,13 L3.2,11.8 M4.6,10.4 L5.8,9.2 M10.2,6.8 L11.4,5.6 M12.8,4.2 L14,3 M5.5,8 a2.5,2.5 0 1 0 5.0,0 a2.5,2.5 0 1 0 -5.0,0"),
 

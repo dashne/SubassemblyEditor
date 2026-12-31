@@ -28,7 +28,8 @@
             </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
-            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
             <g:OutputRow Label="{Binding PointName}" Pin="{Binding OutPin}"/>

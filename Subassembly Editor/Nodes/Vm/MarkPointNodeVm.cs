@@ -34,6 +34,10 @@ namespace Subassembly_Editor.Nodes.Vm
             };
         }
 
+        // an auxiliary point has no codes and is not part of the drawing
+        public bool IsAuxiliary { get; set; }
+        public bool UsesCodes => !IsAuxiliary;
+
         public PinVm FromPin { get; }
         public PinVm DxPin { get; }
         public PinVm DyPin { get; }
@@ -69,7 +73,7 @@ namespace Subassembly_Editor.Nodes.Vm
             if (points.TryGetValue(From, out var from)) From = from;
         }
 
-        // ---- names: "Mark Point P3" makes P3 ----
+        // ---- names: "Mark Point P3" makes P3, "AuxMark Point AP3" makes AP3 ----
         public override string OutputText => Id;
         public override string PointName => Id;
 
@@ -92,23 +96,36 @@ namespace Subassembly_Editor.Nodes.Vm
             OnPropertyChanged(nameof(HasWarning));
         }
 
-        public override Core.Node ToCore(string? next, string? nextNo) => new Core.GetMarkPointNode
-        {
-            Id = Id,
-            PointId = Id,   // without it Core gives the point another number
-            Next = next,
-            MarkName = MarkName.Trim(),
-            GeometryType = "Delta X and Delta Y",
-            From = NotOrigin(Source),
-            Dx = Value(DxPin, Dx),
-            Dy = Value(DyPin, Dy),
-            Code = Value(CodePin, Code) is { Length: > 0 } code ? code : null
-        };
+        public override Core.Node ToCore(string? next, string? nextNo) => IsAuxiliary
+            ? new Core.AuxiliaryMarkPointNode
+            {
+                Id = Id,
+                PointId = Id,
+                Next = next,
+                MarkName = MarkName.Trim(),
+                From = NotOrigin(Source),
+                DeltaX = Value(DxPin, Dx),
+                DeltaY = Value(DyPin, Dy)
+            }
+            : new Core.GetMarkPointNode
+            {
+                Id = Id,
+                PointId = Id,   // without it Core gives the point another number
+                Next = next,
+                MarkName = MarkName.Trim(),
+                GeometryType = "Delta X and Delta Y",
+                From = NotOrigin(Source),
+                Dx = Value(DxPin, Dx),
+                Dy = Value(DyPin, Dy),
+                Code = Value(CodePin, Code) is { Length: > 0 } code ? code : null
+            };
 
         public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
-            result.Points.LastOrDefault(p => p.Name == Id) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : "";
+            Made(result).LastOrDefault(p => p.Name == Id) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : "";
+
+        private IEnumerable<Core.Point> Made(Core.Result result) => IsAuxiliary ? result.AuxiliaryPoints : result.Points;
 
         public override IEnumerable<(string Name, string Text)> DebugPoints(string stepText, Core.Result result, Core.BaselineValues baseline) =>
-            result.Points.Any(p => p.Name == Id) ? [(Id, stepText)] : [];
+            Made(result).Any(p => p.Name == Id) ? [(Id, stepText)] : [];
     }
 }
