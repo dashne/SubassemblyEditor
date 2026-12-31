@@ -1485,6 +1485,7 @@ public sealed class Executor
         string name = $"{point.Name}_slope_{_intersectionHelperPoints.Count + 1}";
         var end = new Point(name, point.X + (reverseSlope ? -1 : 1), point.Y + slope, null);
         _intersectionHelperPoints[name] = end;
+        if (point.Name.Length == 0) _intersectionHelperPoints[""] = point;   // the Origin has no name
         return new Link(point.Name, name, "");
     }
 

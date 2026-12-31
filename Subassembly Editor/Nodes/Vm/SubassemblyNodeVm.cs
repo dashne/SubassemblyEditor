@@ -20,6 +20,12 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>The editor tells the node which points and links exist before it.</summary>
         public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }
 
+        /// <summary>True when it has a link of any kind, auxiliary links too.</summary>
+        public virtual bool HasAnyLink => LinkName.Length > 0;
+
+        /// <summary>All links before this node, auxiliary links too.</summary>
+        public virtual void ShowAllLinks(IReadOnlyList<string> links) { }
+
         /// <summary>Copied nodes got new names: use them ("P2" -> "P5").</summary>
         public virtual void Rename(IReadOnlyDictionary<string, string> points, IReadOnlyDictionary<string, string> links) { }
 

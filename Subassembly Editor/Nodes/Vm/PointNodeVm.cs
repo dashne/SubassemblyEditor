@@ -215,6 +215,7 @@ namespace Subassembly_Editor.Nodes.Vm
             (OffsetTargets, ElevationTargets, SurfaceTargets) = (offsets, elevations, surfaces);
         // "Point P2" makes "L2"; "AuxPoint AP2" makes "AL2"
         public override string LinkName => IsAuxiliary ? "AL" + Id[2..] : "L" + Id[1..];
+        public override bool HasAnyLink => HasLink;
         public override bool MakesLink => HasLink && !IsAuxiliary;   // a Shape cannot use an auxiliary link
         public override string TextFor(PinVm pin) => pin == LinkPin ? LinkName : OutputText;
 

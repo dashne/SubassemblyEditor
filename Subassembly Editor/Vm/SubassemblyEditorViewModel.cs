@@ -58,8 +58,10 @@ namespace Subassembly_Editor.Vm
         // the auxiliary nodes have their own row, for the AP and AL names
         protected override IReadOnlyList<string> NumberedWith(string prefix) => prefix switch
         {
-            "Point P" or "Link L" or "Surface Link L" => ["Point P", "Link L", "Surface Link L"],
-            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" => ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL"],
+            "Point P" or "Link L" or "Surface Link L" or "Intersection P" =>
+                ["Point P", "Link L", "Surface Link L", "Intersection P"],
+            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" =>
+                ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP"],
             _ => [prefix]
         };
 
@@ -87,13 +89,14 @@ namespace Subassembly_Editor.Vm
         protected override void RefreshLists()
         {
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
-            var makers = nodes.Where(n => n.PointNames.Count > 0 || n.MakesLink).ToList();
+            var makers = nodes.Where(n => n.PointNames.Count > 0 || n.HasAnyLink).ToList();
             foreach (var node in nodes.Where(n => n.HasFlow))
             {
                 var earlier = makers.Where(m => IsBefore(m, node)).ToList();
                 node.ShowEarlier(
                     [.. earlier.SelectMany(m => m.PointNames)],
                     [.. earlier.Where(m => m.MakesLink).Select(m => m.LinkName)]);
+                node.ShowAllLinks([.. earlier.Where(m => m.HasAnyLink).Select(m => m.LinkName)]);
             }
         }
 
