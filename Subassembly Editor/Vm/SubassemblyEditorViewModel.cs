@@ -55,8 +55,13 @@ namespace Subassembly_Editor.Vm
         }
 
         // Point P2 makes the link "L2", so points and Link nodes share one row of numbers
-        protected override IReadOnlyList<string> NumberedWith(string prefix) =>
-            prefix is "Point P" or "Link L" or "Surface Link L" ? ["Point P", "Link L", "Surface Link L"] : [prefix];
+        // the auxiliary nodes have their own row, for the AP and AL names
+        protected override IReadOnlyList<string> NumberedWith(string prefix) => prefix switch
+        {
+            "Point P" or "Link L" or "Surface Link L" => ["Point P", "Link L", "Surface Link L"],
+            "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" => ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL"],
+            _ => [prefix]
+        };
 
         protected override void NodeChanged(NodeVm node, string? property)
         {

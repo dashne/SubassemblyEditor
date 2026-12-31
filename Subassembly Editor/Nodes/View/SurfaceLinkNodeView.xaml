@@ -36,20 +36,24 @@
             <g:PinRow Label="Layout depth" PinVisibility="Hidden">
                 <TextBox Text="{Binding LayoutDepth, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
-            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">
+            <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
-            <g:PinRow Label="Start code" Pin="{Binding StartCodePin}" IsConnected="{Binding StartCodePin.IsConnected}">
+            <g:PinRow Label="Start code" Pin="{Binding StartCodePin}" IsConnected="{Binding StartCodePin.IsConnected}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding StartPointCode, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
-            <g:PinRow Label="End code" Pin="{Binding EndCodePin}" IsConnected="{Binding EndCodePin.IsConnected}">
+            <g:PinRow Label="End code" Pin="{Binding EndCodePin}" IsConnected="{Binding EndCodePin.IsConnected}"
+                      Visibility="{Binding UsesCodes, Converter={StaticResource Show}}">
                 <TextBox Text="{Binding EndPointCode, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <g:OutputRow Label="{Binding StartPointName}" Pin="{Binding StartPointPin}"/>
             <g:OutputRow Label="{Binding EndPointName}" Pin="{Binding EndPointPin}"/>
-            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"/>
+            <g:OutputRow Label="{Binding LinkName}" Pin="{Binding LinkPin}"
+                         Visibility="{Binding UsesCodes, Converter={StaticResource Show}}"/>
         </StackPanel>
     </g:NodeCard>
 </UserControl>

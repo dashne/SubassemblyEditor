@@ -584,6 +584,8 @@ public static class GraphEditor
     {
         Graph flattened = Flatten(graph);
         var outputs = new List<AuxiliaryLinkOutput>();
+        // a node named AP3 or AL3 makes the link AL3; other nodes take the free numbers
+        var named = flattened.Nodes.Select(node => AuxiliaryNumber(node.Id)).OfType<int>().ToHashSet();
         int nextId = 1;
         foreach (Node node in flattened.Nodes)
         {
@@ -597,10 +599,21 @@ public static class GraphEditor
                 _ => 0
             };
             for (int segment = 0; segment < count; segment++)
-                outputs.Add(new AuxiliaryLinkOutput(node.Id, $"AL{nextId++}"));
+            {
+                if (AuxiliaryNumber(node.Id) is not int number)
+                {
+                    while (named.Contains(nextId)) nextId++;
+                    number = nextId++;
+                }
+                outputs.Add(new AuxiliaryLinkOutput(node.Id, $"AL{number}"));
+            }
         }
         return outputs;
     }
+
+    private static int? AuxiliaryNumber(string id) =>
+        id.Length > 2 && (id.StartsWith("AP", StringComparison.OrdinalIgnoreCase) || id.StartsWith("AL", StringComparison.OrdinalIgnoreCase))
+            && int.TryParse(id[2..], out int number) ? number : null;
 
     /// <summary>Adds the node; the first node added becomes the entry.</summary>
     public static Graph Add(Graph graph, Node node)
@@ -1589,18 +1602,18 @@ public static class GraphEditor
         var auxiliaryOutputs = AuxiliaryLinkOutputs(flattened).GroupBy(output => output.ProducerId, IdComparer)
             .ToDictionary(group => group.Key, group => group.Select(output => output.Id), IdComparer);
         return previous.SelectMany(node => node switch
-            {
-                SurfaceLinkNode surfaceLink => [surfaceLink.LinkId ?? surfaceLink.Id],
-                CurveNode curve => [curve.LinkId ?? curve.Id],
-                DaylightRoundingNode daylightRounding => [daylightRounding.LinkId ?? daylightRounding.Id],
-                FilletArcNode fillet => [fillet.LinkId ?? fillet.Id],
-                OffsetGeometryNode offset => OffsetOutputLinkIds(flattened, offset),
-                LoopGeometryNode loop => [loop.LinkId ?? loop.Id],
-                LinkNode link when link is not AuxiliaryLinkNode => [link.Id],
-                PointNode { LinkCode: not null } point when point is not AuxiliaryPointNode && HasPointFrom(point) => [point.LinkId ?? point.Id],
-                _ when auxiliaryOutputs.TryGetValue(node.Id, out var outputs) => outputs,
-                _ => Array.Empty<string>()
-            })
+        {
+            SurfaceLinkNode surfaceLink => [surfaceLink.LinkId ?? surfaceLink.Id],
+            CurveNode curve => [curve.LinkId ?? curve.Id],
+            DaylightRoundingNode daylightRounding => [daylightRounding.LinkId ?? daylightRounding.Id],
+            FilletArcNode fillet => [fillet.LinkId ?? fillet.Id],
+            OffsetGeometryNode offset => OffsetOutputLinkIds(flattened, offset),
+            LoopGeometryNode loop => [loop.LinkId ?? loop.Id],
+            LinkNode link when link is not AuxiliaryLinkNode => [link.Id],
+            PointNode { LinkCode: not null } point when point is not AuxiliaryPointNode && HasPointFrom(point) => [point.LinkId ?? point.Id],
+            _ when auxiliaryOutputs.TryGetValue(node.Id, out var outputs) => outputs,
+            _ => Array.Empty<string>()
+        })
             .Distinct(IdComparer)
             .ToList();
     }

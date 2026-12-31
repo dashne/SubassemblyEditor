@@ -33,6 +33,10 @@ namespace Subassembly_Editor.Nodes.Vm
                 };
         }
 
+        // the auxiliary kind is the same node: no codes, AP and AL names
+        public bool IsAuxiliary { get; set; }
+        public bool UsesCodes => !IsAuxiliary;
+
         public PinVm StartXPin { get; }
         public PinVm EndXPin { get; }
         public PinVm DepthPin { get; }
@@ -96,10 +100,12 @@ namespace Subassembly_Editor.Nodes.Vm
 
         // ---- names: always P1, P2 ... and L1, L2 ... (Composer needs this form) ----
         // "Surface Link L3" makes the link L3 and the points P3 and P4
+        // "AuxSurface Link AL3" makes the link AL3 and the points AP3 and AP4
         public override int Numbers => 2;
-        private int Number => int.TryParse(Id.TrimStart('L'), out int n) ? n : 1;
-        public string StartPointName => $"P{Number}";
-        public string EndPointName => $"P{Number + 1}";
+        private int Number => int.TryParse(Id.TrimStart('A', 'L'), out int n) ? n : 1;
+        private string PointPrefix => IsAuxiliary ? "AP" : "P";
+        public string StartPointName => $"{PointPrefix}{Number}";
+        public string EndPointName => $"{PointPrefix}{Number + 1}";
 
         private void RefreshNames()
         {
@@ -112,8 +118,8 @@ namespace Subassembly_Editor.Nodes.Vm
 
         // ---- what the editor asks every node ----
         public override IReadOnlyList<string> PointNames => [StartPointName, EndPointName];
-        public override string LinkName => Id;
-        public override bool MakesLink => true;
+        public override string LinkName => IsAuxiliary ? "" : Id;
+        public override bool MakesLink => !IsAuxiliary;   // a Shape cannot use an auxiliary link
         public override string OutputText => Id;
         public override string TextFor(PinVm pin) =>
             pin == StartPointPin ? StartPointName : pin == EndPointPin ? EndPointName : LinkName;
@@ -149,7 +155,10 @@ namespace Subassembly_Editor.Nodes.Vm
 
         private static string? OrNone(string code) => code.Length > 0 ? code : null;
 
-        public override Core.Node ToCore(string? next, string? nextNo) => new Core.SurfaceLinkNode
+        public override Core.Node ToCore(string? next, string? nextNo) =>
+            IsAuxiliary ? ToAuxiliary(next) : ToNormal(next);
+
+        private Core.SurfaceLinkNode ToNormal(string? next) => new()
         {
             Id = Id,
             Next = next,
@@ -168,12 +177,27 @@ namespace Subassembly_Editor.Nodes.Vm
             Code = Value(CodePin, Code)
         };
 
+        private Core.AuxiliarySurfaceLinkNode ToAuxiliary(string? next) => new()
+        {
+            Id = Id,
+            Next = next,
+            SurfaceTarget = SurfaceTarget == None ? "" : SurfaceTarget,
+            StartX = Value(StartXPin, StartX),
+            EndX = Value(EndXPin, EndX),
+            StartOffsetTarget = StartOffsetTarget == None ? null : StartOffsetTarget,
+            EndOffsetTarget = EndOffsetTarget == None ? null : EndOffsetTarget,
+            Depth = Value(DepthPin, Depth),
+            DepthForLayoutMode = LayoutDepth,
+            StartPointName = StartPointName,
+            EndPointName = EndPointName,
+        };
+
         public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
             $"{StartPointName} → {EndPointName}";
 
         // the values panel: one row for each point
         public override IEnumerable<(string Name, string Text)> DebugPoints(string stepText, Core.Result result, Core.BaselineValues baseline) =>
             PointNames.Select(name => (name,
-                result.Points.LastOrDefault(p => p.Name == name) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : ""));
+                (IsAuxiliary ? result.AuxiliaryPoints : result.Points).LastOrDefault(p => p.Name == name) is { } p ? DebugRun.Describe(p.X, p.Y, baseline) : ""));
     }
 }

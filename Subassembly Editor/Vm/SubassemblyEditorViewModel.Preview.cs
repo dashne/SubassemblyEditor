@@ -91,26 +91,33 @@ namespace Subassembly_Editor.Vm
                 points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
             var links = new List<PreviewLink>();
             var bends = new List<PreviewPoint>();   // where a link follows a surface; not drawn as points
-            foreach (var (id, link) in NamedLinks(result))
-                if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
-                {
-                    bool ready = from.IsBuilt && to.IsBuilt;
-                    var path = (link.PathPoints ?? [])
-                        .Select(p => new PreviewPoint(p.Name, left ? -p.X : p.X, p.Y, ready)).ToList();
-                    bends.AddRange(path);
 
-                    List<PreviewPoint> chain = [from, .. path, to];
-                    for (int i = 0; i + 1 < chain.Count; i++)
-                        links.Add(new(chain[i], chain[i + 1], i == (chain.Count - 2) / 2 ? link.Code : "", ready)
-                        {
-                            Name = id,
-                            IsChosen = _picking?.Uses(id) == true
-                        });
-                }
+            // the straight pieces of a link; a surface link has more than one
+            IEnumerable<(PreviewPoint Start, PreviewPoint End, bool Middle)> Pieces(SEdit.Core.Link link)
+            {
+                if (!points.TryGetValue(Named(link.Start), out var from) || !points.TryGetValue(Named(link.End), out var to))
+                    yield break;
+
+                var path = (link.PathPoints ?? [])
+                    .Select(p => new PreviewPoint(p.Name, left ? -p.X : p.X, p.Y, from.IsBuilt && to.IsBuilt)).ToList();
+                bends.AddRange(path);
+
+                List<PreviewPoint> chain = [from, .. path, to];
+                for (int i = 0; i + 1 < chain.Count; i++)
+                    yield return (chain[i], chain[i + 1], i == (chain.Count - 2) / 2);
+            }
+
+            foreach (var (id, link) in NamedLinks(result))
+                foreach (var (a, b, middle) in Pieces(link))
+                    links.Add(new(a, b, middle ? link.Code : "", a.IsBuilt && b.IsBuilt)
+                    {
+                        Name = id,
+                        IsChosen = _picking?.Uses(id) == true
+                    });
 
             foreach (var link in result.AuxiliaryLinks)   // no code, drawn dashed
-                if (points.TryGetValue(Named(link.Start), out var from) && points.TryGetValue(Named(link.End), out var to))
-                    links.Add(new(from, to, "", from.IsBuilt && to.IsBuilt) { IsAuxiliary = true });
+                foreach (var (a, b, _) in Pieces(link))
+                    links.Add(new(a, b, "", a.IsBuilt && b.IsBuilt) { IsAuxiliary = true });
 
             PreviewSettings.ShowUsedCodes(result.Shapes.Select(shape => shape.Code));
 
