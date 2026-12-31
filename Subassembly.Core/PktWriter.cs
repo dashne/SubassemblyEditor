@@ -259,6 +259,7 @@ public static partial class PktWriter
     {
         graph = GraphEditor.EnsureGeneratedPointIds(GraphJson.MigrateGeneratedLinkIds(GraphEditor.EnsureSideParameter(graph)));
         graph = GraphEditor.Flatten(graph); // groups are inlined: SAC's nested flowchart markup is not verified
+        graph = UseSacLoopPoints(graph);
         if (!SafeName().IsMatch(toolName)) issues.Add($"tool name '{toolName}' (use letters, digits, underscore; must not start with a digit)");
         //if (graph.Targets.Count > 0) issues.Add("targets (not written yet)");
         var targetKinds = CheckTargets(graph, issues);
@@ -1320,6 +1321,48 @@ public static partial class PktWriter
         return $"{elementReference}.{property.Property}({slope})";
     }
 
+    // The editor names a loop's last point like any point ("P3"). SAC only knows it as
+    // "LO3.EndPoint", so every use of the name is changed before writing.
+    private static Graph UseSacLoopPoints(Graph graph)
+    {
+        var names = graph.Nodes.OfType<LoopGeometryNode>()
+            .Where(loop => !string.IsNullOrWhiteSpace(loop.EndPointName) && loop.EndPointName != LoopEndPoint(loop))
+            .ToDictionary(loop => loop.EndPointName, LoopEndPoint, StringComparer.OrdinalIgnoreCase);
+        if (names.Count == 0) return graph;
+
+        // these hold ids, link names, codes or text, never a point
+        var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "type", "id", "next", "then", "else", "body", "dataInputs", "dataInputPorts", "dataInputConnections",
+            "pointId", "linkId", "links", "loopNumber", "startPointName", "code", "linkCode", "pointCode",
+            "startPointCode", "endPointCode", "offsetCodes", "markName", "comment", "title"
+        };
+
+        // "P3" alone or in an expression ("P3.X"), not part of another name
+        var pattern = new System.Text.RegularExpressions.Regex(
+            $@"(?<![\w.])({string.Join("|", names.Keys.Select(System.Text.RegularExpressions.Regex.Escape))})(?!\w)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        void Change(System.Text.Json.Nodes.JsonNode? node)
+        {
+            if (node is System.Text.Json.Nodes.JsonArray array)
+                foreach (var item in array) Change(item);
+            if (node is not System.Text.Json.Nodes.JsonObject obj) return;
+
+            foreach (var (key, value) in obj.ToList())
+            {
+                if (skip.Contains(key)) continue;
+                if (value is System.Text.Json.Nodes.JsonValue text && text.TryGetValue(out string? old))
+                    obj[key] = pattern.Replace(old, match => names[match.Value]);
+                else Change(value);
+            }
+        }
+
+        var document = System.Text.Json.Nodes.JsonNode.Parse(GraphJson.Save(graph))!;
+        Change(document["nodes"]);
+        return GraphJson.Load(document.ToJsonString());
+    }
+
     // SAC names a loop "LO1", and its last point is "LO1.EndPoint"
     private static string LoopName(LoopGeometryNode loop) =>
         loop.LoopNumber.StartsWith("LO", StringComparison.OrdinalIgnoreCase) ? loop.LoopNumber : "LO" + loop.LoopNumber;
@@ -1461,13 +1504,22 @@ public static partial class PktWriter
                         sb.Append(name == "true" ? "1" : "0");
                         continue;
                     }
+                    // a loop's last point is one name with a dot: "LO3.EndPoint"
+                    bool loopEnd = text.AsSpan(i).StartsWith(".EndPoint.", StringComparison.OrdinalIgnoreCase)
+                        && graph.Nodes.OfType<LoopGeometryNode>().Any(loop =>
+                            string.Equals(loop.EndPointName, name + ".EndPoint", StringComparison.OrdinalIgnoreCase));
+                    if (loopEnd)
+                    {
+                        name += ".EndPoint";
+                        i += ".EndPoint".Length;
+                    }
                     if (i < text.Length && text[i] == '.')
                     {
                         i++;
                         int memberStart = i;
                         while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_')) i++;
                         string member = text[memberStart..i];
-                        bool pointMember = GraphEditor.IsPointName(graph, name) &&
+                        bool pointMember = (loopEnd || GraphEditor.IsPointName(graph, name)) &&
                             member is "X" or "Y" or "Offset" or "Elevation" or "IsValid";
                         bool linkMember = (member == "IsValid" || GraphEditor.LinkNumberMembers.Contains(member)) &&
                             GraphEditor.AllLinkIds(graph).Contains(name, StringComparer.OrdinalIgnoreCase);

@@ -97,9 +97,7 @@ namespace NodeGraph.Editor
             var prefix = node.Title.TrimEnd("0123456789".ToCharArray());
             if (!int.TryParse(node.Title[prefix.Length..], out int first)) return false;   // "Math" has no number
 
-            bool taken = Nodes.Any(other => NumberedWith(prefix).Any(start =>
-                other.Title.StartsWith(start) && int.TryParse(other.Title[start.Length..], out int n)
-                && n < first + node.Numbers && first < n + other.Numbers));
+            bool taken = IsTaken(prefix, first, node.Numbers, node);
             if (!taken) return false;   // free (after Cut)
 
             node.Title = NextTitle(prefix, copies);

@@ -33,7 +33,7 @@
             <g:PinRow Label="Surface" PinVisibility="Hidden">
                 <ComboBox ItemsSource="{Binding SurfaceTargets}" SelectedItem="{Binding SurfaceTarget}"/>
             </g:PinRow>
-            <g:OutputRow Label="{Binding EndPointName}" Pin="{Binding LastPointPin}"/>
+            <g:OutputRow Label="Last point" Pin="{Binding LastPointPin}"/>
             <g:OutputRow Label="Links" Pin="{Binding LinksPin}"/>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>

@@ -94,19 +94,34 @@ namespace Subassembly_Editor.Vm
         {
             if (_replaying || !int.TryParse(offset.Id.TrimStart('L'), out int first)) return;
             const string prefix = "Offset L";
-            bool taken = Nodes.Any(other => other != offset && NumberedWith(prefix).Any(start =>
-                other.Title.StartsWith(start) && int.TryParse(other.Title[start.Length..], out int n)
-                && n < first + offset.Numbers && first < n + other.Numbers));
-            if (!taken) return;
+            if (!IsTaken(prefix, first, offset.Numbers, offset)) return;
 
             _system++;   // not typed by the user: no undo step of its own
             offset.Title = NextTitle(prefix);
             _system--;
         }
 
+        protected override void Prepare(NodeVm node)
+        {
+            if (node is LoopNodeVm loop) GiveEndNumber(loop);
+        }
+
+        // the next free point number, for the last point of a loop
+        private void GiveEndNumber(LoopNodeVm loop, IEnumerable<NodeVm>? more = null)
+        {
+            const string prefix = "Point P";
+            _system++;   // not typed by the user: no undo step of its own
+            loop.EndNumber = int.Parse(NextTitle(prefix, more)[prefix.Length..]);
+            _system--;
+        }
+
         // tell every node which points and links exist before it
         protected override void RefreshLists()
         {
+            // here all nodes of an opened file are in place, so the number is really free
+            foreach (var loop in Nodes.OfType<LoopNodeVm>().Where(l => l.EndNumber == 0).ToList())
+                GiveEndNumber(loop);
+
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
             var makers = nodes.Where(n => n.PointNames.Count > 0 || n.HasAnyLink).ToList();
             foreach (var node in nodes.Where(n => n.HasFlow))
@@ -128,7 +143,13 @@ namespace Subassembly_Editor.Vm
             {
                 var named = node as SubassemblyNodeVm;
                 var (old, oldLinks) = (named?.PointNames ?? [], named?.LinkNames ?? []);
-                if (!Renumber(node, copies) || named == null) continue;
+                bool renamed = Renumber(node, copies);
+                if (node is LoopNodeVm loop && IsTaken("Point P", loop.EndNumber, 1, loop))
+                {
+                    GiveEndNumber(loop, copies);
+                    renamed = true;
+                }
+                if (!renamed || named == null) continue;
 
                 foreach (var (was, now) in old.Zip(named.PointNames)) points[was] = now;
                 foreach (var (was, now) in oldLinks.Zip(named.LinkNames)) links[was] = now;

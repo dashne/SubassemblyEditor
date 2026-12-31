@@ -104,6 +104,7 @@ namespace NodeGraph.Editor
             var type = Kinds.First(k => k.Name == kind);
             var node = type.Create();
             if (type.Prefix.Length > 0) node.Title = NextTitle(type.Prefix);
+            Prepare(node);
             node.Location = MenuPoint;
 
             // select only the new node
@@ -114,6 +115,9 @@ namespace NodeGraph.Editor
                 redo: () => Nodes.Add(node),
                 undo: () => RemoveNode(node));
         });
+        /// <summary>A new node from the menu, before it is added.</summary>
+        protected virtual void Prepare(NodeVm node) { }
+
         // the nodes are already moved; only remember it
         public RelayCommand<Vector> NodesMovedCommand => new(delta =>
         {
@@ -136,11 +140,24 @@ namespace NodeGraph.Editor
         {
             int last = 0;
             foreach (var node in Nodes.Concat(more ?? []))
-                foreach (var start in NumberedWith(prefix))
-                    if (node.Title.StartsWith(start) && int.TryParse(node.Title[start.Length..], out int n))
-                        last = Math.Max(last, n + node.Numbers - 1);
+                foreach (var (first, count) in Held(node, prefix))
+                    last = Math.Max(last, first + count - 1);
             return prefix + (last + 1);
         }
+
+        // the numbers a node holds in the row of this name start
+        private IEnumerable<(int First, int Count)> Held(NodeVm node, string prefix)
+        {
+            foreach (var start in NumberedWith(prefix))
+                foreach (var (name, count) in new[] { (node.Title, node.Numbers), (node.ReservedName, 1) })
+                    if (name.StartsWith(start) && int.TryParse(name[start.Length..], out int n))
+                        yield return (n, count);
+        }
+
+        /// <summary>True when another node already holds one of these numbers.</summary>
+        protected bool IsTaken(string prefix, int first, int count, NodeVm self) =>
+            Nodes.Any(other => other != self
+                && Held(other, prefix).Any(h => h.First < first + count && first < h.First + h.Count));
 
         /// <summary>The name starts that share one row of numbers with this one.</summary>
         protected virtual IReadOnlyList<string> NumberedWith(string prefix) => [prefix];

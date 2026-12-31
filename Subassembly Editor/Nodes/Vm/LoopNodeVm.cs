@@ -52,7 +52,7 @@ namespace Subassembly_Editor.Nodes.Vm
             };
         }
 
-        
+
 
         public PinVm RepetitionPin { get; }
 
@@ -105,10 +105,29 @@ namespace Subassembly_Editor.Nodes.Vm
         //private string EndPoint => $"{Id}.EndPoint";
         //public override IReadOnlyList<string> PointNames => [EndPoint];
 
-        public string EndPointName => Id;
+        // the last point has a normal point name ("P5"); the editor gives the number.
+        // Composer calls it "LO1.EndPoint": the .pkt writer changes the name.
+        private int _endNumber;
+        public int EndNumber
+        {
+            get => _endNumber;
+            set
+            {
+                if (_endNumber == value) return;
+                SetProperty(ref _endNumber, value);
+                OnPropertyChanged(nameof(EndPointName));
+                OnPropertyChanged(nameof(PointName));
+                OnPropertyChanged(nameof(OutputText));   // wires from the outputs show the new name
+                OnPropertyChanged(nameof(PointNames));
+            }
+        }
+        public string EndPointName => EndNumber > 0 ? $"P{EndNumber}" : $"{Id}.EndPoint";
+        public override string ReservedName => EndNumber > 0 ? $"Point P{EndNumber}" : "";
         public override string PointName => EndPointName;
         public override IReadOnlyList<string> PointNames => [EndPointName];
         public override string OutputText => Id;
+        // the point wire gives the end point; the links wire gives the loop itself
+        public override string TextFor(PinVm pin) => pin == LastPointPin ? EndPointName : Id;
 
         public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links)
         {
