@@ -11,6 +11,7 @@ namespace Subassembly_Editor.Nodes.Vm
     /// <summary>A node that knows about points, links and Core. The editor itself only knows NodeVm.</summary>
     public class SubassemblyNodeVm : NodeVm
     {
+
         public virtual string PointName => "";          // the point this node makes
         /// <summary>All the points it makes; a node with more than one overrides this.</summary>
         public virtual IReadOnlyList<string> PointNames => PointName.Length > 0 ? [PointName] : [];

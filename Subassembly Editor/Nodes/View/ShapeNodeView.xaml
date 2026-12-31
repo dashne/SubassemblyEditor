@@ -21,6 +21,9 @@
                     <behaviors:OpenShapeLinks/>
                 </b:Interaction.Behaviors>
             </Button>
+            <g:PinRow Label="Links from" Pin="{Binding LinksPin}" IsConnected="{Binding LinksPin.IsConnected}">
+                <TextBlock Text="{Binding LinksFrom}" Foreground="#8B94A5"/>
+            </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <g:PinRow Label="Code" Pin="{Binding CodePin}" IsConnected="{Binding CodePin.IsConnected}">

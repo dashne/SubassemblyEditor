@@ -29,9 +29,17 @@ namespace Subassembly_Editor.Nodes.Vm
         {
             Title = "Shape S1";
             CodePin = new(this, type: PinType.Text);
+            LinksPin = new(this, type: PinTypes.Links);
+            LinksPin.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(PinVm.Source) or nameof(PinVm.IsConnected)) RefreshChoices();
+            };
         }
 
         public PinVm CodePin { get; }
+        public PinVm LinksPin { get; }   // the links of a loop, added to the chosen ones
+
+        public string LinksFrom => LinksPin.IsConnected ? $"All links of {LinksPin.Source}" : "Wire a loop here";
 
         // the chosen links: "L2,L3,L4"
         public string Links
@@ -101,7 +109,8 @@ namespace Subassembly_Editor.Nodes.Vm
             Links = string.Join(",", use ? [.. Chosen, link] : Chosen.Where(l => l != link));
         }
 
-        public override string Summary => Links;
+        public override string Summary =>
+            !LinksPin.IsConnected ? Links : Links.Length == 0 ? LinksPin.Source : $"{Links},{LinksPin.Source}";
         public override string OutputText => Id;
 
         public override string Warning
@@ -110,7 +119,7 @@ namespace Subassembly_Editor.Nodes.Vm
             {
                 var missing = Chosen.Where(l => !_earlier.Contains(l)).ToList();
                 if (missing.Count > 0) return $"Not before this node: {string.Join(", ", missing)}";
-                return Chosen.Length < 2 ? "Choose at least 2 links" : "";
+                return Chosen.Length < 2 && !LinksPin.IsConnected ? "Choose at least 2 links" : "";
             }
         }
 
@@ -132,7 +141,9 @@ namespace Subassembly_Editor.Nodes.Vm
             Id = Id,
             Next = next,
             // one link alone would stop the run, so send none (the warning blocks export)
-            Links = Chosen.Length < 2 ? "" : Links,
+            Links = Chosen.Length < 2 && !LinksPin.IsConnected ? "" : Links,
+            DataInputs = LinksPin.IsConnected ? new() { ["Links"] = LinksPin.Source } : null,
+            DataInputPorts = LinksPin.IsConnected ? new() { ["Links"] = Core.LoopGeometryNode.LinksOutputPin } : null,
             Code = Value(CodePin, Code)
         };
 
@@ -149,6 +160,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
             OnPropertyChanged(nameof(Summary));
             OnPropertyChanged(nameof(ChosenText));
+            OnPropertyChanged(nameof(LinksFrom));
             OnPropertyChanged(nameof(Warning));
             OnPropertyChanged(nameof(HasWarning));
         }

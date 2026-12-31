@@ -702,6 +702,9 @@ public sealed class Executor
         }
         if (repeated.Count < 2)
         {
+            // later nodes may start from the end point, also when the loop made nothing
+            if (!string.IsNullOrWhiteSpace(node.EndPointName))
+                AddGeneratedPoint(node.EndPointName, source[^1].X, source[^1].Y, null, scope);
             _result.LoopOutputLinkIds[node.Id] = [];
             _loopLastPoints[node.Id] = source[^1];
             return;

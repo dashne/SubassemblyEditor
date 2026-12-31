@@ -35,7 +35,7 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 //      at a time, and open each copy in SAC.
 //
 // NOT CONFIRMED: Offset codes open in SAC, but no SAC file with codes was compared.
-// CreateLoop (Loop Geometry) may need inner activities like CreateOffset.
+// CreateLoop (Loop Geometry) keeps nothing inside: SAC saves only its attributes.\n// A loop without a Surface Target was not compared with a SAC file.
 // ===============================================================================
 /// <summary>
 /// Writes a Subassembly Composer .pkt (a ZIP of ATC, XAML and metadata files).
@@ -715,6 +715,7 @@ public static partial class PktWriter
             links[linkName] = linkName;
             points.Add(node.StartPointName);
             points.Add(node.EndPointName);
+            points.Add(LoopEndPoint(node));
             acts.Add(new Act(Kind.LoopGeometry, node with { Links = string.Join(",", exportedLinks), SurfaceTarget = surface },
                 linkName, [repetition], null));
         }
@@ -1319,6 +1320,12 @@ public static partial class PktWriter
         return $"{elementReference}.{property.Property}({slope})";
     }
 
+    // SAC names a loop "LO1", and its last point is "LO1.EndPoint"
+    private static string LoopName(LoopGeometryNode loop) =>
+        loop.LoopNumber.StartsWith("LO", StringComparison.OrdinalIgnoreCase) ? loop.LoopNumber : "LO" + loop.LoopNumber;
+
+    private static string LoopEndPoint(LoopGeometryNode loop) => LoopName(loop) + ".EndPoint";
+
     private static bool TryResolveElementReference(string id, string? outputPort, IReadOnlyDictionary<string, Node> nodes,
         HashSet<string> earlierPoints, IReadOnlyDictionary<string, string> earlierLinks,
         HashSet<string> active, out string reference, out bool isPoint)
@@ -1338,8 +1345,8 @@ public static partial class PktWriter
                     reference = GraphEditor.PointOutputId(point);
                     isPoint = true;
                     return true;
-                case LoopGeometryNode loop when outputPort == LoopGeometryNode.LastPointOutputPin && earlierPoints.Contains(loop.EndPointName):
-                    reference = loop.EndPointName;
+                case LoopGeometryNode loop when outputPort == LoopGeometryNode.LastPointOutputPin && earlierPoints.Contains(LoopEndPoint(loop)):
+                    reference = LoopEndPoint(loop);
                     isPoint = true;
                     return true;
                 case LinkNode when earlierLinks.TryGetValue(id, out string? linkName):
@@ -1977,18 +1984,23 @@ public static partial class PktWriter
                     Line(4, $"<asa1:{pointActivity}.Arguments>");
                     if (geometry is "Slope and Delta X" or "Slope and Delta Y")
                     {
-                        Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"Slope2\">{act.Args[0]}</InArgument>");
-                        string key = geometry == "Slope and Delta Y" ? "DeltaY2" : "DeltaX2";
+                        // SAC numbers the arguments by the mode: 2 = Slope and Delta X, 5 = Slope and Delta Y
+                        bool deltaY = geometry == "Slope and Delta Y";
+                        string n = deltaY ? "5" : "2";
+                        Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"Slope{n}\">{act.Args[0]}</InArgument>");
+                        string key = (deltaY ? "DeltaY" : "DeltaX") + n;
                         Line(6, $"<InArgument x:TypeArguments=\"x:Double\" x:Key=\"{key}\">{act.Args[1]}</InArgument>");
-                        //Line(6, "<x:Null x:Key=\"OffsetTarget2\" />");
-                        //Line(6, "<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget2\" />");
+                        if (deltaY) Line(6, $"<InArgument x:TypeArguments=\"x:Boolean\" x:Key=\"ReverseSlopeDirection5\">{p.ReverseSlopeDirection}</InArgument>");
+                        //Line(6, $"<x:Null x:Key=\"OffsetTarget{n}\" />");
+                        //Line(6, $"<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget{n}\" />");
                         string? offsetTarget = IsSet(p.OffsetTarget) ? plan.Targets.First(t => string.Equals(t.Name, p.OffsetTarget, StringComparison.OrdinalIgnoreCase)).Name : null;
                         string? elevationTarget = IsSet(p.ElevationTarget) ? plan.Targets.First(t => string.Equals(t.Name, p.ElevationTarget, StringComparison.OrdinalIgnoreCase)).Name : null;
-                        Line(6, offsetTarget == null ? "<x:Null x:Key=\"OffsetTarget2\" />"
-                            : $"<InArgument x:TypeArguments=\"asw:OffsetTarget\" x:Key=\"OffsetTarget2\">[{offsetTarget}]</InArgument>");
-                        Line(6, elevationTarget == null ? "<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget2\" />"
-                            : $"<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget2\">[{elevationTarget}]</InArgument>");
-                        Line(6, "<InArgument x:TypeArguments=\"asw:CrossSegmentType\" x:Key=\"Superelevation2\" />");
+                        Line(6, offsetTarget == null
+                            ? (deltaY ? "<InArgument x:TypeArguments=\"asw:OffsetTarget\" x:Key=\"OffsetTarget5\" />" : "<x:Null x:Key=\"OffsetTarget2\" />")
+                            : $"<InArgument x:TypeArguments=\"asw:OffsetTarget\" x:Key=\"OffsetTarget{n}\">[{offsetTarget}]</InArgument>");
+                        Line(6, elevationTarget == null ? $"<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget{n}\" />"
+                            : $"<InArgument x:TypeArguments=\"asw:ElevationTarget\" x:Key=\"ElevationTarget{n}\">[{elevationTarget}]</InArgument>");
+                        Line(6, $"<InArgument x:TypeArguments=\"asw:CrossSegmentType\" x:Key=\"Superelevation{n}\" />");
                     }
                     else if (geometry is "Angle and Delta X" or "Angle and Delta Y")
                     {
@@ -2183,16 +2195,19 @@ public static partial class PktWriter
 
                 case Kind.LoopGeometry:
                     var loopGeometry = (LoopGeometryNode)act.Node;
+                    string loopName = LoopName(loopGeometry);
+                    // the same attributes in the same order as SAC: it is strict about the order
                     var loopAttrs = new List<string>
                     {
-                        $"ActivityId=\"{i + 1}\"", $"DisplayName=\"{SecurityElement.Escape(act.Name)}\"",
-                        "Geometry=\"[Geometry]\"", Tail, $"LoopNumber=\"{SecurityElement.Escape(loopGeometry.LoopNumber)}\"",
-                        $"LoopDRepetition=\"{act.Args[0]}\"", $"Links=\"{SecurityElement.Escape(loopGeometry.Links)}\"",
-                        "Side=\"[Side]\"", "ShowErrors=\"True\"", "SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\"",
+                        "Side=\"{x:Null}\"", $"ActivityId=\"{i + 1}\"", $"DisplayName=\"{SecurityElement.Escape(loopName)}\"",
+                        "Geometry=\"[Geometry]\"", Tail, $"Links=\"{SecurityElement.Escape(loopGeometry.Links)}\"",
+                        $"LoopDRepetition=\"{act.Args[0]}\"", $"LoopNumber=\"{SecurityElement.Escape(loopName)}\"",
+                        "ShowErrors=\"True\"", "SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\"",
                         "SubassemblyRunMode=\"[SubassemblyRunMode]\""
                     };
                     if (IsSet(loopGeometry.SurfaceTarget))
                         loopAttrs.Add($"SurfaceTarget=\"[{SecurityElement.Escape(loopGeometry.SurfaceTarget!)}]\"");
+                    loopAttrs.Add($"TemporaryId=\"{acts.Take(i + 1).Count(x => x.Kind == Kind.LoopGeometry)}\"");
                     Line(2, "<asa1:CreateLoop " + string.Join(" ", loopAttrs) + " />");
                     break;
 
