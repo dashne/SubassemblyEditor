@@ -12,14 +12,14 @@ namespace Subassembly_Editor.Nodes.Vm
 
         private string _type = TwoLinks;
         private string _link1 = "", _link2 = "", _link = "";
-        private string _point = "Origin", _point1 = "Origin", _point2 = "Origin";
+        private string _point = "", _point1 = "", _point2 = "";
         private string _slope = "-2%", _slope1 = "-2%", _slope2 = "2%", _code = "Crown";
         private bool _extend1, _extend2, _extendLink, _extendSlope, _reverseSlope;
         private bool _extendSlope1, _extendSlope2, _reverseSlope1, _reverseSlope2;
 
         public IntersectionNodeVm()
         {
-            Title = "Intersection Point P1";
+            Title = "Intersection P1";
             Link1Pin = new(this, type: PinTypes.Link);
             Link2Pin = new(this, type: PinTypes.Link);
             LinkPin = new(this, type: PinTypes.Link);
@@ -76,13 +76,14 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool UsesTwoSlopes => Type == TwoSlopes;
 
         // ---- what exists before this node; the editor fills it ----
-        private IReadOnlyList<string> _points = ["Origin"], _links = [];
+        // only real points: Composer does not accept the Origin here
+        private IReadOnlyList<string> _points = [], _links = [];
         public IReadOnlyList<string> Points => _points;
         public IReadOnlyList<string> Links => _links;
 
         public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links)
         {
-            IReadOnlyList<string> list = ["Origin", .. points];
+            IReadOnlyList<string> list = [.. points];
             if (_points.SequenceEqual(list)) return;
             _points = list;
             OnPropertyChanged(nameof(Points));
@@ -108,9 +109,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public string Link1 { get => _link1; set => Set(ref _link1, value); }
         public string Link2 { get => _link2; set => Set(ref _link2, value); }
         public string Link { get => _link; set => Set(ref _link, value); }
-        public string Point { get => _point; set => Set(ref _point, value); }
-        public string Point1 { get => _point1; set => Set(ref _point1, value); }
-        public string Point2 { get => _point2; set => Set(ref _point2, value); }
+        public string Point { get => _point; set => Set(ref _point, NoOrigin(value)); }
+        public string Point1 { get => _point1; set => Set(ref _point1, NoOrigin(value)); }
+        public string Point2 { get => _point2; set => Set(ref _point2, NoOrigin(value)); }
         [Formula] public string Slope { get => _slope; set => Set(ref _slope, value); }
         [Formula] public string Slope1 { get => _slope1; set => Set(ref _slope1, value); }
         [Formula] public string Slope2 { get => _slope2; set => Set(ref _slope2, value); }
@@ -125,6 +126,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool ExtendSlope2 { get => _extendSlope2; set => SetProperty(ref _extendSlope2, value); }
         public bool ReverseSlope1 { get => _reverseSlope1; set => SetProperty(ref _reverseSlope1, value); }
         public bool ReverseSlope2 { get => _reverseSlope2; set => SetProperty(ref _reverseSlope2, value); }
+
+        // older saved files say "Origin", which is not a point here
+        private static string NoOrigin(string value) => value == "Origin" ? "" : value;
 
         private void Set(ref string field, string value, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
         {
@@ -143,7 +147,7 @@ namespace Subassembly_Editor.Nodes.Vm
             if (points.TryGetValue(Point2, out var point2)) Point2 = point2;
         }
 
-        // ---- names: "Intersection Point P3" makes P3, "AuxIntersection AP3" makes AP3 ----
+        // ---- names: "Intersection P3" makes P3, "AuxIntersection AP3" makes AP3 ----
         public override string OutputText => Id;
         public override string PointName => Id;
 
@@ -168,6 +172,8 @@ namespace Subassembly_Editor.Nodes.Vm
 
                 if (links.Any(x => Shown(x.Pin, x.Name).Length == 0))
                     return UsesTwoLinks ? "Choose two links" : "Choose a link";
+                if (points.Any(x => Shown(x.Pin, x.Name).Length == 0))
+                    return UsesTwoSlopes ? "Choose two points" : "Choose a point";
 
                 var missing = links.Where(x => !x.Pin.IsConnected && !Links.Contains(x.Name))
                     .Concat(points.Where(x => !x.Pin.IsConnected && !Points.Contains(x.Name)))
@@ -189,9 +195,12 @@ namespace Subassembly_Editor.Nodes.Vm
             OnPropertyChanged(nameof(HasWarning));
         }
 
-        // an empty link is "not chosen"; an empty point is the Origin
+        // an empty link or point is "not chosen"
         private static string? Chosen(string name) => name.Length > 0 ? name : null;
         private string LinkValue(PinVm pin, string chosen) => Value(pin, chosen);
+        // the run then names the problem; an empty name would read as point ''
+        private static string PointValue(PinVm pin, string chosen) =>
+            Value(pin, chosen) is { Length: > 0 } name ? name : "(not chosen)";
         private string SlopeValue(PinVm pin, string typed) => Percent(Value(pin, typed));
 
         public override Core.Node ToCore(string? next, string? nextNo)
@@ -207,14 +216,14 @@ namespace Subassembly_Editor.Nodes.Vm
                 ExtendLink1 = ExtendLink1,
                 ExtendLink2 = ExtendLink2,
                 Link = Chosen(LinkValue(LinkPin, Link)),
-                Point = NotOrigin(Value(PointPin, Point)),
+                Point = PointValue(PointPin, Point),
                 IntersectionSlope = SlopeValue(SlopePin, Slope),
                 ExtendLink = ExtendLink,
                 ExtendSlope = ExtendSlope,
                 ReverseSlope = ReverseSlope,
-                Point1 = NotOrigin(Value(Point1Pin, Point1)),
+                Point1 = PointValue(Point1Pin, Point1),
                 Slope1 = SlopeValue(Slope1Pin, Slope1),
-                Point2 = NotOrigin(Value(Point2Pin, Point2)),
+                Point2 = PointValue(Point2Pin, Point2),
                 Slope2 = SlopeValue(Slope2Pin, Slope2),
                 ExtendSlope1 = ExtendSlope1,
                 ExtendSlope2 = ExtendSlope2,
