@@ -48,13 +48,7 @@
 
             <Rectangle>
                 <Rectangle.ContextMenu>
-                    <ContextMenu>
-                        <ContextMenu.Template>
-                            <ControlTemplate TargetType="ContextMenu">
-                                <controls:AddNodeMenu/>
-                            </ControlTemplate>
-                        </ContextMenu.Template>
-                    </ContextMenu>
+                    <controls:AddNodeMenu/>
                 </Rectangle.ContextMenu>
                 <Rectangle.Fill>
                     <DrawingBrush TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">

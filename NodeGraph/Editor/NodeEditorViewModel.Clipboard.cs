@@ -23,7 +23,11 @@ namespace NodeGraph.Editor
         public RelayCommand PasteAtMenuCommand => new(() => Paste(MenuPoint));
 
         public bool CanPaste => _clipboard != null;
-        public void RefreshPaste() => OnPropertyChanged(nameof(CanPaste));   // when a menu opens
+        public void RefreshPaste()   // when a menu opens
+        {
+            OnPropertyChanged(nameof(CanPaste));
+            OnPropertyChanged(nameof(MenuEntries));
+        }
 
         // the top-left of the group goes to 'point'
         private void Paste(Point point)

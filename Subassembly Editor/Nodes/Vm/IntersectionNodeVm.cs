@@ -19,7 +19,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public IntersectionNodeVm()
         {
-            Title = "Intersection P1";
+            Title = "Intersection Point P1";
             Link1Pin = new(this, type: PinTypes.Link);
             Link2Pin = new(this, type: PinTypes.Link);
             LinkPin = new(this, type: PinTypes.Link);
@@ -143,7 +143,7 @@ namespace Subassembly_Editor.Nodes.Vm
             if (points.TryGetValue(Point2, out var point2)) Point2 = point2;
         }
 
-        // ---- names: "Intersection P3" makes P3, "AuxIntersection AP3" makes AP3 ----
+        // ---- names: "Intersection Point P3" makes P3, "AuxIntersection AP3" makes AP3 ----
         public override string OutputText => Id;
         public override string PointName => Id;
 

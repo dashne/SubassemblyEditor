@@ -85,8 +85,16 @@ namespace NodeGraph.Editor
         /// <summary>The node types of this editor: menu name, color and how to make one.</summary>
         protected abstract IReadOnlyList<NodeKind> Kinds { get; }
 
-        /// <summary>The same list, for the add-node menu.</summary>
+        /// <summary>The same list, for the node views.</summary>
         public IReadOnlyList<NodeKind> MenuKinds => Kinds;
+
+        /// <summary>The add-node menu: Paste, then the node types by category.</summary>
+        public IReadOnlyList<MenuEntry> MenuEntries =>
+        [
+            new("Paste", "M5,3 L3,3 L3,14 L13,14 L13,3 L11,3 M5,2 L11,2 L11,4.5 L5,4.5 Z", "#9AA3B2",
+                PasteAtMenuCommand, IsEnabled: CanPaste, LineAfter: true),
+            .. MenuEntry.Of(Kinds, AddNodeCommand)
+        ];
 
         // where the right-click happened (canvas position)
         public Point MenuPoint { get; set; }

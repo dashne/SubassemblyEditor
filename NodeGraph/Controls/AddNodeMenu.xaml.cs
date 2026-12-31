@@ -1,16 +1,10 @@
-﻿using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 
 namespace NodeGraph.Controls
 {
-    public partial class AddNodeMenu : UserControl
+    /// <summary>The right-click menu of the grid. Its rows come from the view model.</summary>
+    public partial class AddNodeMenu : ContextMenu
     {
         public AddNodeMenu() => InitializeComponent();
-
-        // a normal button does not close the menu, so we close it here
-        private void OnItemClick(object sender, RoutedEventArgs e)
-        {
-            if (TemplatedParent is ContextMenu menu) menu.IsOpen = false;
-        }
     }
 }

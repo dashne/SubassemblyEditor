@@ -2,26 +2,49 @@
 
 namespace Subassembly_Editor.Nodes.Vm
 {
-    /// <summary>All node types. A new node gets ONE line here.</summary>
+    /// <summary>All node types. A new node gets ONE entry here: name, color, view, name start,
+    /// menu category and icon.</summary>
     public static class NodeCatalog
     {
         public static IReadOnlyList<NodeKind> All { get; } =
         [
-            new("Point",    "#2DD4A7", () => new PointNodeVm(), typeof(PointNodeView),    "Point P"),
-            new("Link",     "#4FC3F7", () => new LinkNodeVm(), typeof(LinkNodeView),     "Link L"),
-            new("Aux Point", "#2DD4A7", () => new PointNodeVm { IsAuxiliary = true, Title = "AuxPoint AP1" }, typeof(PointNodeView), "AuxPoint AP"),
-            new("Aux Link",  "#4FC3F7", () => new LinkNodeVm { IsAuxiliary = true, Title = "AuxLink AL1" },   typeof(LinkNodeView),  "AuxLink AL"),
-            new("Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm(), typeof(SurfaceLinkNodeView), "Surface Link L"),
-            new("Aux Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm { IsAuxiliary = true, Title = "AuxSurface Link AL1" }, typeof(SurfaceLinkNodeView), "AuxSurface Link AL"),
-            new("Intersection", "#2DD4A7", () => new IntersectionNodeVm(), typeof(IntersectionNodeView), "Intersection P"),
-            new("Aux Intersection", "#2DD4A7", () => new IntersectionNodeVm { IsAuxiliary = true, Title = "AuxIntersection AP1" }, typeof(IntersectionNodeView), "AuxIntersection AP"),
-            new("Shape",    "#9CCC65", () => new ShapeNodeVm(), typeof(ShapeNodeView),    "Shape S"),
-            new("Number",   "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView),   "Number N"),
-            new("Text",     "#5CB8FF", () => new TextNodeVm(), typeof(TextNodeView),     "Text T"),
-            new("Property", "#B98CFF", () => new PropertyNodeVm(), typeof(PropertyNodeView), NewGroup: true),
-            new("Method",   "#FF7AA2", () => new MethodNodeVm(), typeof(MethodNodeView)),
-            new("Math",     "#F2C94C", () => new MathNodeVm(), typeof(MathNodeView)),
-            new("Decision", "#F78C6C", () => new DecisionNodeVm(), typeof(DecisionNodeView), "Decision D"),
+            // Geometry
+            new("Point", "#2DD4A7", () => new PointNodeVm(), typeof(PointNodeView), "Point P", "Geometry",
+                "M2.5,8 a5.5,5.5 0 1 0 11.0,0 a5.5,5.5 0 1 0 -11.0,0 M7,8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
+            new("Link", "#4FC3F7", () => new LinkNodeVm(), typeof(LinkNodeView), "Link L", "Geometry",
+                "M4.5,11.5 L11.5,4.5 M1,13 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M11,3 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0"),
+            new("Shape", "#9CCC65", () => new ShapeNodeVm(), typeof(ShapeNodeView), "Shape S", "Geometry",
+                "M8,2 L14,6.5 L12,13.5 L3,14 L2,6 Z"),
+
+            // Auxiliary
+            new("Aux Point", "#2DD4A7", () => new PointNodeVm { IsAuxiliary = true, Title = "AuxPoint AP1" }, typeof(PointNodeView), "AuxPoint AP", "Auxiliary",
+                "M13.4,9 A5.5,5.5 0 0 1 9,13.4 M7,13.4 A5.5,5.5 0 0 1 2.6,9 M2.6,7 A5.5,5.5 0 0 1 7,2.6 M9,2.6 A5.5,5.5 0 0 1 13.4,7 M7,8 a1,1 0 1 0 2,0 a1,1 0 1 0 -2,0"),
+            new("Aux Link", "#4FC3F7", () => new LinkNodeVm { IsAuxiliary = true, Title = "AuxLink AL1" }, typeof(LinkNodeView), "AuxLink AL", "Auxiliary",
+                "M4.5,11.5 L6,10 M7.2,8.8 L8.8,7.2 M10,6 L11.5,4.5 M1,13 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 M11,3 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0"),
+            new("Aux Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm { IsAuxiliary = true, Title = "AuxSurface Link AL1" }, typeof(SurfaceLinkNodeView), "AuxSurface Link AL", "Auxiliary",
+                "M1.5,11 L3,9.1 M4.2,7.6 L5.5,6 L6.5,6.8 M8.2,8.1 L10,9.5 L11,8.3 M12.6,6.3 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
+            new("Aux Intersection", "#2DD4A7", () => new IntersectionNodeVm { IsAuxiliary = true, Title = "AuxIntersection AP1" }, typeof(IntersectionNodeView), "AuxIntersection AP", "Auxiliary",
+                "M2,3 L3.2,4.2 M4.6,5.6 L5.8,6.8 M10.2,9.2 L11.4,10.4 M12.8,11.8 L14,13 M2,13 L3.2,11.8 M4.6,10.4 L5.8,9.2 M10.2,6.8 L11.4,5.6 M12.8,4.2 L14,3 M5.5,8 a2.5,2.5 0 1 0 5.0,0 a2.5,2.5 0 1 0 -5.0,0"),
+
+            // Advanced Geometry
+            new("Intersection Point", "#2DD4A7", () => new IntersectionNodeVm(), typeof(IntersectionNodeView), "Intersection Point P", "Advanced Geometry",
+                "M2,3 L5.8,6.8 M10.2,9.2 L14,13 M2,13 L5.8,9.2 M10.2,6.8 L14,3 M5.5,8 a2.5,2.5 0 1 0 5.0,0 a2.5,2.5 0 1 0 -5.0,0"),
+            new("Surface Link", "#26C6DA", () => new SurfaceLinkNodeVm(), typeof(SurfaceLinkNodeView), "Surface Link L", "Advanced Geometry",
+                "M1.5,11 L5.5,6 L10,9.5 L14.5,4 M3,15 L4.5,13 M7,15 L8.5,13 M11,15 L12.5,13"),
+
+            // General
+            new("Number", "#FFA53D", () => new NumberNodeVm(), typeof(NumberNodeView), "Number N",
+                Icon: "M6,2 L4.5,14 M11.5,2 L10,14 M2.5,5.5 L14,5.5 M2,10.5 L13.5,10.5"),
+            new("Text", "#5CB8FF", () => new TextNodeVm(), typeof(TextNodeView), "Text T",
+                Icon: "M3,3.5 L13,3.5 M8,3.5 L8,13.5 M6,13.5 L10,13.5"),
+            new("Property", "#B98CFF", () => new PropertyNodeVm(), typeof(PropertyNodeView),
+                Icon: "M2.5,2.5 L13.5,2.5 L13.5,13.5 L2.5,13.5 Z M5,6 L11,6 M5,10 L9,10"),
+            new("Method", "#FF7AA2", () => new MethodNodeVm(), typeof(MethodNodeView),
+                Icon: "M5,2.5 Q1,8 5,13.5 M11,2.5 Q15,8 11,13.5 M6.5,6.5 L9.5,9.5 M9.5,6.5 L6.5,9.5"),
+            new("Math", "#F2C94C", () => new MathNodeVm(), typeof(MathNodeView),
+                Icon: "M1.5,5 L7.5,5 M4.5,2 L4.5,8 M9,10.5 L14.5,10.5 M9,13.5 L14.5,13.5"),
+            new("Decision", "#F78C6C", () => new DecisionNodeVm(), typeof(DecisionNodeView), "Decision D",
+                Icon: "M2,8 L7,8 L13,3 M7,8 L13,13 M9.5,3 L13,3 L13,6.3 M9.5,13 L13,13 L13,9.7"),
         ];
     }
 }

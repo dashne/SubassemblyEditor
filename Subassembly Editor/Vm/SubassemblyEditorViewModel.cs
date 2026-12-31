@@ -58,8 +58,9 @@ namespace Subassembly_Editor.Vm
         // the auxiliary nodes have their own row, for the AP and AL names
         protected override IReadOnlyList<string> NumberedWith(string prefix) => prefix switch
         {
-            "Point P" or "Link L" or "Surface Link L" or "Intersection P" =>
-                ["Point P", "Link L", "Surface Link L", "Intersection P"],
+            // "Intersection P" is the old name, still found in saved graphs
+            "Point P" or "Link L" or "Surface Link L" or "Intersection Point P" or "Intersection P" =>
+                ["Point P", "Link L", "Surface Link L", "Intersection Point P", "Intersection P"],
             "AuxPoint AP" or "AuxLink AL" or "AuxSurface Link AL" or "AuxIntersection AP" =>
                 ["AuxPoint AP", "AuxLink AL", "AuxSurface Link AL", "AuxIntersection AP"],
             _ => [prefix]
