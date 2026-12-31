@@ -43,7 +43,7 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 /// Written: Point, Link, Shape, Output, Branch, auxiliary geometry, and advanced geometry nodes; In parameters (Double, Integer, Grade, String, Enum),
 /// Out parameters, point/link/shape codes (literal or a String parameter), offset/elevation/surface targets,
 /// and confirmed point positioning modes.
-/// Not written: auxiliary mark points, curve point codes (not exposed by SAC's CreateCurve activity), control-flow loops, unconnected variable nodes,
+/// Not written: curve point codes (not exposed by SAC's CreateCurve activity), control-flow loops, unconnected variable nodes,
 /// superelevation, and unverified Layout Mode branching.
 /// </summary>
 public static partial class PktWriter
@@ -78,7 +78,7 @@ public static partial class PktWriter
         ("TowardsCrown", 40), ("Unsupported", 31), ("Yes", 10)
     };
 
-    private enum Kind { Point, GetMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch }
+    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
 
@@ -744,6 +744,21 @@ public static partial class PktWriter
             points.Add(pointName);
         }
 
+        void AddAuxMarkPoint(AuxiliaryMarkPointNode node)
+        {
+            if (string.IsNullOrWhiteSpace(node.MarkName)) issues.Add($"'{node.Id}' MarkName is required");
+            string? fromPoint = ResolvePoint(node, "From", node.From ?? "Origin");
+            string pointName = GraphEditor.PointOutputId(node);
+            string[] args =
+            [
+                Arg(graph, node.DeltaX, issues, node.Id, "DeltaX"),
+                Arg(graph, node.DeltaY, issues, node.Id, "DeltaY")
+            ];
+            acts.Add(new Act(Kind.AuxMarkPoint, node with { From = fromPoint }, pointName, args, null));
+            points.Add(node.Id);
+            points.Add(pointName);
+        }
+
         void VisitChain(string? start, string? continuation)
         {
             var path = new List<string>();
@@ -873,7 +888,7 @@ public static partial class PktWriter
                             AddLoopGeometry(loop);
                             break;
                         case AuxiliaryMarkPointNode markPoint:
-                            issues.Add($"'{markPoint.Id}' auxiliary mark point (SAC activity markup not verified)");
+                            AddAuxMarkPoint(markPoint);
                             break;
                         case GetMarkPointNode markPoint:
                             AddGetMarkPoint(markPoint);
@@ -2013,15 +2028,27 @@ public static partial class PktWriter
             const string Tail = "sap:VirtualizedContainerService.HintSize=\"200,22\"";
             string common = "ShowErrors=\"True\" SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\"";
 
+            // both mark point activities, attributes in SAC's order: nulls first, then by name
+            void MarkPoint(string activity, string markName, string? from, string? code)
+            {
+                bool coded = !string.IsNullOrWhiteSpace(code);
+                string nulls = coded ? "" : "PointCodes=\"{x:Null}\" ";
+                Line(2, $"<asa1:{activity} {nulls}ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(act.Name)}\" Geometry=\"[Geometry]\" {Tail} MarkName=\"{SecurityElement.Escape(markName)}\" PointNumber=\"{SecurityElement.Escape(act.Name)}\" PrevDeltaElevation=\"{act.Args[1]}\" PrevFromPoint=\"{SecurityElement.Escape(from ?? "Origin")}\" PrevOffset=\"{act.Args[0]}\" ShowErrors=\"True\" Side=\"[Side]\" SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">");
+                if (coded) List((e, t) => Line(e, t), $"{activity}.PointCodes", code);
+                Expanded();
+                Line(2, $"</asa1:{activity}>");
+            }
+
             switch (act.Kind)
             {
                 case Kind.GetMarkPoint:
                     var markPoint = (GetMarkPointNode)act.Node;
-                    Line(2, $"<asa1:GetMarkPointActivity ActivityId=\"{i + 1}\" DisplayName=\"{SecurityElement.Escape(act.Name)}\" Geometry=\"[Geometry]\" MarkName=\"{SecurityElement.Escape(markPoint.MarkName)}\" PointNumber=\"{SecurityElement.Escape(act.Name)}\" PrevFromPoint=\"{SecurityElement.Escape(markPoint.From ?? "Origin")}\" PrevOffset=\"{act.Args[0]}\" PrevDeltaElevation=\"{act.Args[1]}\" Side=\"[Side]\" ShowErrors=\"True\" {Tail} SubassemblyErrorCenter=\"[SubassemblyErrorCenter]\" SubassemblyRunMode=\"[SubassemblyRunMode]\">");
-                    if (!string.IsNullOrWhiteSpace(markPoint.Code))
-                        List((e, t) => Line(e, t), "GetMarkPointActivity.PointCodes", markPoint.Code);
-                    Expanded();
-                    Line(2, "</asa1:GetMarkPointActivity>");
+                    MarkPoint("GetMarkPointActivity", markPoint.MarkName, markPoint.From, markPoint.Code);
+                    break;
+
+                case Kind.AuxMarkPoint:
+                    var auxMarkPoint = (AuxiliaryMarkPointNode)act.Node;
+                    MarkPoint("GetAuxMarkPointActivity", auxMarkPoint.MarkName, auxMarkPoint.From, null);
                     break;
 
                 case Kind.Point:
