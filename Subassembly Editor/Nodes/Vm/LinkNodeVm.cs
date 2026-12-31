@@ -68,7 +68,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public override string Summary => $"{Shown(StartPin, Start)} → {Shown(EndPin, End)}";
         public override string OutputText => Id;   // "Link L2" gives "L2"
-        public override string LinkName => IsAuxiliary ? "" : OutputText;
+        public override string LinkName => OutputText;
         public override bool MakesLink => !IsAuxiliary;   // a Shape cannot use an auxiliary link
 
         public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) =>

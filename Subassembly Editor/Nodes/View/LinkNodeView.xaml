@@ -26,8 +26,7 @@
                 <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
             </g:PinRow>
 
-            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"
-                         Visibility="{Binding UsesCodes, Converter={StaticResource Show}}"/>
+            <g:OutputRow Label="Link" Pin="{Binding LinkPin}"/>
         </StackPanel>
     </g:NodeCard>
 </UserControl>

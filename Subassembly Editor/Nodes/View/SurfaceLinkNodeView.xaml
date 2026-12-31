@@ -52,8 +52,7 @@
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>
             <g:OutputRow Label="{Binding StartPointName}" Pin="{Binding StartPointPin}"/>
             <g:OutputRow Label="{Binding EndPointName}" Pin="{Binding EndPointPin}"/>
-            <g:OutputRow Label="{Binding LinkName}" Pin="{Binding LinkPin}"
-                         Visibility="{Binding UsesCodes, Converter={StaticResource Show}}"/>
+            <g:OutputRow Label="{Binding LinkName}" Pin="{Binding LinkPin}"/>
         </StackPanel>
     </g:NodeCard>
 </UserControl>

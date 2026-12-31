@@ -118,7 +118,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         // ---- what the editor asks every node ----
         public override IReadOnlyList<string> PointNames => [StartPointName, EndPointName];
-        public override string LinkName => IsAuxiliary ? "" : Id;
+        public override string LinkName => Id;
         public override bool MakesLink => !IsAuxiliary;   // a Shape cannot use an auxiliary link
         public override string OutputText => Id;
         public override string TextFor(PinVm pin) =>

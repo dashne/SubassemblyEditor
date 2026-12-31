@@ -36,7 +36,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public bool IsAuxiliary { get; set; }
         public bool UsesCodes => !IsAuxiliary;
         // an auxiliary link has no output pin yet: Core gives it its own name
-        public bool ShowsLinkOutput => HasLink && !IsAuxiliary;
+        public bool ShowsLinkOutput => HasLink;
 
         public PinVm DxPin { get; }
         public PinVm DyPin { get; }
@@ -213,8 +213,9 @@ namespace Subassembly_Editor.Nodes.Vm
         public override void ShowTargets(IReadOnlyList<string> offsets, IReadOnlyList<string> elevations,
                                          IReadOnlyList<string> surfaces) =>
             (OffsetTargets, ElevationTargets, SurfaceTargets) = (offsets, elevations, surfaces);
-        public override string LinkName => "L" + Title.Replace("Point P", "");
-        public override bool MakesLink => ShowsLinkOutput;   // a Shape cannot use an auxiliary link
+        // "Point P2" makes "L2"; "AuxPoint AP2" makes "AL2"
+        public override string LinkName => IsAuxiliary ? "AL" + Id[2..] : "L" + Id[1..];
+        public override bool MakesLink => HasLink && !IsAuxiliary;   // a Shape cannot use an auxiliary link
         public override string TextFor(PinVm pin) => pin == LinkPin ? LinkName : OutputText;
 
 
