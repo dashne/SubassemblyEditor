@@ -11,6 +11,7 @@ namespace Subassembly_Editor.Vm
         {
             Parameters.TargetNames = () => TargetParameters.Models.Select(t => t.Name);
             TargetParameters.Changed += RefreshTargets;
+            Parameters.Changed += RefreshTargets;   // for the Out parameters
             Nodes.CollectionChanged += (_, _) => RefreshTargets();   // a new node needs the lists
             RefreshTargets();
         }
@@ -23,8 +24,15 @@ namespace Subassembly_Editor.Vm
             var offsets = Names(TargetParameterType.Offset);
             var elevations = Names(TargetParameterType.Elevation);
             var surfaces = Names(TargetParameterType.Surface);
+            string[] outputs = [.. Parameters.Models
+                .Where(p => p.Direction == ParamDirection.Out
+                            && p.Type is ParamType.Double or ParamType.Integer or ParamType.Grade)
+                .Select(p => p.Name)];
             foreach (var node in Nodes.OfType<SubassemblyNodeVm>())
+            {
                 node.ShowTargets(offsets, elevations, surfaces);
+                node.ShowOutputs(outputs);
+            }
         }
 
         // the new name goes into the drop-downs AND into expressions such as Target.Offset

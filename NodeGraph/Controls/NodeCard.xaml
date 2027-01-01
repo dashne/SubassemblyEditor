@@ -54,13 +54,13 @@
                     <!-- the two outputs of a Decision -->
                     <StackPanel x:Name="Outputs" Visibility="Collapsed">
                         <Grid Height="26">
-                            <TextBlock Text="True" Foreground="#6EE787" Margin="0,0,14,0"
+                            <TextBlock Text="{Binding YesLabel, Mode=OneWay}" Foreground="#6EE787" Margin="0,0,14,0"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             <Ellipse x:Name="FlowTrue" Tag="FlowOut" Width="15" Height="15" Stroke="White" StrokeThickness="2"
                                      Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                         <Grid Height="26">
-                            <TextBlock Text="False" Foreground="#FF7B7B" Margin="0,0,14,0"
+                            <TextBlock Text="{Binding NoLabel, Mode=OneWay}" Foreground="#FF7B7B" Margin="0,0,14,0"
                                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             <Ellipse x:Name="FlowFalse" Tag="FlowNo" Width="15" Height="15" Stroke="White" StrokeThickness="2"
                                      Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>

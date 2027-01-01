@@ -22,7 +22,7 @@ namespace Subassembly_Editor.Vm
             "Location", "FlowInPoint", "FlowOutPoint", "FlowNoPoint", "IsSelected", "IsExpanded",
             "IsFlowInConnected", "IsFlowOutConnected", "IsFlowNoConnected", "DebugState", "DebugText",
             "Summary", "Points", "ReferencePoints", "Warning", "HasWarning", "CanAddLink", "HasLink","OffsetTargets", "ShowsLinkOutput",
-            "ElevationTargets", "SurfaceTargets",
+            "ElevationTargets", "SurfaceTargets", "IsFolded",
             "Pick", "PickMessage", "IsPickingArea", "IsPickingLinks", "LinkChoices", "ChosenText",
         ];
 

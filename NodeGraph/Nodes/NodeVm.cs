@@ -46,8 +46,11 @@ namespace NodeGraph.Nodes
         /// <summary>True when a wired field shows this node's text as written, not as an expression.</summary>
         public virtual bool GivesLiteral => false;
 
-        public Point FlowInPoint => new(Location.X + 1, Location.Y + 18.5);
-        public Point FlowOutPoint => new(Location.X + 239, Location.Y + (HasNoOutput ? 48.5 : 18.5));
+        // wires of a node in a folded group end on the small box of the group
+        public Point FlowInPoint => FoldBox is { } box ? new(box.X + 1, box.Y + 18.5)
+            : new(Location.X + 1, Location.Y + 18.5);
+        public Point FlowOutPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
+            : new(Location.X + 239, Location.Y + (HasNoOutput ? 48.5 : 18.5));
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
@@ -60,11 +63,46 @@ namespace NodeGraph.Nodes
 
         public virtual bool HasNoOutput => false;   // only a Decision has a "No" output
 
+        /// <summary>The names of the two outputs of a node that has them.</summary>
+        public virtual string YesLabel => "True";
+        public virtual string NoLabel => "False";
+
         private bool _isFlowNoConnected;
         public bool IsFlowNoConnected { get => _isFlowNoConnected; set => SetProperty(ref _isFlowNoConnected, value); }
 
 
-        public Point FlowNoPoint => new(Location.X + 239, Location.Y + 74.5);
+        public Point FlowNoPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
+            : new(Location.X + 239, Location.Y + 74.5);
+
+        // ---- the group of the node: only what you see, never saved with the node ----
+
+        public GroupVm? Group { get; internal set; }
+
+        /// <summary>The top left of the folded group that hides this node; null when the node shows.</summary>
+        public Point? FoldBox { get; private set; }
+        public bool IsFolded => FoldBox != null;
+        public GroupVm? FoldedIn { get; private set; }
+
+        internal void SetFold(GroupVm? group, Point? box)
+        {
+            if (group == FoldedIn && box == FoldBox) return;
+            FoldedIn = group;
+            FoldBox = box;
+            OnPropertyChanged(nameof(IsFolded));
+            OnPropertyChanged(nameof(FlowInPoint));
+            OnPropertyChanged(nameof(FlowOutPoint));
+            OnPropertyChanged(nameof(FlowNoPoint));
+        }
+
+        /// <summary>The size on screen; the frame of a group needs it.</summary>
+        public Size ActualSize { get; private set; }
+        internal event Action? SizeReported;
+
+        public void ReportSize(Size size)
+        {
+            ActualSize = size;
+            SizeReported?.Invoke();
+        }
 
         // ---- what each node type answers for itself (override only what you need) ----
 

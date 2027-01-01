@@ -46,6 +46,7 @@ namespace NodeGraph.Editor
         public RelayCommand<ProblemVm> GoToProblemCommand => new(problem =>
         {
             if (problem?.Node is not { } node || !Nodes.Contains(node)) return;
+            if (node.IsFolded) OpenGroups(node);   // to show it
 
             foreach (var other in Nodes) other.IsSelected = other == node;
 

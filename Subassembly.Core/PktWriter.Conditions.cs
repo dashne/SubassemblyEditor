@@ -43,7 +43,7 @@ public static partial class PktWriter
             "isvalid" => graph.Targets.Any(Same)
                          || graph.Nodes.OfType<PointNode>().Any(p => Same(p.Id))
                          || graph.Nodes.OfType<LinkNode>().Any(l => Same(l.Id)),
-            _ => false
+            _ => BuiltInValues.IsTrueFalse($"{owner}.{member}") == true
         };
     }
 

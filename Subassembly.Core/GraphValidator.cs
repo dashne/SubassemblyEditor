@@ -589,6 +589,8 @@ public static class GraphValidator
         if (graph.Nodes.OfType<SetNode>().Any(s => string.Equals(s.Variable, name, StringComparison.OrdinalIgnoreCase))) return true;
         if (graph.Nodes.OfType<LoopNode>().Any(l => string.Equals(l.Index, name, StringComparison.OrdinalIgnoreCase))) return true;
 
+        if (BuiltInValues.IsTrueFalse(name) != null) return true;
+
         int dot = name.LastIndexOf('.');
         if (dot <= 0) return false;
         string owner = name[..dot], member = name[(dot + 1)..];

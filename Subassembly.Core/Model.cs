@@ -193,6 +193,25 @@ public sealed record BaselineNode : Node
     public string? Property { get; init; }
 }
 
+/// <summary>The names Civil 3D already knows: "Baseline.Station", "SE.LeftLI", "Cant.TrackWidth".</summary>
+public static class BuiltInValues
+{
+    /// <summary>null: not such a name. True: a yes / no value. False: a number.</summary>
+    public static bool? IsTrueFalse(string name)
+    {
+        int dot = name.IndexOf('.');
+        if (dot <= 0) return null;
+        string owner = name[..dot], member = name[(dot + 1)..];
+
+        if (owner == "Baseline") return BaselineNode.Properties.Contains(member) ? false : null;
+
+        var list = owner == "SE" ? SENode.OutputProperties : owner == "Cant" ? CantNode.OutputProperties : null;
+        foreach (var (property, type) in list ?? [])
+            if (property == member) return type == DataType.Boolean;
+        return null;
+    }
+}
+
 public sealed record SENode : Node
 {
     public static IReadOnlyList<(string Name, DataType Type)> OutputProperties { get; } =

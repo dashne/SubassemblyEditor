@@ -37,6 +37,8 @@
                 <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
                 <KeyBinding Key="V" Modifiers="Control" Command="{Binding PasteCommand}"/>
                 <KeyBinding Key="D" Modifiers="Control" Command="{Binding DuplicateCommand}"/>
+                <KeyBinding Key="G" Modifiers="Control" Command="{Binding GroupCommand}"/>
+                <KeyBinding Key="G" Modifiers="Control+Shift" Command="{Binding UngroupCommand}"/>
             </Grid.InputBindings>
             <b:Interaction.Behaviors>
                 <behaviors:NodeEditorPan ViewMatrix="{Binding ViewMatrix}"/>
@@ -66,6 +68,30 @@
                 </Rectangle.Fill>
             </Rectangle>
 
+            <!-- the group frames, behind the wires and nodes -->
+            <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                <ItemsControl.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding X, Mode=OneWay}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Y, Mode=OneWay}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:GroupCard ContextMenu="{StaticResource NodeContextMenu}"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=controls:NodeCanvas}}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
                 <ItemsControl.RenderTransform>
                     <MatrixTransform Matrix="{Binding ViewMatrix}"/>
@@ -80,6 +106,9 @@
                         <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
                            Stroke="White" StrokeThickness="3"/>
                         <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsInFold}" Value="True">
+                                <Setter TargetName="Flow" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding IsNo}" Value="True">
                                 <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
                             </DataTrigger>
@@ -118,6 +147,9 @@
                         <controls:Wire x:Name="Line" Start="{Binding From.Anchor}" End="{Binding To.Anchor}"
                            Stroke="{Binding From.Color}" StrokeThickness="2" Label="{Binding Value}"/>
                         <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsInFold}" Value="True">
+                                <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                                 <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
@@ -169,6 +201,9 @@
                         <Setter Property="ContextMenu" Value="{StaticResource NodeContextMenu}"/>
                         <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=controls:NodeCanvas}}"/>
                         <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFolded}" Value="True">
+                                <Setter Property="Visibility" Value="Hidden"/>
+                            </DataTrigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter Property="Panel.ZIndex" Value="1"/>
                             </Trigger>

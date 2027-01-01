@@ -55,11 +55,11 @@ namespace NodeGraph.Editor
         }
 
         private LinkVm? FindDropWire(Rect area) => NodeToInsert() == null ? null
-            : Nearest(area, Links, link => Curve(
+            : Nearest(area, Links.Where(l => !l.IsInFold), link => Curve(
                 link.IsNo ? link.From.FlowNoPoint : link.From.FlowOutPoint, link.To.FlowInPoint));
 
         private DataLinkVm? FindDropData(Rect area) => ValueToInsert() is not { } node ? null
-            : Nearest(area, DataLinks.Where(w => !w.To.IsHidden && PinsFor(node, w) != null),
+            : Nearest(area, DataLinks.Where(w => !w.To.IsHidden && !w.IsInFold && PinsFor(node, w) != null),
                 wire => Curve(wire.From.Anchor, wire.To.Anchor));
 
         // the wire that passes under the node, nearest to its title

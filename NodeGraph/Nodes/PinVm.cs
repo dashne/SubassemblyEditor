@@ -30,7 +30,8 @@ namespace NodeGraph.Nodes
             _type = type ?? PinType.Number;
             node.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(NodeVm.Location) or nameof(NodeVm.IsExpanded))
+                // FlowInPoint changes when the node moves, and when its group folds
+                if (e.PropertyName is nameof(NodeVm.FlowInPoint) or nameof(NodeVm.IsExpanded))
                     OnPropertyChanged(nameof(Anchor));
             };
         }
@@ -54,7 +55,7 @@ namespace NodeGraph.Nodes
 
         private PinType? _sourceType;
         public PinType? SourceType { get => _sourceType; set => SetProperty(ref _sourceType, value); }
-        
+
 
         public Point Offset
         {
@@ -62,7 +63,9 @@ namespace NodeGraph.Nodes
             set { SetProperty(ref _offset, value); OnPropertyChanged(nameof(Anchor)); }
         }
 
-        public Point Anchor => Node.IsExpanded
+        public Point Anchor => Node.FoldBox is { } box
+            ? new(box.X + (IsOutput ? 239 : 1), box.Y + 45)
+            : Node.IsExpanded
             ? new(Node.Location.X + Offset.X, Node.Location.Y + Offset.Y)
             : new(Node.Location.X + (IsOutput ? 239 : 1), Node.Location.Y + 18.5);
 

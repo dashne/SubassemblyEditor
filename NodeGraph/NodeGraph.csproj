@@ -12,11 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Editor\" />
-    <Folder Include="Nodes\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\WPFLib\WPFLib.csproj" />
   </ItemGroup>
 

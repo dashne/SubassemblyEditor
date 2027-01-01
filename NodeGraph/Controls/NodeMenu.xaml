@@ -1,7 +1,7 @@
 ﻿<UserControl x:Class="NodeGraph.Controls.NodeMenu"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Width="170">
+             Width="190">
     <UserControl.Resources>
         <!-- one menu row: the name and its shortcut (Tag) -->
         <Style TargetType="Button">
@@ -32,6 +32,9 @@
             <Button Content="Cut" Tag="Ctrl+X" Command="{Binding CutCommand}"/>
             <Button Content="Copy" Tag="Ctrl+C" Command="{Binding CopyCommand}"/>
             <Button Content="Duplicate" Tag="Ctrl+D" Command="{Binding DuplicateCommand}"/>
+            <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>
+            <Button Content="Group" Tag="Ctrl+G" Command="{Binding GroupCommand}"/>
+            <Button Content="Ungroup" Tag="Ctrl+Shift+G" Command="{Binding UngroupCommand}"/>
             <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>
             <Button Content="Delete" Tag="Del" Command="{Binding DeleteSelectedCommand}"/>
         </StackPanel>

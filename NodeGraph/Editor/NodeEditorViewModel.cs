@@ -172,6 +172,7 @@ namespace NodeGraph.Editor
                     node.PropertyChanged += OnNodeChanged;
                     RememberValues(node);                    // to know the old value later
                 }
+                RefreshGroups();
             };
         }
 

@@ -83,7 +83,10 @@ namespace Subassembly_Editor.Vm
             foreach (var node in Nodes)
                 foreach (var field in node.GetType().GetProperties())
                 {
-                    var pattern = field.IsDefined(typeof(FormulaAttribute)) ? inFormula
+                    // a drop-down holds the name alone
+                    bool dropDown = field.IsDefined(typeof(ParameterNameAttribute));
+                    var pattern = dropDown ? new Regex($"^{old}$")
+                        : field.IsDefined(typeof(FormulaAttribute)) ? inFormula
                         : isText && field.IsDefined(typeof(CodeListAttribute)) ? inCodes
                         : null;
                     if (pattern == null) continue;
@@ -103,6 +106,7 @@ namespace Subassembly_Editor.Vm
         {
             _parameters = parameters;
             Parameters.Reset(parameters);
+            RefreshTargets();   // the Out parameter lists
             GraphChanged();   // Reset is silent, so ask for a new preview
         }
 

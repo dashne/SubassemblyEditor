@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NodeGraph.Nodes;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -36,6 +37,13 @@ namespace NodeGraph.Controls
         private bool _moved;
 
         public NodeContainer() => RenderTransform = _position;
+
+        // the frame of a group needs to know how big its nodes are
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            (DataContext as NodeVm)?.ReportSize(sizeInfo.NewSize);
+        }
 
         private NodeItemsControl Owner => (NodeItemsControl)ItemsControl.ItemsControlFromItemContainer(this);
 

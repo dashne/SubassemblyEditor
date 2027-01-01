@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace NodeGraph.Editor
 {
@@ -10,10 +11,14 @@ namespace NodeGraph.Editor
         private sealed record NodeData(string Type, Dictionary<string, JsonElement> Values);
         private sealed record FlowData(int From, int To, bool IsNo);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
+        // Parent: the place of the outer group in the list, which is always before this one
+        private sealed record GroupData(string Title, bool IsFolded, List<int> Nodes, int? Parent = null);
 
         // the nodes and wires; a derived class adds its own entries to the same file
         private sealed record GraphData(int Version, List<NodeData> Nodes,
-                                        List<FlowData>? Flow, List<WireData>? Wires);
+                                        List<FlowData>? Flow, List<WireData>? Wires,
+                                        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+                                        List<GroupData>? Groups = null);
 
         private string _savedText = "";   // the graph as it was last saved
 
@@ -31,6 +36,7 @@ namespace NodeGraph.Editor
         /// <summary>Removes everything that a file holds.</summary>
         protected virtual void Clear()
         {
+            LoadGroups([]);
             Links.Clear();
             DataLinks.Clear();
             Nodes.Clear();
@@ -57,10 +63,15 @@ namespace NodeGraph.Editor
             var wires = (graph.Wires ?? [])
                 .Select(w => (new DataLinkVm(nodes[w.From].Pin(w.FromPin), nodes[w.To].Pin(w.ToPin)), int.MaxValue))
                 .ToList();
+            var groups = new List<GroupState>();
+            foreach (var g in graph.Groups ?? [])
+                groups.Add(new GroupState(new GroupVm(this, g.Title), g.Nodes.Select(i => nodes[i]).ToList(),
+                                          g.IsFolded, g.Parent is { } p ? groups[p].Group : null));
             var loadExtra = ReadExtra(text);   // checks now, before the old graph is removed
 
             New();
             loadExtra(() => Restore(nodes, flow, wires));
+            LoadGroups(groups);
             ForgetEdits();   // loading is not something to undo
             FilePath = path;
             _savedText = Serialize();
@@ -90,7 +101,13 @@ namespace NodeGraph.Editor
                 Nodes.IndexOf(w.From.Node), w.From.Node.PinName(w.From),
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
-            var file = (JsonObject)JsonSerializer.SerializeToNode(new GraphData(2, nodes, flow, wires))!;
+            var used = Groups.Where(g => g.HasNodes).ToList();   // outer ones first
+            var groups = used.Select(g => new GroupData(
+                g.Title, g.IsFolded, g.Live.Select(n => Nodes.IndexOf(n)).ToList(),
+                g.Parent == null ? null : used.IndexOf(g.Parent))).ToList();
+
+            var file = (JsonObject)JsonSerializer.SerializeToNode(
+                new GraphData(2, nodes, flow, wires, groups.Count > 0 ? groups : null))!;
             SaveExtra(file);
             return file.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         }

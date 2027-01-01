@@ -2532,11 +2532,25 @@ public sealed class Executor
         });
     }
 
+    // "Baseline.Station", "SE.HasLeftLI", "Cant.TrackWidth"; True is 1
+    private double ReadBuiltIn(string name, bool yesNo)
+    {
+        int dot = name.IndexOf('.');
+        string owner = name[..dot], member = name[(dot + 1)..];
+        return owner switch
+        {
+            "Baseline" => _baseline.Get(member),
+            "SE" => yesNo ? (_superelevation.IsDefined(member) ? 1 : 0) : _superelevation.GetSlope(member),
+            _ => yesNo ? (_cant.IsDefined ? 1 : 0) : _cant.GetNumber(member)
+        };
+    }
+
     private double Resolve(string name, Scope scope)
     {
         if (scope.Variables.TryGetValue(name, out double value)) return value;
         if (_constants.TryGetValue(name, out value)) return value;
         if (name.Equals("SA.IsLayout", StringComparison.OrdinalIgnoreCase)) return _isLayoutMode ? 1 : 0;
+        if (BuiltInValues.IsTrueFalse(name) is { } yesNo) return ReadBuiltIn(name, yesNo);
         int dot = name.LastIndexOf('.');
         if (dot > 0)
         {

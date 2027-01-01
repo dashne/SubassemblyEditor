@@ -8,6 +8,10 @@ namespace Subassembly_Editor.Nodes.Vm
     [AttributeUsage(AttributeTargets.Property)]
     public sealed class TargetNameAttribute : Attribute;
 
+    /// <summary>Marks a drop-down that holds a parameter name, so renaming the parameter updates it.</summary>
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class ParameterNameAttribute : Attribute;
+
     /// <summary>A variable that a node creates.</summary>
     public sealed record VariableInfo(string Name, string Type);
 
@@ -29,6 +33,9 @@ namespace Subassembly_Editor.Nodes.Vm
 
         /// <summary>The editor tells the node which variables exist before it, on every path.</summary>
         public virtual void ShowVariables(IReadOnlyList<VariableInfo> variables) { }
+
+        /// <summary>The editor tells the node which Out parameters exist.</summary>
+        public virtual void ShowOutputs(IReadOnlyList<string> names) { }
 
         /// <summary>The editor tells the node which points and links exist before it.</summary>
         public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }

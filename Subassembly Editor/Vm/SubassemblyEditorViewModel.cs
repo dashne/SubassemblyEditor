@@ -94,6 +94,10 @@ namespace Subassembly_Editor.Vm
                                                           && !l.To.Accepts(l.From.Type)).ToList())
                     RemoveData(wire);
 
+            if (node is SourceNodeVm source && property == nameof(SourceNodeVm.Property))
+                foreach (var wire in DataLinks.Where(l => l.From == source.Output && !l.To.Accepts(l.From.Type)).ToList())
+                    RemoveData(wire);
+
             // a new output type drops the wires that no longer fit
             if (node is PropertyNodeVm changed && property == nameof(PropertyNodeVm.Property))
                 foreach (var wire in DataLinks.Where(l => l.From == changed.Output && !l.To.Accepts(l.From.Type)).ToList())

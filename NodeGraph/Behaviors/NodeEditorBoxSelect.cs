@@ -1,4 +1,5 @@
 ﻿using NodeGraph.Editor;
+using NodeGraph.Nodes;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -68,8 +69,13 @@ namespace NodeGraph.Behaviors
 
             foreach (var c in Host.Containers)
                 c.SetCurrentValue(NodeContainer.IsSelectedProperty,
-                    _kept.Contains(c) || area.IntersectsWith(new Rect(c.Location, c.RenderSize)));
+                    _kept.Contains(c) || area.IntersectsWith(ShownArea(c)));
         }
+
+        // a node inside a folded group is where the small box is
+        private static Rect ShownArea(NodeContainer c) =>
+            c.DataContext is NodeVm { FoldedIn: { } group } ? group.Area
+            : new Rect(c.Location, c.RenderSize);
 
         private void OnUp(object sender, MouseButtonEventArgs e) => AssociatedObject.ReleaseMouseCapture();
 

@@ -83,7 +83,7 @@ public static partial class PktWriter
     // words of SAC and of Visual Basic: a variable with one of these names breaks the file
     private static readonly string[] ReservedWords =
     {
-        "Origin", "Geometry", "Side", "SubassemblyErrorCenter", "SubassemblyRunMode", "Math",
+        "Origin", "Geometry", "Side", "Baseline", "SE", "Cant", "SubassemblyErrorCenter", "SubassemblyRunMode", "Math",
         "And", "AndAlso", "As", "Boolean", "Case", "Date", "Dim", "Do", "Double", "Each", "Else", "End", "False",
         "For", "Function", "Get", "If", "In", "Integer", "Is", "Like", "Loop", "Me", "Mod", "New", "Next", "Not",
         "Nothing", "Object", "Of", "Or", "OrElse", "Property", "Select", "Set", "Step", "String", "Sub", "Then",
@@ -1395,6 +1395,11 @@ public static partial class PktWriter
                 if (branch.Next != null) after = [branch.Next, .. after];
                 return Find(branch.Then, after) ?? Find(branch.Else, after);
             }
+            if (node is LayoutModeNode mode)
+            {
+                if (mode.Next != null) after = [mode.Next, .. after];
+                return Find(mode.Layout, after) ?? Find(mode.Normal, after);
+            }
             return Find(node.Next, after) is { } rest ? [node.Id, .. rest] : null;
         }
 
@@ -1587,7 +1592,8 @@ public static partial class PktWriter
                 if (text is "1" or "0") return text == "1" ? "[yes]" : "[no]";
                 bool yesNo = graph.Nodes.OfType<SetNode>().Any(s => s.VariableType == "Yes\\No"
                     && string.Equals(s.Variable, text, StringComparison.OrdinalIgnoreCase));
-                return yesNo ? $"[{text}]" : $"[If(({Body()}) <> 0, Yes, No)]";
+                // a condition such as "w > 1", or a number
+                return yesNo ? $"[{text}]" : $"[If({ConditionExpression(graph, text, issues, node.Id)}, Yes, No)]";
             case "Double" or "Integer":
                 return $"[{Body()}]";
             default:   // a choice is stored as its number: write its name
@@ -1655,6 +1661,11 @@ public static partial class PktWriter
                         int memberStart = i;
                         while (i < text.Length && (char.IsAsciiLetterOrDigit(text[i]) || text[i] == '_')) i++;
                         string member = text[memberStart..i];
+                        if (BuiltInValues.IsTrueFalse($"{name}.{member}") is { } builtInYesNo)
+                        {
+                            sb.Append(builtInYesNo ? $"If({name}.{member}, 1, 0)" : $"{name}.{member}");
+                            continue;
+                        }
                         bool pointMember = (loopEnd || GraphEditor.IsPointName(graph, name)) &&
                             member is "X" or "Y" or "Offset" or "Elevation" or "IsValid";
                         bool linkMember = (member == "IsValid" || GraphEditor.LinkNumberMembers.Contains(member)) &&
