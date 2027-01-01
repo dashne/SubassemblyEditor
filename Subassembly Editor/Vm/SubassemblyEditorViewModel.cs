@@ -76,6 +76,10 @@ namespace Subassembly_Editor.Vm
             if (node is OffsetNodeVm offset && property == nameof(OffsetNodeVm.Links))
                 KeepNamesFree(offset);
 
+            if (node is LoopNodeVm loop && property is nameof(LoopNodeVm.Links) or nameof(LoopNodeVm.Repetition)
+                    or nameof(LoopNodeVm.SurfaceTarget))
+                LoopChanged(loop);
+
             if (node is PointNodeVm point && property == nameof(PointNodeVm.HasLink))
             {
                 if (!point.HasLink) DisconnectData(point.LinkPin);
@@ -101,17 +105,49 @@ namespace Subassembly_Editor.Vm
             _system--;
         }
 
+        // ---- a loop takes a block of numbers from the same row as the points ----
+        private readonly Dictionary<LoopNodeVm, (string Point, IReadOnlyList<string> Links)> _loopNames = [];
+
         protected override void Prepare(NodeVm node)
         {
-            if (node is LoopNodeVm loop) GiveEndNumber(loop);
+            if (node is LoopNodeVm loop) GiveNumbers(loop);
         }
 
-        // the next free point number, for the last point of a loop
-        private void GiveEndNumber(LoopNodeVm loop, IEnumerable<NodeVm>? more = null)
+        private bool _numbering;
+
+        // the next free numbers
+        private void GiveNumbers(LoopNodeVm loop, IEnumerable<NodeVm>? more = null)
         {
             const string prefix = "Point P";
             _system++;   // not typed by the user: no undo step of its own
-            loop.EndNumber = int.Parse(NextTitle(prefix, more)[prefix.Length..]);
+            _numbering = true;   // First = 0 refreshes the lists: don't start again from there
+            loop.First = 0;      // so it does not count itself
+            loop.First = int.Parse(NextTitle(prefix, more)[prefix.Length..]);
+            _numbering = false;
+            _system--;
+            _loopNames[loop] = (loop.EndPointName, loop.LinkNames);
+        }
+
+        // more links or repeats: keep the numbers free, and give the other nodes the new names
+        private void LoopChanged(LoopNodeVm loop)
+        {
+            if (loop.First == 0 || !Nodes.Contains(loop)) return;
+            var (oldPoint, oldLinks) = _loopNames.GetValueOrDefault(loop, (loop.EndPointName, loop.LinkNames));
+
+            if (!_replaying && IsTaken("Point P", loop.First, loop.ReservedNumbers, loop)) GiveNumbers(loop);
+            if (!loop.CanRename)   // the user is still typing
+            {
+                _loopNames[loop] = (oldPoint, oldLinks);
+                return;
+            }
+            _loopNames[loop] = (loop.EndPointName, loop.LinkNames);
+
+            var points = new Dictionary<string, string> { [oldPoint] = loop.EndPointName };
+            var links = oldLinks.Zip(loop.LinkNames).ToDictionary(x => x.First, x => x.Second);
+
+            _system++;
+            foreach (var other in Nodes.OfType<SubassemblyNodeVm>().Where(n => n != loop).ToList())
+                other.Rename(points, links);
             _system--;
         }
 
@@ -119,8 +155,9 @@ namespace Subassembly_Editor.Vm
         protected override void RefreshLists()
         {
             // here all nodes of an opened file are in place, so the number is really free
-            foreach (var loop in Nodes.OfType<LoopNodeVm>().Where(l => l.EndNumber == 0).ToList())
-                GiveEndNumber(loop);
+            foreach (var loop in Nodes.OfType<LoopNodeVm>().ToList())
+                if (loop.First == 0) { if (!_numbering) GiveNumbers(loop); }
+                else _loopNames.TryAdd(loop, (loop.EndPointName, loop.LinkNames));   // from an opened file
 
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
             var makers = nodes.Where(n => n.PointNames.Count > 0 || n.HasAnyLink).ToList();
@@ -146,9 +183,9 @@ namespace Subassembly_Editor.Vm
                 var named = node as SubassemblyNodeVm;
                 var (old, oldLinks) = (named?.PointNames ?? [], named?.LinkNames ?? []);
                 bool renamed = Renumber(node, copies);
-                if (node is LoopNodeVm loop && IsTaken("Point P", loop.EndNumber, 1, loop))
+                if (node is LoopNodeVm loop && IsTaken("Point P", loop.First, loop.ReservedNumbers, loop))
                 {
-                    GiveEndNumber(loop, copies);
+                    GiveNumbers(loop, copies);
                     renamed = true;
                 }
                 if (!renamed || named == null) continue;

@@ -149,7 +149,7 @@ namespace NodeGraph.Editor
         private IEnumerable<(int First, int Count)> Held(NodeVm node, string prefix)
         {
             foreach (var start in NumberedWith(prefix))
-                foreach (var (name, count) in new[] { (node.Title, node.Numbers), (node.ReservedName, 1) })
+                foreach (var (name, count) in new[] { (node.Title, node.Numbers), (node.ReservedName, node.ReservedNumbers) })
                     if (name.StartsWith(start) && int.TryParse(name[start.Length..], out int n))
                         yield return (n, count);
         }

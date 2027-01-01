@@ -1584,7 +1584,7 @@ public static class GraphEditor
             else if (node is DaylightRoundingNode daylightRounding) ids.Add(daylightRounding.LinkId ?? daylightRounding.Id);
             else if (node is FilletArcNode fillet) ids.Add(fillet.LinkId ?? fillet.Id);
             else if (node is OffsetGeometryNode offset) ids.UnionWith(OffsetOutputLinkIds(graph, offset));
-            else if (node is LoopGeometryNode loop) ids.Add(loop.LinkId ?? loop.Id);
+            else if (node is LoopGeometryNode loop) ids.UnionWith([loop.LinkId ?? loop.Id, .. loop.OutputLinkNames]);
             else if (node is LinkNode and not AuxiliaryLinkNode) ids.Add(node.Id);
             else if (node is PointNode { LinkCode: not null } point && point is not AuxiliaryPointNode && HasPointFrom(point))
             {
@@ -1773,7 +1773,7 @@ public static class GraphEditor
             else if (node is DaylightRoundingNode daylight) ids.Add(daylight.LinkId ?? daylight.Id);
             else if (node is FilletArcNode fillet) ids.Add(fillet.LinkId ?? fillet.Id);
             else if (node is OffsetGeometryNode offset) ids.UnionWith(OffsetOutputLinkIds(graph, offset));
-            else if (node is LoopGeometryNode loop) ids.Add(loop.LinkId ?? loop.Id);
+            else if (node is LoopGeometryNode loop) ids.UnionWith([loop.LinkId ?? loop.Id, .. loop.OutputLinkNames]);
             else if (node is LinkNode and not AuxiliaryLinkNode) ids.Add(node.Id);
             else if (node is PointNode { LinkCode: not null } point && point is not AuxiliaryPointNode && HasPointFrom(point))
             {

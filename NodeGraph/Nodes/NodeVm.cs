@@ -38,8 +38,10 @@ namespace NodeGraph.Nodes
         public virtual string Summary => "";
         /// <summary>How many numbers the title takes: with 2, "... 3" also uses 4.</summary>
         public virtual int Numbers => 1;
-        /// <summary>One more number the node holds, written like a title ("Point P5"). Empty: none.</summary>
+        /// <summary>Numbers the node holds in another row than its title's, written like a title ("Point P5"). Empty: none.</summary>
         public virtual string ReservedName => "";
+        /// <summary>How many numbers ReservedName takes.</summary>
+        public virtual int ReservedNumbers => 1;
         public virtual string TextFor(PinVm pin) => OutputText;
         /// <summary>True when a wired field shows this node's text as written, not as an expression.</summary>
         public virtual bool GivesLiteral => false;

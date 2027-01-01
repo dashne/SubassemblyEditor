@@ -713,7 +713,8 @@ public sealed class Executor
         var outputPoints = new List<Point>(repeated.Count);
         for (int i = 0; i < repeated.Count; i++)
         {
-            string name = i == 0 ? node.StartPointName : i == repeated.Count - 1 ? node.EndPointName : NewGeneratedPointId();
+            string name = i == 0 ? node.StartPointName : i == repeated.Count - 1 ? node.EndPointName
+                : i <= node.InnerPointNames.Count ? node.InnerPointNames[i - 1] : NewGeneratedPointId();
             outputPoints.Add(AddGeneratedPoint(name, repeated[i].X, repeated[i].Y, null, scope));
         }
         string code = string.Join(",", linkIds.Select(id => _linksById.GetValueOrDefault(id)?.Code)
@@ -722,7 +723,9 @@ public sealed class Executor
         foreach (var (start, end) in iterationRanges)
         {
             string requestedLinkId = node.LinkId ?? node.Id;
-            string linkId = outputLinkIds.Count == 0 && !_result.LinkIds.Contains(requestedLinkId, StringComparer.OrdinalIgnoreCase)
+            bool named = outputLinkIds.Count < node.OutputLinkNames.Count;
+            if (named) requestedLinkId = node.OutputLinkNames[outputLinkIds.Count];
+            string linkId = (named || outputLinkIds.Count == 0) && !_result.LinkIds.Contains(requestedLinkId, StringComparer.OrdinalIgnoreCase)
                 ? requestedLinkId
                 : NewGeneratedLinkId();
             var link = new Link(outputPoints[start].Name, outputPoints[end].Name, code)

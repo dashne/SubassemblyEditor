@@ -712,7 +712,8 @@ public static partial class PktWriter
             {
                 while (outputLinkIds.Count < (int)repetitions)
                 {
-                    string generatedId = GraphEditor.NewId(graph, "L", links.Keys.Concat(links.Values).Concat(outputLinkIds));
+                    string generatedId = outputLinkIds.Count < node.OutputLinkNames.Count ? node.OutputLinkNames[outputLinkIds.Count]
+                        : GraphEditor.NewId(graph, "L", links.Keys.Concat(links.Values).Concat(outputLinkIds));
                     outputLinkIds.Add(generatedId);
                     links[generatedId] = generatedId;
                 }

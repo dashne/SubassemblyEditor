@@ -35,20 +35,12 @@ namespace Subassembly_Editor.Nodes.Vm
             LinksPin = new(this, isOutput: true, PinTypes.Links);
 
             //PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Title)) OnPropertyChanged(nameof(PointNames)); };
-            PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(Title))
-                {
-                    OnPropertyChanged(nameof(EndPointName));
-                    OnPropertyChanged(nameof(PointName));
-                    OnPropertyChanged(nameof(PointNames));
-                }
-            };
+            PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Title)) RefreshNames(); };
 
             RepetitionPin.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName is nameof(PinVm.Source) or nameof(PinVm.IsConnected))
-                    OnPropertyChanged(nameof(Summary));
+                    RefreshNames();
             };
         }
 
@@ -65,8 +57,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 if (value is null) return;
                 SetProperty(ref _links, value);
                 RefreshChoices();
-                OnPropertyChanged(nameof(Summary));
-                RefreshWarning();
+                RefreshNames();
             }
         }
 
@@ -74,7 +65,7 @@ namespace Subassembly_Editor.Nodes.Vm
         public string Repetition
         {
             get => _repetition;
-            set { SetProperty(ref _repetition, value); OnPropertyChanged(nameof(Summary)); }
+            set { SetProperty(ref _repetition, value); RefreshNames(); }
         }
 
         public IReadOnlyList<string> SurfaceTargets => _surfaces;
@@ -87,7 +78,7 @@ namespace Subassembly_Editor.Nodes.Vm
             {
                 if (value is null) return;
                 SetProperty(ref _surfaceTarget, value);
-                RefreshWarning();
+                RefreshNames();
             }
         }
 
@@ -101,33 +92,45 @@ namespace Subassembly_Editor.Nodes.Vm
             Links = string.Join(",", use ? [.. Chosen, link] : Chosen.Where(l => l != link));
         }
 
-        // ---- "LO1": later nodes can start from "LO1.EndPoint" ----
-        //private string EndPoint => $"{Id}.EndPoint";
-        //public override IReadOnlyList<string> PointNames => [EndPoint];
+        // ---- names: the node is "LO1", its points and links are a block of P and L numbers ----
+        // Composer calls the last point "LO1.EndPoint": the .pkt writer changes the name.
+        private int _first;
+        /// <summary>The number of its first point and link. The editor chooses it.</summary>
+        public int First { get => _first; set { SetProperty(ref _first, value); RefreshNames(); } }
 
-        // the last point has a normal point name ("P5"); the editor gives the number.
-        // Composer calls it "LO1.EndPoint": the .pkt writer changes the name.
-        private int _endNumber;
-        public int EndNumber
-        {
-            get => _endNumber;
-            set
-            {
-                if (_endNumber == value) return;
-                SetProperty(ref _endNumber, value);
-                OnPropertyChanged(nameof(EndPointName));
-                OnPropertyChanged(nameof(PointName));
-                OnPropertyChanged(nameof(OutputText));   // wires from the outputs show the new name
-                OnPropertyChanged(nameof(PointNames));
-            }
-        }
-        public string EndPointName => EndNumber > 0 ? $"P{EndNumber}" : $"{Id}.EndPoint";
-        public override string ReservedName => EndNumber > 0 ? $"Point P{EndNumber}" : "";
+        // the repetition when it is a plain number, otherwise null
+        private int? Typed => !RepetitionPin.IsConnected && int.TryParse(Repetition, out int n) && n is >= 1 and <= 100 ? n : null;
+        /// <summary>False while the typed repetition is not a number.</summary>
+        public bool CanRename => RepetitionPin.IsConnected || Typed != null;
+        private int PointCount => (Typed ?? 1) * Math.Max(1, Chosen.Length) + 1;
+
+        public override string ReservedName => First > 0 ? $"Point P{First}" : "";
+        public override int ReservedNumbers => PointCount;
+
+        private IReadOnlyList<string> AllLinks => [.. Enumerable.Range(First, Typed ?? 1).Select(n => $"L{n}")];
+        public override string LinkName => Chosen.Length > 0 && First > 0 ? $"L{First}" : "";
+        // with a surface target only the first link is sure to exist
+        public override IReadOnlyList<string> LinkNames =>
+            LinkName.Length == 0 ? [] : [.. AllLinks.Take(SurfaceTarget == None ? AllLinks.Count : 1)];
+        public override bool MakesLink => LinkName.Length > 0;
+
+        public string EndPointName => First > 0 ? $"P{First + PointCount - 1}" : $"{Id}.EndPoint";
         public override string PointName => EndPointName;
         public override IReadOnlyList<string> PointNames => [EndPointName];
         public override string OutputText => Id;
         // the point wire gives the end point; the links wire gives the loop itself
         public override string TextFor(PinVm pin) => pin == LastPointPin ? EndPointName : Id;
+
+        private void RefreshNames()
+        {
+            OnPropertyChanged(nameof(EndPointName));
+            OnPropertyChanged(nameof(PointName));
+            OnPropertyChanged(nameof(LinkNames));
+            OnPropertyChanged(nameof(PointNames));
+            OnPropertyChanged(nameof(OutputText));   // wires from the outputs show the new name
+            OnPropertyChanged(nameof(Summary));
+            RefreshWarning();
+        }
 
         public override void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links)
         {
@@ -184,9 +187,12 @@ namespace Subassembly_Editor.Nodes.Vm
             LoopRepetition = Value(RepetitionPin, Repetition),
             Links = Links,
             SurfaceTarget = SurfaceTarget == None ? null : SurfaceTarget,
-            StartPointName = $"{Id}.StartPoint",
-            //EndPointName = EndPoint
-            EndPointName = EndPointName
+            LinkId = $"L{First}",
+            // the names, so that Core uses the same ones as the editor
+            StartPointName = $"P{First}",
+            EndPointName = EndPointName,
+            OutputLinkNames = AllLinks,
+            InnerPointNames = [.. Enumerable.Range(First + 1, PointCount - 2).Select(n => $"P{n}")]
         };
 
         // the points this loop made in the last run
@@ -196,7 +202,6 @@ namespace Subassembly_Editor.Nodes.Vm
                 .Where(i => i >= 0)
                 .SelectMany(i => (string[])[result.Links[i].Start,
                     .. (result.Links[i].PathPoints ?? []).Select(p => p.Name), result.Links[i].End])
-                //.Append(EndPoint)
                 .Append(EndPointName)
                 .Distinct();
 

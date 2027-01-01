@@ -468,6 +468,8 @@ public sealed record LoopGeometryNode : LinkNode
     public string? SurfaceTarget { get; init; }
     public string StartPointName { get; init; } = "";
     public string EndPointName { get; init; } = "";
+    public IReadOnlyList<string> OutputLinkNames { get; init; } = [];
+    public IReadOnlyList<string> InnerPointNames { get; init; } = [];
     public string? Comment { get; init; }
 }
 
