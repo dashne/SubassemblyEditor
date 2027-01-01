@@ -1744,6 +1744,12 @@ public static partial class PktWriter
         "cos" => "Math.Cos",
         "tan" => "Math.Tan",
         "atan" => "Math.Atan",
+        "asin" => "Math.Asin",
+        "acos" => "Math.Acos",
+        "atan2" => "Math.Atan2",
+        "sinh" => "Math.Sinh",
+        "cosh" => "Math.Cosh",
+        "tanh" => "Math.Tanh",
         "min" => "Math.Min",
         "max" => "Math.Max",
         _ => throw new FormatException($"'{name}' (unknown function)")

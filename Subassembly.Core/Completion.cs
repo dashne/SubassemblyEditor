@@ -8,7 +8,8 @@ public sealed record Suggestion(string Label, string Insert, SuggestionKind Kind
 public static class Completion
 {
     private static readonly string[] Functions =
-        { "abs", "sqrt", "round", "floor", "ceil", "sin", "cos", "tan", "atan", "min", "max" };
+        { "abs", "sqrt", "round", "floor", "ceil", "sin", "cos", "tan", "atan", "min", "max",
+          "asin", "acos", "atan2", "sinh", "cosh", "tanh" };
 
     private static readonly string[] TargetMembers = { "IsValid", "Offset", "Elevation" };
     private static readonly string[] PointMembers = { "X", "Y" };

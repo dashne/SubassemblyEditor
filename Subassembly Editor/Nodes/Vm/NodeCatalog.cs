@@ -60,6 +60,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 Icon: "M5,2.5 Q1,8 5,13.5 M11,2.5 Q15,8 11,13.5 M6.5,6.5 L9.5,9.5 M9.5,6.5 L6.5,9.5"),
             new("Math", "#F2C94C", () => new MathNodeVm(), typeof(MathNodeView),
                 Icon: "M1.5,5 L7.5,5 M4.5,2 L4.5,8 M9,10.5 L14.5,10.5 M9,13.5 L14.5,13.5"),
+            new("Trigonometry", "#4DD0E1", () => new TrigNodeVm(), typeof(TrigNodeView),
+                Icon: "M1,8 Q4.5,0 8,8 T15,8"),
             new("Variable", "#E57373", () => new VariableNodeVm(), typeof(VariableNodeView), "Variable V",
                 Icon: "M3,3 L13,13 M13,3 L3,13"),
             new("Logic", "#F2994A", () => new LogicNodeVm(), typeof(LogicNodeView),

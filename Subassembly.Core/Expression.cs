@@ -165,15 +165,27 @@ public static class Expression
 
             Func<double, double>? one = name switch
             {
-                "abs" => Math.Abs, "sqrt" => Math.Sqrt, "round" => Math.Round,
-                "floor" => Math.Floor, "ceil" => Math.Ceiling,
-                "sin" => Math.Sin, "cos" => Math.Cos, "tan" => Math.Tan, "atan" => Math.Atan,
+                "abs" => Math.Abs,
+                "sqrt" => Math.Sqrt,
+                "round" => Math.Round,
+                "floor" => Math.Floor,
+                "ceil" => Math.Ceiling,
+                "sin" => Math.Sin,
+                "cos" => Math.Cos,
+                "tan" => Math.Tan,
+                "atan" => Math.Atan,
+                "asin" => Math.Asin,
+                "acos" => Math.Acos,
+                "sinh" => Math.Sinh,
+                "cosh" => Math.Cosh,
+                "tanh" => Math.Tanh,
                 _ => null
             };
             if (one != null && args.Count == 1) return v => one(args[0](v));
             if (name == "min" && args.Count == 2) return v => Math.Min(args[0](v), args[1](v));
             if (name == "max" && args.Count == 2) return v => Math.Max(args[0](v), args[1](v));
             if (name == "pow" && args.Count == 2) return v => Math.Pow(args[0](v), args[1](v));
+            if (name == "atan2" && args.Count == 2) return v => Math.Atan2(args[0](v), args[1](v));
             throw Error($"unknown function or wrong argument count: {name}");
         }
 
