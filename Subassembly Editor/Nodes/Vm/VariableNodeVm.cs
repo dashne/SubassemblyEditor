@@ -20,7 +20,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         private static readonly (string Text, ParamType Type)[] Kinds =
         [
-            ("Double", ParamType.Double), ("Integer", ParamType.Integer), 
+            ("Double", ParamType.Double), ("Integer", ParamType.Integer),
             ("Bool", ParamType.Boolean), ("String", ParamType.String),
             ("Side", ParamType.Enum), ("Superelevation", ParamType.Superelevation),
             ("Superelevation Axis of Rotation", ParamType.SuperelevationAxisOfRotation),
@@ -49,7 +49,7 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _mode;
             set
             {
-                if (value is null) return;
+                if (value is null || value == _mode) return;
                 SetProperty(ref _mode, value);
                 TakeType();
                 Refresh();
@@ -62,7 +62,7 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _name;
             set
             {
-                if (value is null) return;
+                if (value is null || value.Trim() == _name) return;
                 SetProperty(ref _name, value.Trim());
                 TakeType();
                 Refresh();
@@ -74,8 +74,9 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _typeName;
             set
             {
-                if (value is null) return;
+                if (value is null || value == _typeName) return;
                 SetProperty(ref _typeName, value);
+                _choices = ChoicesOf(Kind);
                 ValuePin.Type = Output.Type = PinOf(Kind);
                 Refresh();
             }
@@ -87,7 +88,8 @@ namespace Subassembly_Editor.Nodes.Vm
             get => _value;
             set
             {
-                if (value is null) return;
+                // WPF writes the same value back after every change: without this check it never stops
+                if (value is null || value == _value) return;
                 SetProperty(ref _value, value);
                 Refresh();
             }
@@ -98,8 +100,11 @@ namespace Subassembly_Editor.Nodes.Vm
         private ParamType Kind => Kinds.FirstOrDefault(k => k.Text == TypeName).Type;
 
         // Bool and the choice types pick from a list; the others are typed
-        public IReadOnlyList<string> Choices =>
-            Kind == ParamType.Boolean ? ["True", "False"] : Kind.CreateChoices()?.Select(c => c.Name).ToList() ?? [];
+        // kept in a field: a new list on each read makes the ComboBox select again and again
+        private IReadOnlyList<string> _choices = [];
+        public IReadOnlyList<string> Choices => _choices;
+        private static IReadOnlyList<string> ChoicesOf(ParamType type) =>
+            type == ParamType.Boolean ? ["True", "False"] : type.CreateChoices()?.Select(c => c.Name).ToList() ?? [];
         public bool HasChoices => Choices.Count > 0;
         public bool IsTyped => !HasChoices;
 
@@ -126,7 +131,8 @@ namespace Subassembly_Editor.Nodes.Vm
 
         private void Refresh()
         {
-            foreach (var property in (string[])[nameof(IsNew), nameof(IsSet), nameof(Choices), nameof(HasChoices),
+            // OutputText first: wires take the new name before the preview runs again
+            foreach (var property in (string[])[nameof(OutputText), nameof(IsNew), nameof(IsSet), nameof(Choices), nameof(HasChoices),
                          nameof(IsTyped), nameof(Value), nameof(Defines), nameof(Summary), nameof(Warning), nameof(HasWarning)])
                 OnPropertyChanged(property);
         }

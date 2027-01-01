@@ -28,13 +28,14 @@
                       Visibility="{Binding IsNew, Converter={StaticResource Show}}">
                 <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding TypeName}"/>
             </g:PinRow>
-            <g:PinRow Label="Value" Pin="{Binding ValuePin}" IsConnected="{Binding ValuePin.IsConnected}"
-                      Visibility="{Binding IsTyped, Converter={StaticResource Show}}">
-                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
-            </g:PinRow>
-            <g:PinRow Label="Value" Pin="{Binding ValuePin}" IsConnected="{Binding ValuePin.IsConnected}"
-                      Visibility="{Binding HasChoices, Converter={StaticResource Show}}">
-                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Value}"/>
+            <!-- one row only: a pin must have one dot, or its wire gets hidden -->
+            <g:PinRow Label="Value" Pin="{Binding ValuePin}" IsConnected="{Binding ValuePin.IsConnected}">
+                <Grid>
+                    <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsTyped, Converter={StaticResource Show}}"/>
+                    <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Value}"
+                              Visibility="{Binding HasChoices, Converter={StaticResource Show}}"/>
+                </Grid>
             </g:PinRow>
             <TextBlock Text="{Binding Warning}" Foreground="#FF5C5C" TextWrapping="Wrap" Margin="0,2,0,2"
                        Visibility="{Binding HasWarning, Converter={StaticResource Show}}"/>

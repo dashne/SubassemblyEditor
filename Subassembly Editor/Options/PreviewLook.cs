@@ -4,14 +4,6 @@
     /// It never changes: a new setting makes a new copy, so the preview knows it must redraw.</summary>
     public sealed record PreviewLook
     {
-        public bool ShowGrid { get; init; } = true;
-        public bool ShowLinkLabels { get; init; } = true;
-        public bool ShowLinkCodes { get; init; } = true;
-        public bool ShowPointLabels { get; init; } = true;
-        public bool ShowPointCodes { get; init; } = true;
-        public bool ShowShapeLabels { get; init; } = true;
-        public bool ShowShapeCodes { get; init; } = true;
-
         public double MinorSpacing { get; init; } = 1;        // drawing units
         public double MajorSpacing { get; init; } = 5;
 
