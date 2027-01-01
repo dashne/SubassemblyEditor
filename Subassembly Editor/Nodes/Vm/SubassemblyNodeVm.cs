@@ -61,6 +61,9 @@ namespace Subassembly_Editor.Nodes.Vm
         /// <summary>This node for Core (run and export). null: it is not a flow node.</summary>
         public virtual Core.Node? ToCore(string? next, string? nextNo) => null;
 
+        /// <summary>The same, for a node with its own outputs: "target" gives the node behind an output.</summary>
+        public virtual Core.Node? ToCore(Func<int, string?> target) => ToCore(target(0), target(1));
+
         /// <summary>What the debugger shows for this node; "made" is what ToCore gave.</summary>
         public virtual string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) => "";
 

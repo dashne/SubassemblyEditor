@@ -179,16 +179,19 @@ namespace Subassembly_Editor.Vm
             RefreshBar();
         }
 
-        // after a Decision, fade everything that only the other output leads to
+        // after a Decision or a Switch, fade everything that only the other output leads to
         private void FadeSkipped(int step)
         {
             var visited = _run!.Steps.Select(s => s.Node).ToHashSet();
 
             foreach (var (node, text) in _run.Steps.Take(step + 1))
             {
-                if (node is not DecisionNodeVm || text is not ("True" or "False")) continue;
+                int? taken = node is DecisionNodeVm && text is "True" or "False" ? (text == "True" ? 0 : 1)
+                    : node is SwitchNodeVm s && (text == "Default" || text.StartsWith("Case ")) ? s.OutputOf(text)
+                    : null;
+                if (taken is not { } output) continue;
 
-                var todo = new Queue<LinkVm>(Links.Where(l => l.From == node && l.IsNo == (text == "True")));
+                var todo = new Queue<LinkVm>(Links.Where(l => l.From == node && l.Output != output));
                 while (todo.TryDequeue(out var link))
                 {
                     if (link.IsSkipped) continue;

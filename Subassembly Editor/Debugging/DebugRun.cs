@@ -126,10 +126,10 @@ namespace Subassembly_Editor.Debugging
         // each node turns itself into a Core node (SubassemblyNodeVm.ToCore)
         private static Node Convert(NodeVm node, IReadOnlyCollection<LinkVm> links)
         {
-            string? Target(bool isNo) =>
-                links.FirstOrDefault(l => l.From == node && l.IsNo == isNo) is { } wire ? Id(wire.To) : null;
+            string? Target(int output) =>
+                links.FirstOrDefault(l => l.From == node && l.Output == output) is { } wire ? Id(wire.To) : null;
 
-            return (node as SubassemblyNodeVm)?.ToCore(Target(false), Target(true))
+            return (node as SubassemblyNodeVm)?.ToCore(Target)
                    ?? throw new NotSupportedException($"{node.Title} cannot be debugged yet");
         }
     }

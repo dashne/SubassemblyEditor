@@ -100,6 +100,7 @@ public sealed record TargetParameter(string Name, TargetParameterType Type = Tar
 [JsonDerivedType(typeof(AuxiliarySurfaceLinkNode), "auxiliarySurfaceLink")]
 [JsonDerivedType(typeof(SetNode), "set")]
 [JsonDerivedType(typeof(BranchNode), "branch")]
+[JsonDerivedType(typeof(SwitchNode), "switch")]
 [JsonDerivedType(typeof(LayoutModeNode), "layoutMode")]
 [JsonDerivedType(typeof(BaselineNode), "baseline")]
 [JsonDerivedType(typeof(SENode), "se")]
@@ -545,6 +546,16 @@ public sealed record BranchNode : Node
     public string? Then { get; init; }
     public string? Else { get; init; }
 }
+
+/// <summary>Runs the case whose value equals the expression, otherwise Default, then continues with Next.</summary>
+public sealed record SwitchNode : Node
+{
+    public required string Expression { get; init; }
+    public List<SwitchBranch> Cases { get; init; } = new();
+    public string? Default { get; init; }
+}
+
+public sealed record SwitchBranch(string Value, string? Next);
 
 public sealed record LoopNode : Node
 {

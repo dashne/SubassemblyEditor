@@ -395,6 +395,9 @@ public static class GraphValidator
                 case BranchNode b:
                     if (b.DataInputs?.ContainsKey("Condition") != true) Expr(graph, issues, node, "Condition", b.Condition);
                     break;
+                case SwitchNode s:
+                    if (s.Expression.Trim().Length == 0) issues.Add(new Issue(node.Id, "Expression", "type an expression"));
+                    break;
                 case LoopNode l:
                     Expr(graph, issues, node, "Count", l.Count);
                     if (string.IsNullOrEmpty(l.Body)) issues.Add(new Issue(node.Id, "body", "no body"));

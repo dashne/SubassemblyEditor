@@ -14,6 +14,7 @@ public static class GraphEditor
         BranchNode => new[] { "then", "else", "next" },
         LayoutModeNode => new[] { "layout", "normal", "next" },
         LoopNode => new[] { "body", "next" },
+        SwitchNode s => [.. s.Cases.Select((_, i) => $"case{i}"), "default", "next"],
         _ => new[] { "next" }
     };
 
@@ -24,9 +25,15 @@ public static class GraphEditor
         (LayoutModeNode n, "layout") => n.Layout,
         (LayoutModeNode n, "normal") => n.Normal,
         (LoopNode l, "body") => l.Body,
+        (SwitchNode s, "default") => s.Default,
+        (SwitchNode s, _) when CaseIndex(s, pin) is { } i => s.Cases[i].Next,
         (_, "next") => node.Next,
         _ => throw new ArgumentException($"{node.GetType().Name} has no pin '{pin}'")
     };
+
+    // "case0" gives 0; null when the pin is not a case of this Switch
+    private static int? CaseIndex(SwitchNode node, string pin) =>
+        pin.StartsWith("case") && int.TryParse(pin[4..], out int i) && i >= 0 && i < node.Cases.Count ? i : null;
 
     private static Node WithPin(Node node, string pin, string? target)
     {
@@ -38,6 +45,10 @@ public static class GraphEditor
             (LayoutModeNode n, "layout") => n with { Layout = target },
             (LayoutModeNode n, "normal") => n with { Normal = target },
             (LoopNode l, "body") => l with { Body = target ?? "" },
+            (SwitchNode s, "default") => s with { Default = target },
+            (SwitchNode s, _) when CaseIndex(s, pin) is { } i =>
+                s with { Cases = [.. s.Cases.Select((c, n) => n == i ? c with { Next = target } : c)] },
+            (SwitchNode n, _) => n with { Next = target },
             (PointNode n, _) => n with { Next = target },
             (LinkNode n, _) => n with { Next = target },
             (SetNode n, _) => n with { Next = target },
@@ -1023,6 +1034,7 @@ public static class GraphEditor
         LinkNode l => new[] { ("Start", l.Start), ("End", l.End), ("Code", l.Code ?? "") },
         SetNode s => new[] { ("Variable", s.Variable), ("Value", s.Value) },
         BranchNode b => new[] { ("Condition", b.Condition) },
+        SwitchNode s => new[] { ("Expression", s.Expression) },
         LayoutModeNode => Array.Empty<(string, string)>(),
         BaselineNode => Array.Empty<(string, string)>(),
         LoopNode l => new[] { ("Count", l.Count), ("Index", l.Index) },
@@ -1425,6 +1437,7 @@ public static class GraphEditor
             (SetNode n, "Variable") => n with { Variable = value },
             (SetNode n, "Value") => n with { Value = value },
             (BranchNode n, "Condition") => n with { Condition = value },
+            (SwitchNode n, "Expression") => n with { Expression = value },
             (LoopNode n, "Count") => n with { Count = value },
             (LoopNode n, "Index") => n with { Index = value },
             (CallNode n, "Function") => n with { Function = value },

@@ -120,6 +120,8 @@ public static partial class PktWriter
     /// <summary>The files in the order SAC writes them.</summary>
     public static List<(string Name, byte[] Bytes)> Files(Graph graph, string toolName, Ids ids)
     {
+        if (graph.Nodes.OfType<SwitchNode>().Any())
+            throw new PktNotSupportedException(new List<string> { "the Switch node" });
         var issues = new List<string>();
         var plan = Build(graph, toolName, issues);
         if (plan == null || issues.Count > 0) throw new PktNotSupportedException(issues);

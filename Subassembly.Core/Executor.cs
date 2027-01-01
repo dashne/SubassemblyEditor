@@ -115,6 +115,8 @@ public sealed record Result(List<Point> Points, List<Link> Links, List<TraceStep
     /// <summary>Generated IDs parallel to <see cref="AuxiliaryLinks"/>.</summary>
     public List<string> AuxiliaryLinkIds { get; } = new();
     public List<ExecutionIssue> ExecutionIssues { get; } = new();
+    /// <summary>For each Switch that ran: the case it took, -1 for Default.</summary>
+    public Dictionary<string, int> SwitchChoices { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Values of the Out parameters (all of them, at their defaults until an Output node sets them).</summary>
     public Dictionary<string, double> Outputs { get; init; } = new();
@@ -368,6 +370,12 @@ public sealed class Executor
 
             case BranchNode b:
                 Chain(EvalBranchCondition(b, scope) ? b.Then : b.Else, scope, depth + 1);
+                break;
+
+            case SwitchNode s:
+                int chosen = ChooseCase(s, scope);
+                _result.SwitchChoices[s.Id] = chosen;
+                Chain(chosen < 0 ? s.Default : s.Cases[chosen].Next, scope, depth + 1);
                 break;
 
             case LayoutModeNode layoutMode:
@@ -2397,6 +2405,20 @@ public sealed class Executor
             return value.Boolean;
         }
         return Eval(fallback, scope) != 0;
+    }
+
+    // the first case with the same value; text is compared as written, numbers by value
+    private int ChooseCase(SwitchNode node, Scope scope)
+    {
+        string expression = node.Expression.Trim();
+        string? text = expression is ['"', .. var quoted, '"'] ? quoted : _strings.GetValueOrDefault(expression);
+        if (text != null) return node.Cases.FindIndex(c => c.Value == text);
+
+        double number = Eval(expression, scope);
+        return node.Cases.FindIndex(c =>
+            _constants.TryGetValue(c.Value.Trim(), out double value)   // an enum choice such as "Left"
+            || double.TryParse(c.Value, System.Globalization.CultureInfo.InvariantCulture, out value)
+                ? value == number : false);
     }
 
     private bool EvalBranchCondition(BranchNode node, Scope scope)

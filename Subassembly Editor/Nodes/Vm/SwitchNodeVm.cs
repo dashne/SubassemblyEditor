@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using WPFLib.Common;
+using Core = SEdit.Core;
 
 namespace Subassembly_Editor.Nodes.Vm
 {
@@ -82,6 +83,22 @@ namespace Subassembly_Editor.Nodes.Vm
         public override IReadOnlyList<int> OutputIds => [.. Cases.Select(c => c.Id), 0];
         public override string OutputName(int output) => output == 0 ? "Default" : ValueOf(output);
         public override string OutputColor(int output) => output == 0 ? "#9AA3B2" : "#6EE787";
+
+        public override Core.Node ToCore(Func<int, string?> target) => new Core.SwitchNode
+        {
+            Id = Id,
+            Expression = Value(ExpressionPin, Expression),
+            Cases = [.. Cases.Select(c => new Core.SwitchBranch(c.Value.Trim(), target(c.Id)))],
+            Default = target(0)
+        };
+
+        public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
+            !result.SwitchChoices.TryGetValue(made.Id, out int chosen) ? ""
+            : chosen < 0 ? "Default" : $"Case {((Core.SwitchNode)made).Cases[chosen].Value}";
+
+        /// <summary>The output that a step with this text took.</summary>
+        public int OutputOf(string stepText) =>
+            Cases.FirstOrDefault(c => "Case " + c.Value.Trim() == stepText)?.Id ?? 0;
 
         public override string Summary => ExpressionPin.IsConnected ? ExpressionPin.Source : Expression;
 
