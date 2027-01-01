@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Width="190">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Show"/>
         <!-- one menu row: the name and its shortcut (Tag) -->
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="#E6E9EF"/>
@@ -33,6 +34,10 @@
             <Button Content="Copy" Tag="Ctrl+C" Command="{Binding CopyCommand}"/>
             <Button Content="Duplicate" Tag="Ctrl+D" Command="{Binding DuplicateCommand}"/>
             <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>
+            <Button Content="Enter Group" Command="{Binding EnterGroupCommand}"
+                    Visibility="{Binding CanEnterGroup, Mode=OneWay, Converter={StaticResource Show}}"/>
+            <Button Content="Exit Group" Command="{Binding ExitGroupCommand}"
+                    Visibility="{Binding IsInGroup, Mode=OneWay, Converter={StaticResource Show}}"/>
             <Button Content="Group" Tag="Ctrl+G" Command="{Binding GroupCommand}"/>
             <Button Content="Ungroup" Tag="Ctrl+Shift+G" Command="{Binding UngroupCommand}"/>
             <Rectangle Height="1" Fill="#2C313B" Margin="6,4"/>

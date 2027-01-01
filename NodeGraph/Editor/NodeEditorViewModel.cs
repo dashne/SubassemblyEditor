@@ -56,10 +56,7 @@ namespace NodeGraph.Editor
 
         public Point PendingEnd { get => _pendingEnd; set => SetProperty(ref _pendingEnd, value); }
 
-        public RelayCommand ClearSelectionCommand => new(() =>
-        {
-            foreach (var node in Nodes) node.IsSelected = false;
-        });
+        public RelayCommand ClearSelectionCommand => new(ClearSelection);
 
         protected readonly History _history = new();
 
@@ -68,8 +65,9 @@ namespace NodeGraph.Editor
 
         public RelayCommand DeleteSelectedCommand => new(() =>
         {
-            var doomed = Nodes.Where(n => n.IsSelected).ToList();
-            if (doomed.Count == 0) return;
+            var boxes = SelectedGroups;
+            var doomed = Nodes.Where(n => n.IsSelected).Concat(boxes.SelectMany(g => g.Live)).ToList();
+            if (doomed.Count == 0 && boxes.Count == 0) return;
 
             // remember the wires BEFORE they are removed
             var flow = Links.Where(l => doomed.Contains(l.From) || doomed.Contains(l.To)).ToList();
@@ -77,9 +75,21 @@ namespace NodeGraph.Editor
                 .Where(x => doomed.Contains(x.wire.From.Node) || doomed.Contains(x.wire.To.Node))
                 .ToList();
 
+            // a deleted box takes the groups inside it along
+            var groups = Snapshot();
+            var kept = groups.Where(s => !PageOf(s.Group).Any(boxes.Contains)).ToList();
+
             _history.Do(
-                redo: () => { foreach (var node in doomed) RemoveNode(node); },
-                undo: () => Restore(doomed, flow, data));
+                redo: () =>
+                {
+                    foreach (var node in doomed) RemoveNode(node);
+                    if (kept.Count < groups.Count) LoadGroups(kept);
+                },
+                undo: () =>
+                {
+                    Restore(doomed, flow, data);
+                    LoadGroups(groups);
+                });
         });
 
         /// <summary>The node types of this editor: menu name, color and how to make one.</summary>
@@ -91,6 +101,9 @@ namespace NodeGraph.Editor
         /// <summary>The add-node menu: Paste, then the node types by category.</summary>
         public IReadOnlyList<MenuEntry> MenuEntries =>
         [
+            .. IsInGroup
+                ? [new MenuEntry("Exit Group", "M7,3 L2,8 L7,13 M2,8 L14,8", "#9AA3B2", ExitGroupCommand, LineAfter: true)]
+                : Array.Empty<MenuEntry>(),
             new("Paste", "M5,3 L3,3 L3,14 L13,14 L13,3 L11,3 M5,2 L11,2 L11,4.5 L5,4.5 Z", "#9AA3B2",
                 PasteAtMenuCommand, IsEnabled: CanPaste, LineAfter: true),
             .. MenuEntry.Of(Kinds, AddNodeCommand)
@@ -108,11 +121,12 @@ namespace NodeGraph.Editor
             node.Location = MenuPoint;
 
             // select only the new node
-            foreach (var other in Nodes) other.IsSelected = false;
+            ClearSelection();
             node.IsSelected = true;
 
+            var page = CurrentGroup;
             _history.Do(
-                redo: () => Nodes.Add(node),
+                redo: () => { Join(node, page); Nodes.Add(node); },
                 undo: () => RemoveNode(node));
         });
         /// <summary>A new node from the menu, before it is added.</summary>
@@ -122,12 +136,13 @@ namespace NodeGraph.Editor
         public RelayCommand<Vector> NodesMovedCommand => new(delta =>
         {
             var moved = Nodes.Where(n => n.IsSelected).ToList();
+            var boxes = SelectedGroups;
 
             if (TryDrop(delta)) return;   // dropped on a lit wire
 
             _history.Add(
-                redo: () => Move(moved, delta),
-                undo: () => Move(moved, -delta));
+                redo: () => { Move(moved, delta); foreach (var box in boxes) box.Location += delta; },
+                undo: () => { Move(moved, -delta); foreach (var box in boxes) box.Location -= delta; });
         });
 
         private static void Move(List<NodeVm> nodes, Vector delta)
@@ -172,7 +187,7 @@ namespace NodeGraph.Editor
                     node.PropertyChanged += OnNodeChanged;
                     RememberValues(node);                    // to know the old value later
                 }
-                RefreshGroups();
+                RefreshPage();
             };
         }
 
@@ -288,6 +303,7 @@ namespace NodeGraph.Editor
             }
             ValidateData();
             RefreshLists();
+            foreach (var group in Groups) group.Notify();   // the circles of the boxes
         }
 
         public void DisconnectData(PinVm pin)
@@ -308,7 +324,7 @@ namespace NodeGraph.Editor
 
         private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (sender is not NodeVm node) return;
+            if (sender is not NodeVm node || NodeVm.IsPageOnly(e.PropertyName)) return;
 
             // FIRST: the wires are still as they were before this value
             ValueChanged(node, e.PropertyName);

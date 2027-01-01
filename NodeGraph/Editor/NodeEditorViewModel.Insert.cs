@@ -35,7 +35,7 @@ namespace NodeGraph.Editor
         }
 
         // only ONE node at a time can be inserted
-        private NodeVm? Dragged() => Nodes.Where(n => n.IsSelected).ToList() is [var node] ? node : null;
+        private NodeVm? Dragged() => SelectedGroups.Count == 0 && Nodes.Where(n => n.IsSelected).ToList() is [var node] ? node : null;
 
         // a flow node without any flow wire
         private NodeVm? NodeToInsert() =>
@@ -55,12 +55,11 @@ namespace NodeGraph.Editor
         }
 
         private LinkVm? FindDropWire(Rect area) => NodeToInsert() == null ? null
-            : Nearest(area, Links.Where(l => !l.IsInFold), link => Curve(
-                link.IsNo ? link.From.FlowNoPoint : link.From.FlowOutPoint, link.To.FlowInPoint));
+            : Nearest(area, Links.Where(l => !l.IsInFold), link => Curve(link.Start, link.End));
 
         private DataLinkVm? FindDropData(Rect area) => ValueToInsert() is not { } node ? null
             : Nearest(area, DataLinks.Where(w => !w.To.IsHidden && !w.IsInFold && PinsFor(node, w) != null),
-                wire => Curve(wire.From.Anchor, wire.To.Anchor));
+                wire => Curve(wire.Start, wire.End));
 
         // the wire that passes under the node, nearest to its title
         private static T? Nearest<T>(Rect area, IEnumerable<T> wires, Func<T, IEnumerable<Point>> curve)

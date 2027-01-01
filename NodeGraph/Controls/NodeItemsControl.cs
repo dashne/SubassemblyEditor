@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NodeGraph.Editor;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -42,8 +43,11 @@ namespace NodeGraph.Controls
                 .Select(i => ItemContainerGenerator.ContainerFromIndex(i))
                 .OfType<NodeContainer>();
 
+        private NodeEditorViewModel? Editor => DataContext as NodeEditorViewModel;
+
         public void SelectOnly(NodeContainer target)
         {
+            Editor?.ClearGroupSelection();
             foreach (var c in Containers)
                 c.SetCurrentValue(NodeContainer.IsSelectedProperty, c == target);
         }
@@ -52,6 +56,7 @@ namespace NodeGraph.Controls
         {
             foreach (var c in Containers.Where(c => c.IsSelected))
                 c.SetCurrentValue(NodeContainer.LocationProperty, c.Location + delta);
+            Editor?.MoveSelectedGroups(delta);   // selected boxes go along
         }
     }
 }

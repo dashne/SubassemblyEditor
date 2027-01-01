@@ -5,70 +5,15 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:n="clr-namespace:NodeGraph.Nodes"
              mc:Ignorable="d"
-             Foreground="White" Focusable="True" FocusVisualStyle="{x:Null}"
+             Width="240" Height="60" Foreground="White" Focusable="True" FocusVisualStyle="{x:Null}"
              d:DataContext="{x:Static n:GroupVm.Sample}">
-    <!-- the frame of a group. To see the folded look in the designer, use GroupVm.SampleFolded above -->
+    <!-- the box of a group on the graph. Double click opens it -->
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/NodeGraph;component/Styles/FlatControls.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <BooleanToVisibilityConverter x:Key="Show"/>
-        </ResourceDictionary>
+        <BooleanToVisibilityConverter x:Key="Show"/>
     </UserControl.Resources>
 
-    <Grid Width="{Binding Width, Mode=OneWay}" Height="{Binding Height, Mode=OneWay}"
-          Visibility="{Binding IsShown, Mode=OneWay, Converter={StaticResource Show}}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="34"/>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
-
-        <!-- the title row: drag it to move the group -->
-        <Border Background="#2B2740" CornerRadius="10,10,0,0">
-            <DockPanel Margin="8,0,6,0">
-                <Button DockPanel.Dock="Right" Width="24" Height="24" Cursor="Hand" Focusable="False"
-                        Command="{Binding FoldCommand}" ToolTip="Fold or open the group">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="Transparent">
-                                <Path x:Name="Arrow" Data="M0,0 L5,5 L10,0" Stroke="#C9C4E8" StrokeThickness="2"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsFolded}" Value="True">
-                                    <Setter TargetName="Arrow" Property="Data" Value="M0,0 L5,5 L0,10"/>
-                                </DataTrigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-                <TextBox Text="{Binding Title}" HorizontalAlignment="Left" VerticalAlignment="Center"
-                         MinWidth="80" FontWeight="SemiBold" KeyDown="OnTitleKeyDown"/>
-            </DockPanel>
-        </Border>
-
-        <!-- open: a light color that lets clicks through. Folded: a solid box -->
-        <Border Grid.Row="1" CornerRadius="0,0,10,10">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="#147C6CF0"/>
-                    <Setter Property="IsHitTestVisible" Value="False"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsFolded}" Value="True">
-                            <Setter Property="Background" Value="#1A1D24"/>
-                            <Setter Property="IsHitTestVisible" Value="True"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <TextBlock Text="{Binding CountText, Mode=OneWay}" Foreground="#9AA3B2" Margin="12,0"
-                       VerticalAlignment="Center"
-                       Visibility="{Binding IsFolded, Mode=OneWay, Converter={StaticResource Show}}"/>
-        </Border>
-
-        <!-- the outline, on top -->
-        <Border Grid.RowSpan="2" BorderThickness="1.5" CornerRadius="10">
+    <Grid Visibility="{Binding IsShown, Mode=OneWay, Converter={StaticResource Show}}">
+        <Border Background="#221F33" BorderThickness="1.5" CornerRadius="10">
             <Border.Style>
                 <Style TargetType="Border">
                     <Setter Property="BorderBrush" Value="#6C63A8"/>
@@ -80,5 +25,21 @@
                 </Style>
             </Border.Style>
         </Border>
+
+        <StackPanel Margin="14,8,14,0">
+            <TextBlock Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Foreground="#9AA3B2" Margin="0,8,0,0" FontSize="11">
+                <Run Text="{Binding CountText, Mode=OneWay}"/>
+                <Run Text=" -  double click to open"/>
+            </TextBlock>
+        </StackPanel>
+
+        <!-- the circles stand for the first and the last node inside -->
+        <Ellipse Tag="FlowIn" DataContext="{Binding Entry, Mode=OneWay}" Width="15" Height="15"
+                 Stroke="White" StrokeThickness="2" Fill="#1A1D24" Margin="-8,11,0,0"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <Ellipse Tag="FlowOut" DataContext="{Binding Exit, Mode=OneWay}" Width="15" Height="15"
+                 Stroke="White" StrokeThickness="2" Fill="#1A1D24" Margin="0,11,-8,0"
+                 HorizontalAlignment="Right" VerticalAlignment="Top"/>
     </Grid>
 </UserControl>

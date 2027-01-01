@@ -29,6 +29,9 @@ namespace NodeGraph.Nodes
                 OnPropertyChanged(nameof(FlowInPoint));
                 OnPropertyChanged(nameof(FlowOutPoint));
                 OnPropertyChanged(nameof(FlowNoPoint));
+                OnPropertyChanged(nameof(StubIn));
+                OnPropertyChanged(nameof(StubOut));
+                OnPropertyChanged(nameof(StubNo));
             }
         }
 
@@ -46,7 +49,7 @@ namespace NodeGraph.Nodes
         /// <summary>True when a wired field shows this node's text as written, not as an expression.</summary>
         public virtual bool GivesLiteral => false;
 
-        // wires of a node in a folded group end on the small box of the group
+        // wires of a node inside a group box end on the box
         public Point FlowInPoint => FoldBox is { } box ? new(box.X + 1, box.Y + 18.5)
             : new(Location.X + 1, Location.Y + 18.5);
         public Point FlowOutPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
@@ -74,35 +77,37 @@ namespace NodeGraph.Nodes
         public Point FlowNoPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
             : new(Location.X + 239, Location.Y + 74.5);
 
-        // ---- the group of the node: only what you see, never saved with the node ----
+        /// <summary>Length of the short wire to a node that is outside the open group.</summary>
+        public const double Stub = 130;
+        public Point StubIn => new(FlowInPoint.X - Stub, FlowInPoint.Y);
+        public Point StubOut => new(FlowOutPoint.X + Stub, FlowOutPoint.Y);
+        public Point StubNo => new(FlowNoPoint.X + Stub, FlowNoPoint.Y);
+
+        // ---- groups: only what you see, never saved with the node ----
 
         public GroupVm? Group { get; internal set; }
 
-        /// <summary>The top left of the folded group that hides this node; null when the node shows.</summary>
-        public Point? FoldBox { get; private set; }
-        public bool IsFolded => FoldBox != null;
+        /// <summary>The box that has the node inside, on the open page.</summary>
         public GroupVm? FoldedIn { get; private set; }
+        public Point? FoldBox { get; private set; }
+        /// <summary>True when the node is not inside the open group.</summary>
+        public bool IsOutside { get; private set; }
+        public bool IsOffPage => FoldedIn != null || IsOutside;
 
-        internal void SetFold(GroupVm? group, Point? box)
+        internal void SetPage(GroupVm? box, bool outside)
         {
-            if (group == FoldedIn && box == FoldBox) return;
-            FoldedIn = group;
-            FoldBox = box;
-            OnPropertyChanged(nameof(IsFolded));
-            OnPropertyChanged(nameof(FlowInPoint));
-            OnPropertyChanged(nameof(FlowOutPoint));
-            OnPropertyChanged(nameof(FlowNoPoint));
+            if (box == FoldedIn && box?.Location == FoldBox && outside == IsOutside) return;
+            FoldedIn = box;
+            FoldBox = box?.Location;
+            IsOutside = outside;
+            foreach (var name in new[] { nameof(IsOutside), nameof(IsOffPage), nameof(FlowInPoint),
+                         nameof(FlowOutPoint), nameof(FlowNoPoint), nameof(StubIn), nameof(StubOut), nameof(StubNo) })
+                OnPropertyChanged(name);
         }
 
-        /// <summary>The size on screen; the frame of a group needs it.</summary>
-        public Size ActualSize { get; private set; }
-        internal event Action? SizeReported;
-
-        public void ReportSize(Size size)
-        {
-            ActualSize = size;
-            SizeReported?.Invoke();
-        }
+        /// <summary>A change that only moves things on the screen.</summary>
+        internal static bool IsPageOnly(string? property) => property is nameof(IsOutside) or nameof(IsOffPage)
+            or nameof(StubIn) or nameof(StubOut) or nameof(StubNo);
 
         // ---- what each node type answers for itself (override only what you need) ----
 

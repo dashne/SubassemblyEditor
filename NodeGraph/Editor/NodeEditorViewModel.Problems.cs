@@ -46,9 +46,10 @@ namespace NodeGraph.Editor
         public RelayCommand<ProblemVm> GoToProblemCommand => new(problem =>
         {
             if (problem?.Node is not { } node || !Nodes.Contains(node)) return;
-            if (node.IsFolded) OpenGroups(node);   // to show it
+            ShowPage(node.Group);   // it may be inside a group
 
-            foreach (var other in Nodes) other.IsSelected = other == node;
+            ClearSelection();
+            node.IsSelected = true;
 
             var view = ViewMatrix;   // keep the zoom, only move
             view.OffsetX = ViewportSize.Width / 2 - (node.Location.X + 120) * view.M11;

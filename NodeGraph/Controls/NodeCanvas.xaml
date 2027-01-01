@@ -30,7 +30,7 @@
             <behaviors:ReportSize Size="{Binding ViewportSize, Mode=TwoWay}"/>
         </b:Interaction.Behaviors>
 
-        <Grid Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
+        <Grid x:Name="Surface" Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
             <Grid.InputBindings>
                 <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
                 <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
@@ -68,30 +68,6 @@
                 </Rectangle.Fill>
             </Rectangle>
 
-            <!-- the group frames, behind the wires and nodes -->
-            <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
-                <ItemsControl.RenderTransform>
-                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
-                </ItemsControl.RenderTransform>
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <Canvas/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemContainerStyle>
-                    <Style TargetType="ContentPresenter">
-                        <Setter Property="Canvas.Left" Value="{Binding X, Mode=OneWay}"/>
-                        <Setter Property="Canvas.Top" Value="{Binding Y, Mode=OneWay}"/>
-                    </Style>
-                </ItemsControl.ItemContainerStyle>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <controls:GroupCard ContextMenu="{StaticResource NodeContextMenu}"
-                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=controls:NodeCanvas}}"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
             <ItemsControl ItemsSource="{Binding Links}" IsHitTestVisible="False" Focusable="False">
                 <ItemsControl.RenderTransform>
                     <MatrixTransform Matrix="{Binding ViewMatrix}"/>
@@ -112,6 +88,22 @@
                             <DataTrigger Binding="{Binding IsNo}" Value="True">
                                 <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
                             </DataTrigger>
+                            <!-- a node outside the open group: a short wire with its name -->
+                            <DataTrigger Binding="{Binding From.IsOutside}" Value="True">
+                                <Setter TargetName="Flow" Property="Start" Value="{Binding To.StubIn}"/>
+                                <Setter TargetName="Flow" Property="Label" Value="{Binding From.Title}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding To.IsOutside}" Value="True">
+                                <Setter TargetName="Flow" Property="End" Value="{Binding From.StubOut}"/>
+                                <Setter TargetName="Flow" Property="Label" Value="{Binding To.Title}"/>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding To.IsOutside}" Value="True"/>
+                                    <Condition Binding="{Binding IsNo}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Flow" Property="End" Value="{Binding From.StubNo}"/>
+                            </MultiDataTrigger>
                             <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                                 <Setter TargetName="Flow" Property="StrokeThickness" Value="5"/>
                             </DataTrigger>
@@ -150,6 +142,14 @@
                             <DataTrigger Binding="{Binding IsInFold}" Value="True">
                                 <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding From.Node.IsOutside}" Value="True">
+                                <Setter TargetName="Line" Property="Start" Value="{Binding To.Stub}"/>
+                                <Setter TargetName="Line" Property="Label" Value="{Binding From.Node.Title}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding To.Node.IsOutside}" Value="True">
+                                <Setter TargetName="Line" Property="End" Value="{Binding From.Stub}"/>
+                                <Setter TargetName="Line" Property="Label" Value="{Binding To.Node.Title}"/>
+                            </DataTrigger>
                             <DataTrigger Binding="{Binding To.IsHidden}" Value="True">
                                 <Setter TargetName="Line" Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
@@ -173,6 +173,30 @@
                             </DataTrigger>
                         </DataTemplate.Triggers>
 
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- the group boxes, over the wire ends -->
+            <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                <ItemsControl.RenderTransform>
+                    <MatrixTransform Matrix="{Binding ViewMatrix}"/>
+                </ItemsControl.RenderTransform>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <Canvas/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Canvas.Left" Value="{Binding Location.X, Mode=OneWay}"/>
+                        <Setter Property="Canvas.Top" Value="{Binding Location.Y, Mode=OneWay}"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <controls:GroupCard ContextMenu="{StaticResource NodeContextMenu}"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=controls:NodeCanvas}}"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -201,7 +225,7 @@
                         <Setter Property="ContextMenu" Value="{StaticResource NodeContextMenu}"/>
                         <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=controls:NodeCanvas}}"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding IsFolded}" Value="True">
+                            <DataTrigger Binding="{Binding IsOffPage}" Value="True">
                                 <Setter Property="Visibility" Value="Hidden"/>
                             </DataTrigger>
                             <Trigger Property="IsSelected" Value="True">
@@ -230,5 +254,8 @@
                        Fill="#222DD4A7" Stroke="#2DD4A7" StrokeThickness="1"/>
             </Canvas>
         </Grid>
+
+        <!-- inside a group: its name and the way out -->
+        <controls:GroupBar HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12"/>
     </Grid>
 </UserControl>

@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace NodeGraph.Controls
 {
@@ -31,8 +32,16 @@ namespace NodeGraph.Controls
         public NodeCanvas()
         {
             InitializeComponent();
-            DataContextChanged += (_, _) => AddNodeViews();
+            DataContextChanged += (_, e) =>
+            {
+                AddNodeViews();
+                if (e.OldValue is NodeEditorViewModel old) old.PageChanged -= TakeKeyboard;
+                if (e.NewValue is NodeEditorViewModel editor) editor.PageChanged += TakeKeyboard;
+            };
         }
+
+        // what had the keyboard may be gone with the old page
+        private void TakeKeyboard() => Dispatcher.BeginInvoke(() => Surface.Focus(), DispatcherPriority.Input);
 
         // one DataTemplate for each node type that names its view
         private void AddNodeViews()

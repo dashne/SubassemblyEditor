@@ -14,9 +14,14 @@ namespace NodeGraph.Nodes
         public bool IsHighlighted { get => _isHighlighted; set => SetProperty(ref _isHighlighted, value); }
         public bool IsDimmed { get => _isDimmed; set => SetProperty(ref _isDimmed, value); }
 
-        /// <summary>Both ends are inside the same folded group.</summary>
-        public bool IsInFold => From.Node.FoldedIn is { } group && To.Node.FoldedIn == group;
+        /// <summary>Not drawn: both ends are in one box, or both are outside the open group.</summary>
+        public bool IsInFold => (From.Node.IsOutside && To.Node.IsOutside)
+                                || (From.Node.FoldedIn != null && From.Node.FoldedIn == To.Node.FoldedIn);
         public void RefreshFold() => OnPropertyChanged(nameof(IsInFold));
+
+        // the ends as they are drawn
+        public System.Windows.Point Start => From.Node.IsOutside ? To.Stub : From.Anchor;
+        public System.Windows.Point End => To.Node.IsOutside ? From.Stub : To.Anchor;
 
         private bool _isDropTarget;   // a dragged node is over this wire
         public bool IsDropTarget { get => _isDropTarget; set => SetProperty(ref _isDropTarget, value); }

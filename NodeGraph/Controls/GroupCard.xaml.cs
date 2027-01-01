@@ -16,7 +16,7 @@ namespace NodeGraph.Controls
 
         private GroupVm? Group => DataContext as GroupVm;
 
-        // the canvas does not move with the group, so measure the mouse on it
+        // the canvas does not move with the box, so measure the mouse on it
         private Point MouseOnCanvas(MouseEventArgs e)
         {
             DependencyObject? parent = this;
@@ -29,6 +29,12 @@ namespace NodeGraph.Controls
             if (Group is not { } group) return;
             Focus();   // keys now go to the editor
             e.Handled = true;
+
+            if (e.ClickCount == 2)
+            {
+                group.Open();
+                return;
+            }
 
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
             {
@@ -59,8 +65,9 @@ namespace NodeGraph.Controls
 
         protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
         {
-            // a plain click on an already selected group keeps only this group
-            if (_last != null && !_moved && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+            if (_last == null) return;   // a wire was dropped here
+            // a plain click on an already selected box keeps only this one
+            if (!_moved && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
                 Group?.Select(add: false);
             ReleaseMouseCapture();
         }
@@ -73,17 +80,10 @@ namespace NodeGraph.Controls
             _moved = false;
         }
 
-        // the right click menu works on the selected nodes
+        // the right click menu works on what is selected
         protected override void OnPreviewMouseRightButtonDown(MouseButtonEventArgs e)
         {
             if (Group is { IsSelected: false } group) group.Select(add: false);
-        }
-
-        private void OnTitleKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter) return;
-            Focus();   // leaving the box keeps the new title
-            e.Handled = true;
         }
     }
 }

@@ -12,7 +12,8 @@ namespace NodeGraph.Editor
         private sealed record FlowData(int From, int To, bool IsNo);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
         // Parent: the place of the outer group in the list, which is always before this one
-        private sealed record GroupData(string Title, bool IsFolded, List<int> Nodes, int? Parent = null);
+        private sealed record GroupData(string Title, List<int> Nodes, int? Parent = null,
+                                        double? X = null, double? Y = null);
 
         // the nodes and wires; a derived class adds its own entries to the same file
         private sealed record GraphData(int Version, List<NodeData> Nodes,
@@ -36,6 +37,8 @@ namespace NodeGraph.Editor
         /// <summary>Removes everything that a file holds.</summary>
         protected virtual void Clear()
         {
+            CurrentGroup = null;
+            _views.Clear();
             LoadGroups([]);
             Links.Clear();
             DataLinks.Clear();
@@ -65,8 +68,17 @@ namespace NodeGraph.Editor
                 .ToList();
             var groups = new List<GroupState>();
             foreach (var g in graph.Groups ?? [])
-                groups.Add(new GroupState(new GroupVm(this, g.Title), g.Nodes.Select(i => nodes[i]).ToList(),
-                                          g.IsFolded, g.Parent is { } p ? groups[p].Group : null));
+            {
+                var inside = g.Nodes.Select(i => nodes[i]).ToList();
+
+                // a box without a saved place goes where its nodes are
+                var place = g is { X: { } x, Y: { } y } ? new System.Windows.Point(x, y)
+                    : inside.Count == 0 ? default
+                    : new(inside.Min(n => n.Location.X), inside.Min(n => n.Location.Y));
+
+                groups.Add(new GroupState(new GroupVm(this, g.Title, place), inside,
+                                          g.Parent is { } p ? groups[p].Group : null));
+            }
             var loadExtra = ReadExtra(text);   // checks now, before the old graph is removed
 
             New();
@@ -101,10 +113,9 @@ namespace NodeGraph.Editor
                 Nodes.IndexOf(w.From.Node), w.From.Node.PinName(w.From),
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();
 
-            var used = Groups.Where(g => g.HasNodes).ToList();   // outer ones first
-            var groups = used.Select(g => new GroupData(
-                g.Title, g.IsFolded, g.Live.Select(n => Nodes.IndexOf(n)).ToList(),
-                g.Parent == null ? null : used.IndexOf(g.Parent))).ToList();
+            var groups = Groups.Select(g => new GroupData(   // outer ones are first
+                g.Title, g.Live.Select(n => Nodes.IndexOf(n)).ToList(),
+                g.Parent == null ? null : Groups.IndexOf(g.Parent), g.Location.X, g.Location.Y)).ToList();
 
             var file = (JsonObject)JsonSerializer.SerializeToNode(
                 new GraphData(2, nodes, flow, wires, groups.Count > 0 ? groups : null))!;

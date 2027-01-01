@@ -1,0 +1,41 @@
+﻿<UserControl x:Class="NodeGraph.Controls.GroupBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Foreground="White">
+    <!-- shown inside a group: where you are, its name, and the Exit Group button -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/NodeGraph;component/Styles/FlatControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="Show"/>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Border Background="#1A1D24" BorderBrush="#6C63A8" BorderThickness="1.5" CornerRadius="8" Padding="10,6"
+            Visibility="{Binding IsInGroup, Mode=OneWay, Converter={StaticResource Show}}" d:Visibility="Visible">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding GroupPath, Mode=OneWay}" d:Text="Main  &gt;  " Foreground="#9AA3B2"
+                       VerticalAlignment="Center"/>
+            <TextBox Text="{Binding CurrentGroup.Title}" d:Text="Group 1" MinWidth="90" FontWeight="SemiBold"
+                     VerticalAlignment="Center" KeyDown="OnTitleKeyDown" ToolTip="Rename the group"/>
+            <Button Content="Exit Group" Command="{Binding ExitGroupCommand}" Margin="14,0,0,0" Cursor="Hand" Foreground="White">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" Background="#2B2740" CornerRadius="5" Padding="12,5">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#3D3760"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

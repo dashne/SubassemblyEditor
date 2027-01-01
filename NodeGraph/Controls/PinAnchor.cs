@@ -25,7 +25,7 @@ namespace NodeGraph.Controls
         private static void Measure(FrameworkElement dot)
         {
             if (GetPin(dot) is not { } pin) return;
-            if (!pin.Node.IsExpanded || pin.Node.IsFolded) return;   // collapsed or folded: the wire stays on the header
+            if (!pin.Node.IsExpanded || pin.Node.IsOffPage) return;   // collapsed or not shown: keep the old place
 
             pin.IsHidden = !dot.IsVisible;
             if (pin.IsHidden) return;

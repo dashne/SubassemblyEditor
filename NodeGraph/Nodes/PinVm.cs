@@ -32,7 +32,10 @@ namespace NodeGraph.Nodes
             {
                 // FlowInPoint changes when the node moves, and when its group folds
                 if (e.PropertyName is nameof(NodeVm.FlowInPoint) or nameof(NodeVm.IsExpanded))
+                {
                     OnPropertyChanged(nameof(Anchor));
+                    OnPropertyChanged(nameof(Stub));
+                }
             };
         }
 
@@ -60,7 +63,12 @@ namespace NodeGraph.Nodes
         public Point Offset
         {
             get => _offset;
-            set { SetProperty(ref _offset, value); OnPropertyChanged(nameof(Anchor)); }
+            set
+            {
+                SetProperty(ref _offset, value);
+                OnPropertyChanged(nameof(Anchor));
+                OnPropertyChanged(nameof(Stub));
+            }
         }
 
         public Point Anchor => Node.FoldBox is { } box
@@ -68,6 +76,9 @@ namespace NodeGraph.Nodes
             : Node.IsExpanded
             ? new(Node.Location.X + Offset.X, Node.Location.Y + Offset.Y)
             : new(Node.Location.X + (IsOutput ? 239 : 1), Node.Location.Y + 18.5);
+
+        /// <summary>The far end of the short wire to a node outside the open group.</summary>
+        public Point Stub => new(Anchor.X + (IsOutput ? NodeVm.Stub : -NodeVm.Stub), Anchor.Y);
 
         private bool _isLiteral;
         public bool IsLiteral { get => _isLiteral; set => SetProperty(ref _isLiteral, value); }

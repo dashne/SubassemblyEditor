@@ -112,9 +112,11 @@ namespace NodeGraph.Editor
         // run an undo or redo step without recording it again
         private void Replay(Action step)
         {
+            var page = PageOf(CurrentGroup);
             _replaying = true;
             try { step(); }
             finally { _replaying = false; }
+            KeepPage(page);
         }
 
         // empty the undo list and start from the values of now

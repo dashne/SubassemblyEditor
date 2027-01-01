@@ -21,6 +21,7 @@ namespace NodeGraph.Behaviors
 
         private Point? _start;
         private HashSet<NodeContainer> _kept = [];
+        private List<GroupVm> _keptGroups = [];
         private NodeEditorViewModel? Vm => AssociatedObject.DataContext as NodeEditorViewModel;
 
         protected override void OnAttached()
@@ -48,6 +49,7 @@ namespace NodeGraph.Behaviors
             _kept = Keyboard.Modifiers.HasFlag(ModifierKeys.Control)
                 ? Host.Containers.Where(c => c.IsSelected).ToHashSet()
                 : [];
+            _keptGroups = Keyboard.Modifiers.HasFlag(ModifierKeys.Control) ? Vm.KeptGroups() : [];
             Update(_start.Value);
             Vm.IsBoxSelecting = true;
             AssociatedObject.CaptureMouse();
@@ -69,13 +71,10 @@ namespace NodeGraph.Behaviors
 
             foreach (var c in Host.Containers)
                 c.SetCurrentValue(NodeContainer.IsSelectedProperty,
-                    _kept.Contains(c) || area.IntersectsWith(ShownArea(c)));
+                    _kept.Contains(c) || c.DataContext is NodeVm { IsOffPage: false }
+                        && area.IntersectsWith(new Rect(c.Location, c.RenderSize)));
+            Vm.SelectGroups(area, _keptGroups);
         }
-
-        // a node inside a folded group is where the small box is
-        private static Rect ShownArea(NodeContainer c) =>
-            c.DataContext is NodeVm { FoldedIn: { } group } ? group.Area
-            : new Rect(c.Location, c.RenderSize);
 
         private void OnUp(object sender, MouseButtonEventArgs e) => AssociatedObject.ReleaseMouseCapture();
 
