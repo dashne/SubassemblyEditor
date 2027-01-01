@@ -9,7 +9,9 @@ namespace NodeGraph.Editor
     public abstract partial class NodeEditorViewModel
     {
         private sealed record NodeData(string Type, Dictionary<string, JsonElement> Values);
-        private sealed record FlowData(int From, int To, bool IsNo);
+        // Output is written only from the third output on, so other files stay as they were
+        private sealed record FlowData(int From, int To, bool IsNo,
+            [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int Output = 0);
         private sealed record WireData(int From, string FromPin, int To, string ToPin);
         // Parent: the place of the outer group in the list, which is always before this one
         private sealed record GroupData(string Title, List<int> Nodes, int? Parent = null,
@@ -62,7 +64,7 @@ namespace NodeGraph.Editor
             // build everything FIRST: if the file is bad, your graph stays as it is
             var nodes = graph.Nodes.Select(CreateNode).ToList();
             var flow = (graph.Flow ?? [])
-                .Select(f => new LinkVm(nodes[f.From], nodes[f.To], f.IsNo)).ToList();
+                .Select(f => new LinkVm(nodes[f.From], nodes[f.To], f.Output > 0 ? f.Output : f.IsNo ? 1 : 0)).ToList();
             var wires = (graph.Wires ?? [])
                 .Select(w => (new DataLinkVm(nodes[w.From].Pin(w.FromPin), nodes[w.To].Pin(w.ToPin)), int.MaxValue))
                 .ToList();
@@ -108,7 +110,7 @@ namespace NodeGraph.Editor
 
             // a wire stores the NUMBER of each node in the list
             var flow = Links.Select(l => new FlowData(
-                Nodes.IndexOf(l.From), Nodes.IndexOf(l.To), l.IsNo)).ToList();
+                Nodes.IndexOf(l.From), Nodes.IndexOf(l.To), l.IsNo, l.Output > 1 ? l.Output : 0)).ToList();
             var wires = DataLinks.Select(w => new WireData(
                 Nodes.IndexOf(w.From.Node), w.From.Node.PinName(w.From),
                 Nodes.IndexOf(w.To.Node), w.To.Node.PinName(w.To))).ToList();

@@ -79,31 +79,19 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <controls:Wire x:Name="Flow" Start="{Binding From.FlowOutPoint}" End="{Binding To.FlowInPoint}"
+                        <controls:Wire x:Name="Flow" Start="{Binding Start}" End="{Binding End}"
                            Stroke="White" StrokeThickness="3"/>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsInFold}" Value="True">
                                 <Setter TargetName="Flow" Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
-                            <DataTrigger Binding="{Binding IsNo}" Value="True">
-                                <Setter TargetName="Flow" Property="Start" Value="{Binding From.FlowNoPoint}"/>
-                            </DataTrigger>
                             <!-- a node outside the open group: a short wire with its name -->
                             <DataTrigger Binding="{Binding From.IsOutside}" Value="True">
-                                <Setter TargetName="Flow" Property="Start" Value="{Binding To.StubIn}"/>
                                 <Setter TargetName="Flow" Property="Label" Value="{Binding From.Title}"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding To.IsOutside}" Value="True">
-                                <Setter TargetName="Flow" Property="End" Value="{Binding From.StubOut}"/>
                                 <Setter TargetName="Flow" Property="Label" Value="{Binding To.Title}"/>
                             </DataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding To.IsOutside}" Value="True"/>
-                                    <Condition Binding="{Binding IsNo}" Value="True"/>
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="Flow" Property="End" Value="{Binding From.StubNo}"/>
-                            </MultiDataTrigger>
                             <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                                 <Setter TargetName="Flow" Property="StrokeThickness" Value="5"/>
                             </DataTrigger>

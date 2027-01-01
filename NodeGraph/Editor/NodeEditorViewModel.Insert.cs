@@ -156,7 +156,7 @@ namespace NodeGraph.Editor
             var data = DataLinks.ToList();
 
             Links.Remove(wire);
-            Links.Add(new LinkVm(wire.From, node, wire.IsNo));
+            Links.Add(new LinkVm(wire.From, node, wire.Output));
             Links.Add(new LinkVm(node, wire.To));   // a Decision continues from True
             RefreshFlowPins();
 

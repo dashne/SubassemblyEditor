@@ -35,6 +35,14 @@ namespace NodeGraph.Behaviors
             AssociatedObject.PreviewMouseRightButtonUp -= OnRightUp;
         }
 
+        // the node of a flow circle, and which of its outputs it is
+        private static (NodeVm Node, int Output)? FlowEnd(FrameworkElement circle) => circle.DataContext switch
+        {
+            FlowOutputVm row => (row.Node, row.Index),
+            NodeVm node => (node, 0),
+            _ => null
+        };
+
         // screen position -> canvas position (removes pan and zoom)
         private Point ToCanvas(MouseEventArgs e)
         {
@@ -56,9 +64,10 @@ namespace NodeGraph.Behaviors
                 return;
             }
 
-            if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut" or "FlowNo", DataContext: NodeVm node } circle) return;
+            if (Vm is null || e.OriginalSource is not FrameworkElement { Tag: "FlowOut" } circle
+                || FlowEnd(circle) is not var (node, output)) return;
             Vm.PendingEnd = ToCanvas(e);
-            Vm.PendingIsNo = (string)circle.Tag == "FlowNo";
+            Vm.PendingOutput = output;
             Vm.PendingFrom = node;
             AssociatedObject.CaptureMouse();
             e.Handled = true;   // don't drag the node
@@ -75,8 +84,8 @@ namespace NodeGraph.Behaviors
         {
             var pin = source is DependencyObject d ? PinAnchor.GetPin(d) : null;
 
-            if (source is FrameworkElement { Tag: "FlowIn" or "FlowOut" or "FlowNo", DataContext: NodeVm node } circle)
-                Vm!.Highlight(pin, node, (string)circle.Tag);
+            if (source is FrameworkElement { Tag: "FlowIn" or "FlowOut" } circle && FlowEnd(circle) is var (node, output))
+                Vm!.Highlight(pin, node, (string)circle.Tag, output);
             else
                 Vm!.Highlight(pin);
         }
@@ -95,8 +104,8 @@ namespace NodeGraph.Behaviors
             }
 
             if (Vm.PendingFrom is not { } from) return;
-            var isNo = Vm.PendingIsNo;
-            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) ChangeWires(() => Vm.Connect(from, to, isNo));
+            var port = Vm.PendingOutput;
+            if (hit is FrameworkElement { Tag: "FlowIn", DataContext: NodeVm to }) ChangeWires(() => Vm.Connect(from, to, port));
             AssociatedObject.ReleaseMouseCapture();
         }
 
@@ -126,10 +135,11 @@ namespace NodeGraph.Behaviors
             }
 
             // flow circle
-            if (e.OriginalSource is FrameworkElement { DataContext: NodeVm node, Tag: "FlowIn" or "FlowOut" or "FlowNo" } circle)
+            if (e.OriginalSource is FrameworkElement { Tag: "FlowIn" or "FlowOut" } circle
+                && FlowEnd(circle) is var (node, output))
             {
                 var tag = (string)circle.Tag;
-                ChangeWires(() => Vm.Disconnect(node, tag != "FlowIn", tag == "FlowNo"));
+                ChangeWires(() => Vm.Disconnect(node, tag != "FlowIn", output));
                 _wireClick = true;
                 e.Handled = true;
                 return;

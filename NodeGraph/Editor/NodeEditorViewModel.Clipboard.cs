@@ -119,7 +119,7 @@ namespace NodeGraph.Editor
             var map = nodes.ToDictionary(n => n, n => n.Clone());
 
             var flow = links.Where(l => map.ContainsKey(l.From) && map.ContainsKey(l.To))
-                .Select(l => new LinkVm(map[l.From], map[l.To], l.IsNo)).ToList();
+                .Select(l => new LinkVm(map[l.From], map[l.To], l.Output)).ToList();
 
             var data = wires.Where(w => map.ContainsKey(w.From.Node) && map.ContainsKey(w.To.Node))
                 .Select(w => new DataLinkVm(map[w.From.Node].SamePin(w.From), map[w.To.Node].SamePin(w.To)))

@@ -28,10 +28,7 @@ namespace NodeGraph.Nodes
                 SetProperty(ref _location, value);
                 OnPropertyChanged(nameof(FlowInPoint));
                 OnPropertyChanged(nameof(FlowOutPoint));
-                OnPropertyChanged(nameof(FlowNoPoint));
                 OnPropertyChanged(nameof(StubIn));
-                OnPropertyChanged(nameof(StubOut));
-                OnPropertyChanged(nameof(StubNo));
             }
         }
 
@@ -52,8 +49,11 @@ namespace NodeGraph.Nodes
         // wires of a node inside a group box end on the box
         public Point FlowInPoint => FoldBox is { } box ? new(box.X + 1, box.Y + 18.5)
             : new(Location.X + 1, Location.Y + 18.5);
-        public Point FlowOutPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
-            : new(Location.X + 239, Location.Y + (HasNoOutput ? 48.5 : 18.5));
+        public Point FlowOutPoint => OutPoint(0);
+
+        /// <summary>Where the wire of this output starts. Named outputs are rows below the title.</summary>
+        public Point OutPoint(int output) => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
+            : new(Location.X + 239, Location.Y + (HasOutputRows ? 48.5 + 26 * output : 18.5));
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
@@ -64,24 +64,29 @@ namespace NodeGraph.Nodes
         public bool IsFlowInConnected { get => _isFlowInConnected; set => SetProperty(ref _isFlowInConnected, value); }
         public bool IsFlowOutConnected { get => _isFlowOutConnected; set => SetProperty(ref _isFlowOutConnected, value); }
 
-        public virtual bool HasNoOutput => false;   // only a Decision has a "No" output
+        public virtual bool HasNoOutput => false;   // true for a node with a "No" output
 
         /// <summary>The names of the two outputs of a node that has them.</summary>
         public virtual string YesLabel => "True";
         public virtual string NoLabel => "False";
 
-        private bool _isFlowNoConnected;
-        public bool IsFlowNoConnected { get => _isFlowNoConnected; set => SetProperty(ref _isFlowNoConnected, value); }
+        // ---- flow outputs: a node with more than two overrides these three ----
 
+        public virtual int OutputCount => HasNoOutput ? 2 : 1;
+        public virtual string OutputName(int output) => output == 0 ? YesLabel : NoLabel;
+        public virtual string OutputColor(int output) => output == 0 ? "#6EE787" : "#FF7B7B";
 
-        public Point FlowNoPoint => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
-            : new(Location.X + 239, Location.Y + 74.5);
+        public bool HasOutputRows => HasNoOutput || OutputCount > 1;
+
+        private IReadOnlyList<FlowOutputVm>? _outputs;
+        /// <summary>The output rows of the card; empty for a node with one plain output.</summary>
+        public IReadOnlyList<FlowOutputVm> Outputs => _outputs ??= !HasOutputRows ? []
+            : Enumerable.Range(0, OutputCount).Select(i => new FlowOutputVm(this, i)).ToList();
 
         /// <summary>Length of the short wire to a node that is outside the open group.</summary>
         public const double Stub = 130;
         public Point StubIn => new(FlowInPoint.X - Stub, FlowInPoint.Y);
-        public Point StubOut => new(FlowOutPoint.X + Stub, FlowOutPoint.Y);
-        public Point StubNo => new(FlowNoPoint.X + Stub, FlowNoPoint.Y);
+        public Point StubAfter(int output) => new(OutPoint(output).X + Stub, OutPoint(output).Y);
 
         // ---- groups: only what you see, never saved with the node ----
 
@@ -101,13 +106,13 @@ namespace NodeGraph.Nodes
             FoldBox = box?.Location;
             IsOutside = outside;
             foreach (var name in new[] { nameof(IsOutside), nameof(IsOffPage), nameof(FlowInPoint),
-                         nameof(FlowOutPoint), nameof(FlowNoPoint), nameof(StubIn), nameof(StubOut), nameof(StubNo) })
+                         nameof(FlowOutPoint), nameof(StubIn) })
                 OnPropertyChanged(name);
         }
 
         /// <summary>A change that only moves things on the screen.</summary>
         internal static bool IsPageOnly(string? property) => property is nameof(IsOutside) or nameof(IsOffPage)
-            or nameof(StubIn) or nameof(StubOut) or nameof(StubNo);
+            or nameof(StubIn);
 
         // ---- what each node type answers for itself (override only what you need) ----
 
@@ -126,7 +131,7 @@ namespace NodeGraph.Nodes
 
         // false for what only belongs to the screen
         protected virtual bool IsSaved(string property) => property is not ("IsSelected" or "IsFlowInConnected"
-            or "IsFlowOutConnected" or "IsFlowNoConnected" or "DebugState" or "DebugText");
+            or "IsFlowOutConnected" or "DebugState" or "DebugText");
 
         // a new node of the same type with the same values
         public NodeVm Clone()

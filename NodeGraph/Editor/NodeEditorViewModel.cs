@@ -30,7 +30,7 @@ namespace NodeGraph.Editor
 
 
         // flow wire being dragged
-        public bool PendingIsNo { get; set; }   // set it BEFORE PendingFrom
+        public int PendingOutput { get; set; }   // set it BEFORE PendingFrom
 
         public NodeVm? PendingFrom
         {
@@ -44,7 +44,7 @@ namespace NodeGraph.Editor
         }
         public bool IsWiring => PendingFrom != null;
         public Point PendingStart => PendingFrom is not { } node ? default
-            : PendingIsNo ? node.FlowNoPoint : node.FlowOutPoint;
+            : node.OutPoint(PendingOutput);
 
         // data wire being dragged
         public PinVm? PendingPin
@@ -303,21 +303,21 @@ namespace NodeGraph.Editor
             foreach (var wire in DataLinks)
                 wire.IsValid = IsInOrder(wire.From.Node, wire.To.Node);
         }
-        public void Connect(NodeVm from, NodeVm to, bool isNo = false)
+        public void Connect(NodeVm from, NodeVm to, int output = 0)
         {
             // refuse loops: 'to' must not already lead back to 'from'
             if (from == to || Reaches(to, from, skip: null)) return;
 
             // each output has one wire: replace the old one
-            foreach (var old in Links.Where(l => l.From == from && l.IsNo == isNo).ToList()) Links.Remove(old);
-            Links.Add(new LinkVm(from, to, isNo));
+            foreach (var old in Links.Where(l => l.From == from && l.Output == output).ToList()) Links.Remove(old);
+            Links.Add(new LinkVm(from, to, output));
 
             RefreshFlowPins();
         }
 
-        public void Disconnect(NodeVm node, bool isOutput, bool isNo = false)
+        public void Disconnect(NodeVm node, bool isOutput, int output = 0)
         {
-            var wires = Links.Where(l => isOutput ? l.From == node && l.IsNo == isNo : l.To == node).ToList();
+            var wires = Links.Where(l => isOutput ? l.From == node && l.Output == output : l.To == node).ToList();
             foreach (var wire in wires) Links.Remove(wire);
             RefreshFlowPins();
         }
@@ -326,8 +326,9 @@ namespace NodeGraph.Editor
         {
             foreach (var node in Nodes)
             {
-                node.IsFlowOutConnected = Links.Any(l => l.From == node && !l.IsNo);
-                node.IsFlowNoConnected = Links.Any(l => l.From == node && l.IsNo);
+                node.IsFlowOutConnected = Links.Any(l => l.From == node && l.Output == 0);
+                foreach (var row in node.Outputs)
+                    row.IsConnected = Links.Any(l => l.From == node && l.Output == row.Index);
                 node.IsFlowInConnected = Links.Any(l => l.To == node);
             }
             ValidateData();
@@ -437,10 +438,10 @@ namespace NodeGraph.Editor
             .FirstOrDefault();
 
         // light up the wires of the pin under the mouse, fade the others
-        public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null)
+        public void Highlight(PinVm? pin, NodeVm? node = null, string? flowTag = null, int output = 0)
         {
             bool Flow(LinkVm l) => flowTag == "FlowIn" ? l.To == node
-                : flowTag != null && l.From == node && l.IsNo == (flowTag == "FlowNo");
+                : flowTag != null && l.From == node && l.Output == output;
             bool Data(DataLinkVm l) => l.From == pin || l.To == pin;
 
             bool any = Links.Any(Flow) || DataLinks.Any(Data);

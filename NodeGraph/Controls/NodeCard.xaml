@@ -50,22 +50,26 @@
                         </ToggleButton>
                     </Grid>
 
-                    <!-- second flow output: only for a Decision -->
-                    <!-- the two outputs of a Decision -->
-                    <StackPanel x:Name="Outputs" Visibility="Collapsed">
-                        <Grid Height="26">
-                            <TextBlock Text="{Binding YesLabel, Mode=OneWay}" Foreground="#6EE787" Margin="0,0,14,0"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            <Ellipse x:Name="FlowTrue" Tag="FlowOut" Width="15" Height="15" Stroke="White" StrokeThickness="2"
-                                     Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                        <Grid Height="26">
-                            <TextBlock Text="{Binding NoLabel, Mode=OneWay}" Foreground="#FF7B7B" Margin="0,0,14,0"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                            <Ellipse x:Name="FlowFalse" Tag="FlowNo" Width="15" Height="15" Stroke="White" StrokeThickness="2"
-                                     Fill="#1A1D24" Margin="0,0,-8,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                    </StackPanel>
+                    <!-- named flow outputs, one row each: True and False of a Decision -->
+                    <ItemsControl x:Name="Outputs" ItemsSource="{Binding Outputs, Mode=OneWay}"
+                                  Visibility="Collapsed" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="26">
+                                    <TextBlock Text="{Binding Name, Mode=OneWay}" Foreground="{Binding Color, Mode=OneWay}"
+                                               Margin="0,0,14,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="Dot" Tag="FlowOut" Width="15" Height="15" Stroke="White"
+                                             StrokeThickness="2" Fill="#1A1D24" Margin="0,0,-8,0"
+                                             HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                        <Setter TargetName="Dot" Property="Fill" Value="White"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
                     <!-- shown only when collapsed -->
                     <TextBlock x:Name="Summary" Text="{Binding Summary}" Visibility="Collapsed"
@@ -83,7 +87,6 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsFlowOutConnected}" Value="True">
                     <Setter TargetName="FlowOut" Property="Fill" Value="White"/>
-                    <Setter TargetName="FlowTrue" Property="Fill" Value="White"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsExpanded}" Value="False">
                     <Setter TargetName="Body" Property="Visibility" Value="Collapsed"/>
@@ -122,12 +125,9 @@
                     <Setter TargetName="FlowIn" Property="Visibility" Value="Collapsed"/>
                     <Setter TargetName="FlowOut" Property="Visibility" Value="Collapsed"/>
                 </DataTrigger>
-                <DataTrigger Binding="{Binding HasNoOutput}" Value="True">
+                <DataTrigger Binding="{Binding HasOutputRows}" Value="True">
                     <Setter TargetName="Outputs" Property="Visibility" Value="Visible"/>
                     <Setter TargetName="FlowOut" Property="Visibility" Value="Collapsed"/>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding IsFlowNoConnected}" Value="True">
-                    <Setter TargetName="FlowFalse" Property="Fill" Value="White"/>
                 </DataTrigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
