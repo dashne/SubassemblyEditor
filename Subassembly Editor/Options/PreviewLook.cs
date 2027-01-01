@@ -4,6 +4,7 @@
     /// It never changes: a new setting makes a new copy, so the preview knows it must redraw.</summary>
     public sealed record PreviewLook
     {
+        public bool ShowGrid { get; init; } = true;          // the axes stay when it is off
         public double MinorSpacing { get; init; } = 1;        // drawing units
         public double MajorSpacing { get; init; } = 5;
 

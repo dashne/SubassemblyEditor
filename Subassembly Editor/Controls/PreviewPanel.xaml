@@ -18,6 +18,10 @@
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="Box" Property="Background" Value="#323946"/>
                 </Trigger>
+                <!-- only a toggle button can be checked; last, so it wins over the mouse -->
+                <Trigger Property="ToggleButton.IsChecked" Value="True">
+                    <Setter TargetName="Box" Property="Background" Value="#2F6F5E"/>
+                </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
 
@@ -25,10 +29,16 @@
         <Geometry x:Key="FrameAllIcon">M1,5 L1,1 L5,1 M11,1 L15,1 L15,5 M15,11 L15,15 L11,15 M5,15 L1,15 L1,11 M9.5,8 A1.5,1.5 0 1 1 6.5,8 A1.5,1.5 0 1 1 9.5,8 Z</Geometry>
         <Geometry x:Key="SettingsIcon">M13.24,6.69 L15.33,6.97 L15.33,9.03 L13.24,9.31 L12.63,10.78 L13.91,12.45 L12.45,13.91 L10.78,12.63 L9.31,13.24 L9.03,15.33 L6.97,15.33 L6.69,13.24 L5.22,12.63 L3.55,13.91 L2.09,12.45 L3.37,10.78 L2.76,9.31 L0.67,9.03 L0.67,6.97 L2.76,6.69 L3.37,5.22 L2.09,3.55 L3.55,2.09 L5.22,3.37 L6.69,2.76 L6.97,0.67 L9.03,0.67 L9.31,2.76 L10.78,3.37 L12.45,2.09 L13.91,3.55 L12.63,5.22 Z M10.4,8 A2.4,2.4 0 1 1 5.6,8 A2.4,2.4 0 1 1 10.4,8 Z</Geometry>
 
+        <Geometry x:Key="LayoutModeIcon">M1,2 L15,2 L15,14 L1,14 Z M1,6 L15,6 M6,6 L6,14</Geometry>
+
+        <Geometry x:Key="GridIcon">M1,1 L15,1 L15,15 L1,15 Z M1,5.67 L15,5.67 M1,10.33 L15,10.33 M5.67,1 L5.67,15 M10.33,1 L10.33,15</Geometry>
+
         <!-- a line icon that takes the button's text colour -->
         <Style x:Key="Icon" TargetType="Path">
-            <Setter Property="Width" Value="16"/>
-            <Setter Property="Height" Value="16"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <!-- the 16 x 16 drawing, made bigger -->
             <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}"/>
             <Setter Property="StrokeThickness" Value="1.5"/>
             <Setter Property="StrokeLineJoin" Value="Round"/>
@@ -94,6 +104,15 @@
                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding IsLayoutMode}"
+                          ToolTip="Layout mode: targets are hidden and ignored">
+                <Path Data="{StaticResource LayoutModeIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowGrid}" ToolTip="Show grid">
+                <Path Data="{StaticResource GridIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
             <Button Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White"
                     ToolTip="Frame all (or double-click the preview)"
                     Command="{x:Static c:PreviewCanvas.FitCommand}"

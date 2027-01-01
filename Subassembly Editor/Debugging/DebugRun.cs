@@ -19,7 +19,7 @@ namespace Subassembly_Editor.Debugging
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
                                      List<Parameter> parameters, BaselineValues baseline,
-                                     IReadOnlyList<TargetParameter> targets)
+                                     IReadOnlyList<TargetParameter> targets, bool layoutMode = false)
         {
             var run = new DebugRun { Baseline = baseline };
 
@@ -30,7 +30,7 @@ namespace Subassembly_Editor.Debugging
             var core = graph.Nodes;
 
             // 2. run it
-            var (result, error) = Execute(graph, baseline);
+            var (result, error) = Execute(graph, baseline, layoutMode);
             run.Error = error;
             if (result == null) return run;
             run.Result = result;
@@ -83,14 +83,15 @@ namespace Subassembly_Editor.Debugging
         private static (Result? Result, string Error) _lastOutput;
 
         // the same input gives the same output, so Core runs (and can throw) only after a real change
-        private static (Result? Result, string Error) Execute(Graph graph, BaselineValues baseline)
+        private static (Result? Result, string Error) Execute(Graph graph, BaselineValues baseline, bool layoutMode)
         {
-            string input = GraphJson.Save(graph) + baseline;   // the whole input as one text
+            string input = GraphJson.Save(graph) + baseline + layoutMode;   // the whole input as one text
             if (input == _lastInput) return _lastOutput;
 
             try
             {
-                _lastOutput = (Executor.Run(graph, targets: TargetValues(graph, baseline), baseline: baseline), "");
+                _lastOutput = (Executor.Run(graph, targets: TargetValues(graph, baseline),
+                    isLayoutMode: layoutMode, baseline: baseline), "");
             }
             catch (GraphException ex)
             {

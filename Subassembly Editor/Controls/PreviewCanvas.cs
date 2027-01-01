@@ -414,12 +414,12 @@ namespace Subassembly_Editor.Controls
             var max = ToWorld(new Point(ActualWidth, 0));
 
             // lines closer than 6 pixels only make noise
-            if (look.MinorSpacing * _scale >= 6)
+            if (look.ShowGrid && look.MinorSpacing * _scale >= 6)
                 DrawLines(dc, look.MinorSpacing, new Pen(Paint(look.MinorColor), 1), min, max);
 
             double major = look.MajorSpacing;
             while (major * _scale < 20) major *= 5;
-            DrawLines(dc, major, new Pen(Paint(look.MajorColor), 1), min, max);
+            if (look.ShowGrid) DrawLines(dc, major, new Pen(Paint(look.MajorColor), 1), min, max);
 
             var zero = ToScreen(0, 0);
             dc.DrawLine(new Pen(Paint(look.XAxisColor), 1.2), new Point(0, zero.Y), new Point(ActualWidth, zero.Y));

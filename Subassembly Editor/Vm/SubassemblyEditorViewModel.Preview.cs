@@ -16,6 +16,20 @@ namespace Subassembly_Editor.Vm
         public PreviewScene Scene { get => _scene; private set => SetProperty(ref _scene, value); }
         public string PreviewError { get => _previewError; private set => SetProperty(ref _previewError, value); }
 
+        private bool _isLayoutMode;
+
+        /// <summary>The preview and the debugger run as Composer's Layout mode: no targets. Not saved, not exported.</summary>
+        public bool IsLayoutMode
+        {
+            get => _isLayoutMode;
+            set
+            {
+                if (value == _isLayoutMode) return;
+                SetProperty(ref _isLayoutMode, value);
+                GraphChanged();   // run and draw again
+            }
+        }
+
         // these change only the screen, not the result
         private static readonly HashSet<string> ScreenOnly =
         [
@@ -45,7 +59,7 @@ namespace Subassembly_Editor.Vm
         {
             var baseline = Baseline();
             List<PreviewSurface> list = [.. TargetParameters.Models
-                .Where(t => t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
+                .Where(t => !IsLayoutMode && t.IsEnabled && t.Type == SEdit.Core.TargetParameterType.Surface)
                 .Select(t => new PreviewSurface(t.DisplayName is { Length: > 0 } shown ? shown : t.Name, baseline.YOf(t.Value))
                 {
                     Target = t.Name,
@@ -151,7 +165,7 @@ namespace Subassembly_Editor.Vm
             if (offset != 0) guides.Add(new("Baseline", -offset, true, "#7C8CFF"));
 
             foreach (var t in TargetParameters.Models
-             .Where(t => t.IsEnabled && t.Type != TargetParameterType.Surface))
+             .Where(t => !IsLayoutMode && t.IsEnabled && t.Type != TargetParameterType.Surface))
             {
                 string label = FormattableString.Invariant($"{t.Name} ({t.Value:0.###})");
                 guides.Add((t.Type == TargetParameterType.Offset

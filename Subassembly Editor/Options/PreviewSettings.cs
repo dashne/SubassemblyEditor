@@ -12,6 +12,7 @@ namespace Subassembly_Editor.Options
         private PreviewLook _look = new();
         public PreviewLook Look => _look;
 
+        public bool ShowGrid { get => _look.ShowGrid; set => Set(_look with { ShowGrid = value }); }
         public double MinorSpacing { get => _look.MinorSpacing; set => Set(_look with { MinorSpacing = value }); }
         public double MajorSpacing { get => _look.MajorSpacing; set => Set(_look with { MajorSpacing = value }); }
         public double LinkWidth { get => _look.LinkWidth; set => Set(_look with { LinkWidth = value }); }
