@@ -11,8 +11,22 @@
     <ContextMenu.Template>
         <ControlTemplate TargetType="ContextMenu">
             <Border Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1" CornerRadius="8" Padding="4">
-                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                <StackPanel>
+                    <Grid Margin="4,4,4,6">
+                        <TextBox x:Name="Search" Text="{Binding MenuSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="#252A34" Foreground="White" CaretBrush="White" BorderBrush="#3A4252"
+                                 Padding="6,4" MinWidth="190"/>
+                        <TextBlock x:Name="Hint" Text="Search nodes..." Foreground="#7C8494" Margin="10,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                    </Grid>
+                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                </StackPanel>
             </Border>
+            <ControlTemplate.Triggers>
+                <Trigger SourceName="Search" Property="Text" Value="">
+                    <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
         </ControlTemplate>
     </ContextMenu.Template>
 

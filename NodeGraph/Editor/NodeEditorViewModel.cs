@@ -98,8 +98,22 @@ namespace NodeGraph.Editor
         /// <summary>The same list, for the node views.</summary>
         public IReadOnlyList<NodeKind> MenuKinds => Kinds;
 
-        /// <summary>The add-node menu: Paste, then the node types by category.</summary>
-        public IReadOnlyList<MenuEntry> MenuEntries =>
+        private string _menuSearch = "";
+
+        /// <summary>The text of the search box on the add-node menu.</summary>
+        public string MenuSearch
+        {
+            get => _menuSearch;
+            set
+            {
+                if (value == _menuSearch) return;
+                SetProperty(ref _menuSearch, value);
+                OnPropertyChanged(nameof(MenuEntries));
+            }
+        }
+
+        /// <summary>The add-node menu: Paste and the node types by category, or what the search finds.</summary>
+        public IReadOnlyList<MenuEntry> MenuEntries => MenuSearch.Trim().Length > 0 ? Found() :
         [
             .. IsInGroup
                 ? [new MenuEntry("Exit Group", "M7,3 L2,8 L7,13 M2,8 L14,8", "#9AA3B2", ExitGroupCommand, LineAfter: true)]
@@ -108,6 +122,21 @@ namespace NodeGraph.Editor
                 PasteAtMenuCommand, IsEnabled: CanPaste, LineAfter: true),
             .. MenuEntry.Of(Kinds, AddNodeCommand)
         ];
+
+        // every typed word must be in the name or the category; names that start with the text come first
+        private IReadOnlyList<MenuEntry> Found()
+        {
+            string text = MenuSearch.Trim();
+            var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            List<MenuEntry> found =
+            [..
+                Kinds.Where(k => words.All(w => $"{k.Name} {k.Category}".Contains(w, StringComparison.OrdinalIgnoreCase)))
+                    .OrderBy(k => k.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0
+                        : k.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2)
+                    .Select(k => new MenuEntry(k.Name, k.Icon, k.Color, AddNodeCommand, k.Name))
+            ];
+            return found.Count > 0 ? found : [new MenuEntry("No node found", IsEnabled: false)];
+        }
 
         // where the right-click happened (canvas position)
         public Point MenuPoint { get; set; }
