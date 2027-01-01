@@ -390,7 +390,7 @@ public static class GraphValidator
                     break;
                 case SetNode s:
                     if (s.Variable.Length == 0) issues.Add(new Issue(node.Id, "Variable", "name required"));
-                    Expr(graph, issues, node, "Value", s.Value);
+                    if (s.VariableType != "String") Expr(graph, issues, node, "Value", s.Value);   // text is not a calculation
                     break;
                 case BranchNode b:
                     if (b.DataInputs?.ContainsKey("Condition") != true) Expr(graph, issues, node, "Condition", b.Condition);

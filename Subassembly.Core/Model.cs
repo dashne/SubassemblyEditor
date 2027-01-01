@@ -511,6 +511,10 @@ public sealed record SetNode : Node
 {
     public required string Variable { get; init; }
     public required string Value { get; init; }
+    /// <summary>A real Composer variable of this type ("Double", "String" ...). null: only a named calculation.</summary>
+    public string? VariableType { get; init; }
+    /// <summary>True: creates the variable (Define Variable). False: gives it a new value.</summary>
+    public bool Define { get; init; }
 }
 
 /// <summary>Runs Then or Else, then continues with Next.</summary>

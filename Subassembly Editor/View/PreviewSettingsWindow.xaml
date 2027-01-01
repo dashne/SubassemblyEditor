@@ -127,6 +127,27 @@
                     <TextBlock Text="Point size" Style="{StaticResource Name}"/>
                     <TextBox Text="{Binding PointSize}" behaviors:CommitOnEnter.IsOn="True"/>
                 </DockPanel>
+                <TextBlock Text="Auxiliary points and links" Style="{StaticResource Title}"/>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link colour" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding AuxLinkColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="AuxLinkColor"/>
+                    <TextBox Text="{Binding AuxLinkColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Link width" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding AuxLinkWidth}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Point colour" Style="{StaticResource Name}"/>
+                    <Button Style="{StaticResource Swatch}" Background="{Binding AuxPointColor}"
+                            Command="{Binding PickColorCommand}" CommandParameter="AuxPointColor"/>
+                    <TextBox Text="{Binding AuxPointColor}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="Point size" Style="{StaticResource Name}"/>
+                    <TextBox Text="{Binding AuxPointSize}" behaviors:CommitOnEnter.IsOn="True"/>
+                </DockPanel>
                 <TextBlock Text="Shape colours" Style="{StaticResource Title}"/>
                 <ItemsControl ItemsSource="{Binding HatchColors}" Focusable="False"
                               d:ItemsSource="{x:Static o:PreviewSettings.SampleColors}">

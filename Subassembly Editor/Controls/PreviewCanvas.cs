@@ -315,33 +315,45 @@ namespace Subassembly_Editor.Controls
             var grey = Paint("#5C6473");
             foreach (var link in scene.Links)
             {
+                var linkColor = Paint(link.IsAuxiliary ? look.AuxLinkColor : look.LinkColor);
+                double width = link.IsAuxiliary ? look.AuxLinkWidth : look.LinkWidth;
                 var pen = link.IsBuilt
-                    ? new Pen(Paint(look.LinkColor), look.LinkWidth)
+                    ? new Pen(linkColor, width)
                     : new Pen(grey, 1.5) { DashStyle = DashStyles.Dash };
-                if (link.IsAuxiliary && link.IsBuilt) pen.DashStyle = DashStyles.Dash;
+                // longer gaps than DashStyles.Dash (the numbers are times the line width)
+                if (link.IsAuxiliary && link.IsBuilt) pen.DashStyle = new DashStyle([4, 4], 0);
                 var a = ToScreen(link.Start.X, link.Start.Y);
                 var b = ToScreen(link.End.X, link.End.Y);
-                if (link.IsChosen) pen = new Pen(Paint("#FFD24A"), look.LinkWidth + 2);
+                if (link.IsChosen) pen = new Pen(Paint("#FFD24A"), width + 2);
                 dc.DrawLine(pen, a, b);
 
-                // the name goes above the line, the code below it
+                // the name goes above the line, the code below it, both turned like the line
+                var middle = new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+                double angle = Math.Atan2(b.Y - a.Y, b.X - a.X) * 180 / Math.PI;
+                if (angle > 90) angle -= 180;          // never upside down
+                else if (angle <= -90) angle += 180;
+
+                dc.PushTransform(new RotateTransform(angle, middle.X, middle.Y));
                 if (link.Label.Length > 0 && (a - b).Length > 20)
-                    Write(dc, link.Label, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 - look.NameSize - 6),
-                          link.IsBuilt ? Paint(look.LinkColor) : grey, look.NameSize);
+                    Write(dc, link.Label, new Point(middle.X, middle.Y - look.NameSize * 1.35 - 3),
+                          link.IsBuilt ? linkColor : grey, look.NameSize);
 
                 if (link.Code.Length > 0 && (a - b).Length > 50)
-                    Write(dc, link.Code, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + 4),
-                          Paint(look.CodeColor), look.CodeSize);
+                    Write(dc, link.Code, new Point(middle.X, middle.Y + 3), Paint(look.CodeColor), look.CodeSize);
+                dc.Pop();
             }
 
             foreach (var point in scene.Points)
             {
                 var at = ToScreen(point.X, point.Y);
-                var color = point.IsNew ? Paint("#FFD24A") : point.IsBuilt ? Paint(look.PointColor) : grey;
-                dc.DrawEllipse(back, new Pen(color, 2), at, look.PointSize, look.PointSize);
+                var color = point.IsNew ? Paint("#FFD24A")
+                          : point.IsBuilt ? Paint(point.IsAuxiliary ? look.AuxPointColor : look.PointColor)
+                          : grey;
+                double size = point.IsAuxiliary ? look.AuxPointSize : look.PointSize;
+                dc.DrawEllipse(color, new Pen(color, 2), at, size, size);
 
                 if (point.Name != "Origin")   // everybody knows where 0,0 is
-                    Write(dc, point.Name, new Point(at.X, at.Y - look.PointSize - look.NameSize - 6),
+                    Write(dc, point.Name, new Point(at.X, at.Y - size - look.NameSize - 6),
                           color, look.NameSize);
             }
         }

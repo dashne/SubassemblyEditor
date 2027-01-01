@@ -35,6 +35,8 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 //      at a time, and open each copy in SAC.
 //
 // NOT CONFIRMED: Offset codes open in SAC, but no SAC file with codes was compared.
+// Variables (InternalVariableDefine, SetVariableValue): Double, Integer, String, Yes\No and Side
+// were compared with a SAC file; the superelevation and pivot types were not.
 // CreateLoop (Loop Geometry) keeps nothing inside: SAC saves only its attributes.\n// A loop without a Surface Target was not compared with a SAC file.
 // ===============================================================================
 /// <summary>
@@ -78,7 +80,7 @@ public static partial class PktWriter
         ("TowardsCrown", 40), ("Unsupported", 31), ("Yes", 10)
     };
 
-    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch }
+    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Variable }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
 
@@ -319,7 +321,7 @@ public static partial class PktWriter
         {
             target ??= fallback;
             var skipped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            while (target != null && byId.TryGetValue(target, out Node? skippedNode) && skippedNode is SetNode)
+            while (target != null && byId.TryGetValue(target, out Node? skippedNode) && skippedNode is SetNode { VariableType: null })   // real variables are written
             {
                 if (!skipped.Add(target))
                 {
@@ -975,6 +977,11 @@ public static partial class PktWriter
                             points.Add(GraphEditor.PointOutputId(p));
                             break;
 
+                        case SetNode { VariableType: not null } variable:
+                            acts.Add(new Act(Kind.Variable, variable, variable.Variable,
+                                new[] { VariableValue(graph, variable, issues) }, null));
+                            break;
+
                         case SetNode set when hasConnectedData:
                             string setExpression = ExpandSetVariables(set.Value, setValuesByVariable);
                             try { Expression.Compile(setExpression); }
@@ -1526,6 +1533,57 @@ public static partial class PktWriter
     private static string Num(double value) => value.ToString("R", CultureInfo.InvariantCulture);
 
     /// <summary>A plain number stays as it is; anything else becomes a Visual Basic expression in [ ].</summary>
+    // As SAC saves them: Double, Integer, String, "Yes\No" and "Side".
+    // SAC has no Grade or Slope variable (they are Double); Yes\No is an enum with yes and no.
+    private static string VariableXamlType(string type) => type switch
+    {
+        "Double" => "x:Double",
+        "Integer" => "x:Int32",
+        "String" => "x:String",
+        _ => "asw:EnumType"
+    };
+
+    // the value in [brackets], as SAC writes it
+    private static string VariableValue(Graph graph, SetNode node, List<string> issues)
+    {
+        string name = node.Variable, text = node.Value.Trim();
+        var defines = graph.Nodes.OfType<SetNode>()
+            .Count(s => s.Define && string.Equals(s.Variable, name, StringComparison.OrdinalIgnoreCase));
+        if (defines == 0) issues.Add($"'{node.Id}' variable '{name}' is not defined");
+        if (node.Define && defines > 1) issues.Add($"'{node.Id}' variable '{name}' is defined twice");
+        if (graph.Parameters.Any(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+            issues.Add($"'{node.Id}' variable '{name}' has the name of a parameter");
+
+        bool IsName() => graph.Nodes.OfType<SetNode>().Any(s => s.VariableType != null && string.Equals(s.Variable, text, StringComparison.OrdinalIgnoreCase))
+            || graph.Parameters.Any(p => string.Equals(p.Name, text, StringComparison.OrdinalIgnoreCase));
+        string Body() => ArgBody(graph, text, issues, node.Id, "Value");
+
+        switch (node.VariableType)
+        {
+            case "String":
+                return IsName() ? $"[{text}]" : $"[\"{text.Replace("\"", "\"\"")}\"]";
+            case "Yes\\No":
+                if (text is "1" or "0") return text == "1" ? "[yes]" : "[no]";
+                bool yesNo = graph.Nodes.OfType<SetNode>().Any(s => s.VariableType == "Yes\\No"
+                    && string.Equals(s.Variable, text, StringComparison.OrdinalIgnoreCase));
+                return yesNo ? $"[{text}]" : $"[If(({Body()}) <> 0, Yes, No)]";
+            case "Double" or "Integer":
+                return $"[{Body()}]";
+            default:   // a choice is stored as its number: write its name
+                var choices = VariableKind(node.VariableType)?.CreateChoices();
+                var choice = choices?.FirstOrDefault(c => c.Value.ToString(CultureInfo.InvariantCulture) == text);
+                return $"[{choice?.Name ?? text}]";
+        }
+    }
+
+    // the parameter type that behaves like a variable of this type
+    private static ParamType? VariableKind(string? type) => type switch
+    {
+        "Yes\\No" => ParamType.Boolean,
+        "Side" => ParamType.Enum,
+        _ => Enum.TryParse(type, out ParamType kind) ? kind : null
+    };
+
     private static string Arg(Graph graph, string text, List<string> issues, string nodeId, string field, bool slopeContext = false)
     {
         text = text.Trim();
@@ -1595,6 +1653,16 @@ public static partial class PktWriter
                         continue;
                     }
                     var p = graph.Parameters.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+                    // a variable of the user's is written like a parameter of the same type
+                    var declared = graph.Nodes.OfType<SetNode>().FirstOrDefault(s =>
+                        s.VariableType != null && s.Define && string.Equals(s.Variable, name, StringComparison.OrdinalIgnoreCase));
+                    if (p == null && declared?.VariableType == "Yes\\No")
+                    {
+                        sb.Append($"If({declared.Variable} = Yes, 1, 0)");
+                        continue;
+                    }
+                    if (p == null && declared != null && VariableKind(declared.VariableType) is { } declaredType)
+                        p = new Parameter(declared.Variable, 0) { Type = declaredType };
                     if (p == null || p.Direction != ParamDirection.In || p.Type == ParamType.String)
                         throw new FormatException($"'{name}' (only In numeric parameters can be used in expressions)");
                     sb.Append(p.Type switch
@@ -1870,6 +1938,11 @@ public static partial class PktWriter
         foreach (var (name, key) in constants.OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => (c.Key, c.Value)))
             variables.Append($"      <Variable x:TypeArguments=\"asw:EnumType\" Default=\"[new EnumType({key}, &quot;{name}&quot;)]\" Modifiers=\"ReadOnly\" Name=\"{name}\" />").Append(Nl);
 
+        // the user's variables, declared once each
+        foreach (var act in plan.Acts)
+            if (act.Node is SetNode { VariableType: { } type, Define: true } defined)
+                variables.Append($"      <Variable x:TypeArguments=\"{VariableXamlType(type)}\" Name=\"{defined.Variable}\" />").Append(Nl);
+
         int extra = Math.Max(0, plan.Acts.Count - 2) * 110;
         //var sb = new StringBuilder(Template("xaml_header.template")
         string header = Template("xaml_header.template");
@@ -1883,7 +1956,8 @@ public static partial class PktWriter
             .Replace("{{H2}}", (636 + extra).ToString(CultureInfo.InvariantCulture)));
 
         var acts = plan.Acts;
-        bool IsText(string name) => plan.Parameters.Any(p => p.Type == ParamType.String && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        bool IsText(string name) => plan.Parameters.Any(p => p.Type == ParamType.String && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
+            || acts.Any(a => a.Node is SetNode { VariableType: "String" } s && string.Equals(s.Variable, name, StringComparison.OrdinalIgnoreCase));
 
         // one String parameter is a reference; a list holding one is joined: ["Top" & "," & code1]
         string Code(string text)
@@ -2512,6 +2586,41 @@ public static partial class PktWriter
                     if (shape.Code.Length > 0) List((e, t) => Line(e, t), "CreateShape.ShapeCodes", shape.Code);
                     Expanded();
                     Line(2, "</asa1:CreateShape>");
+                    break;
+
+                // Define Variable and Set Variable Value, as SAC saves them (no Geometry, no Side)
+                case Kind.Variable:
+                    var v = (SetNode)act.Node;
+                    string vType = VariableXamlType(v.VariableType!);
+                    string variableName = SecurityElement.Escape(v.Variable);
+                    string value = SecurityElement.Escape(act.Args[0]);
+                    if (v.Define)
+                    {
+                        Line(2, $"<asa1:InternalVariableDefine ActivityId=\"{i + 1}\" DisplayName=\"{variableName} &lt;{v.VariableType}&gt;\" {Tail} OldVariableName=\"\" {common} VariableName=\"{variableName}\" VariableType=\"{v.VariableType}\">");
+                        Line(4, "<asa1:InternalVariableDefine.DefaultValue>");
+                        Line(6, $"<InArgument x:TypeArguments=\"{vType}\">{value}</InArgument>");
+                        Line(4, "</asa1:InternalVariableDefine.DefaultValue>");
+                        Line(4, "<asa1:InternalVariableDefine.Variable>");
+                        Line(6, $"<OutArgument x:TypeArguments=\"{vType}\">[{variableName}]</OutArgument>");
+                        Line(4, "</asa1:InternalVariableDefine.Variable>");
+                        Expanded();
+                        Line(2, "</asa1:InternalVariableDefine>");
+                    }
+                    else
+                    {
+                        // SAC gives a whole number its own type, also for a Double variable
+                        string argument = vType == "x:Double" && int.TryParse(act.Args[0].Trim('[', ']'), out _) ? "x:Int32" : vType;
+                        string shown = SecurityElement.Escape(act.Args[0].Trim('[', ']'));
+                        Line(2, $"<asa1:SetVariableValue ActivityId=\"{i + 1}\" DisplayName=\"{variableName} = {shown}\" {Tail} {common}>");
+                        Line(4, "<asa1:SetVariableValue.VariableName>");
+                        Line(6, $"<OutArgument x:TypeArguments=\"{vType}\">[{variableName}]</OutArgument>");
+                        Line(4, "</asa1:SetVariableValue.VariableName>");
+                        Line(4, "<asa1:SetVariableValue.VariableValue>");
+                        Line(6, $"<InArgument x:TypeArguments=\"{argument}\">{value}</InArgument>");
+                        Line(4, "</asa1:SetVariableValue.VariableValue>");
+                        Expanded();
+                        Line(2, "</asa1:SetVariableValue>");
+                    }
                     break;
 
                 case Kind.Output:

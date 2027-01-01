@@ -88,7 +88,10 @@ namespace Subassembly_Editor.Vm
             };
             bool left = Side.Value == SEdit.Core.SASide.Left;
             foreach (var p in result.Points.Concat(result.AuxiliaryPoints))
-                points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest);
+                points[p.Name] = new(p.Name, left ? -p.X : p.X, p.Y, !debugging || built.Contains(p.Name), p.Name == newest)
+                {
+                    IsAuxiliary = result.AuxiliaryPoints.Any(aux => aux.Name == p.Name)
+                };
             var links = new List<PreviewLink>();
             var bends = new List<PreviewPoint>();   // where a link follows a surface; not drawn as points
 

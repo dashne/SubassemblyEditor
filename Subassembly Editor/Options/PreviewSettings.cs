@@ -16,6 +16,10 @@ namespace Subassembly_Editor.Options
         public double MajorSpacing { get => _look.MajorSpacing; set => Set(_look with { MajorSpacing = value }); }
         public double LinkWidth { get => _look.LinkWidth; set => Set(_look with { LinkWidth = value }); }
         public double PointSize { get => _look.PointSize; set => Set(_look with { PointSize = value }); }
+        public double AuxLinkWidth { get => _look.AuxLinkWidth; set => Set(_look with { AuxLinkWidth = value }); }
+        public double AuxPointSize { get => _look.AuxPointSize; set => Set(_look with { AuxPointSize = value }); }
+        public string AuxLinkColor { get => _look.AuxLinkColor; set => Set(_look with { AuxLinkColor = value }); }
+        public string AuxPointColor { get => _look.AuxPointColor; set => Set(_look with { AuxPointColor = value }); }
         public double NameSize { get => _look.NameSize; set => Set(_look with { NameSize = value }); }
         public double CodeSize { get => _look.CodeSize; set => Set(_look with { CodeSize = value }); }
 
@@ -123,6 +127,10 @@ namespace Subassembly_Editor.Options
                 MajorSpacing = Number(look.MajorSpacing, old.MajorSpacing),
                 LinkWidth = Number(look.LinkWidth, old.LinkWidth),
                 PointSize = Number(look.PointSize, old.PointSize),
+                AuxLinkWidth = Number(look.AuxLinkWidth, old.AuxLinkWidth),
+                AuxPointSize = Number(look.AuxPointSize, old.AuxPointSize),
+                AuxLinkColor = Colour(look.AuxLinkColor, old.AuxLinkColor),
+                AuxPointColor = Colour(look.AuxPointColor, old.AuxPointColor),
                 NameSize = Number(look.NameSize, old.NameSize),
                 CodeSize = Number(look.CodeSize, old.CodeSize),
                 BackgroundColor = Colour(look.BackgroundColor, old.BackgroundColor),

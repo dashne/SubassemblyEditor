@@ -8,6 +8,9 @@ namespace Subassembly_Editor.Nodes.Vm
     [AttributeUsage(AttributeTargets.Property)]
     public sealed class TargetNameAttribute : Attribute;
 
+    /// <summary>A variable that a node creates.</summary>
+    public sealed record VariableInfo(string Name, string Type);
+
     /// <summary>A node that knows about points, links and Core. The editor itself only knows NodeVm.</summary>
     public class SubassemblyNodeVm : NodeVm
     {
@@ -20,6 +23,12 @@ namespace Subassembly_Editor.Nodes.Vm
         public virtual IReadOnlyList<string> LinkNames => LinkName.Length > 0 ? [LinkName] : [];
         public virtual bool MakesLink => false;         // true when the link really exists
         public virtual bool HasStraightLinks => true;   // only straight links can be offset
+
+        /// <summary>The variable this node creates (null: none).</summary>
+        public virtual VariableInfo? Defines => null;
+
+        /// <summary>The editor tells the node which variables exist before it, on every path.</summary>
+        public virtual void ShowVariables(IReadOnlyList<VariableInfo> variables) { }
 
         /// <summary>The editor tells the node which points and links exist before it.</summary>
         public virtual void ShowEarlier(IReadOnlyList<string> points, IReadOnlyList<string> links) { }

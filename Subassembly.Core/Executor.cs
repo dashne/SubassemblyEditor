@@ -356,6 +356,10 @@ public sealed class Executor
                 AddLinkNode(l, scope, isAuxiliary: false);
                 break;
 
+            case SetNode { VariableType: "String" } s:
+                _strings[s.Variable] = Text(s.Value);
+                break;
+
             case SetNode s:
                 double setValue = Eval(s.Value, scope);
                 scope.Variables[s.Variable] = setValue;

@@ -86,6 +86,13 @@ namespace Subassembly_Editor.Vm
                 RefreshLists();   // a link appeared or disappeared
             }
             if (property == nameof(SubassemblyNodeVm.PointNames)) RefreshLists();   // a point got a new name
+            if (property == nameof(SubassemblyNodeVm.Defines)) RefreshLists();      // a variable changed
+
+            // a new variable type drops the wires that no longer fit
+            if (node is VariableNodeVm variable && property == nameof(VariableNodeVm.TypeName))
+                foreach (var wire in DataLinks.Where(l => (l.From == variable.Output || l.To == variable.ValuePin)
+                                                          && !l.To.Accepts(l.From.Type)).ToList())
+                    RemoveData(wire);
 
             // a new output type drops the wires that no longer fit
             if (node is PropertyNodeVm changed && property == nameof(PropertyNodeVm.Property))
@@ -162,8 +169,10 @@ namespace Subassembly_Editor.Vm
 
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
             var makers = nodes.Where(n => n.PointNames.Count > 0 || n.HasAnyLink).ToList();
+            var definers = nodes.Where(n => n.Defines != null).ToList();
             foreach (var node in nodes.Where(n => n.HasFlow))
             {
+                node.ShowVariables([.. definers.Where(d => IsBefore(d, node)).Select(d => d.Defines!)]);
                 var earlier = makers.Where(m => IsBefore(m, node)).ToList();
                 node.ShowEarlier(
                     [.. earlier.SelectMany(m => m.PointNames)],

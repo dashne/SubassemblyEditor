@@ -60,6 +60,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 Icon: "M5,2.5 Q1,8 5,13.5 M11,2.5 Q15,8 11,13.5 M6.5,6.5 L9.5,9.5 M9.5,6.5 L6.5,9.5"),
             new("Math", "#F2C94C", () => new MathNodeVm(), typeof(MathNodeView),
                 Icon: "M1.5,5 L7.5,5 M4.5,2 L4.5,8 M9,10.5 L14.5,10.5 M9,13.5 L14.5,13.5"),
+            new("Variable", "#E57373", () => new VariableNodeVm(), typeof(VariableNodeView), "Variable V",
+                Icon: "M3,3 L13,13 M13,3 L3,13"),
             new("Decision", "#F78C6C", () => new DecisionNodeVm(), typeof(DecisionNodeView), "Decision D",
                 Icon: "M2,8 L7,8 L13,3 M7,8 L13,13 M9.5,3 L13,3 L13,6.3 M9.5,13 L13,13 L13,9.7"),
         ];

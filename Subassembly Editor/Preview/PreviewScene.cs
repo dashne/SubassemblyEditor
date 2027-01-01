@@ -1,6 +1,9 @@
 ﻿namespace Subassembly_Editor.Preview
 {
-    public sealed record PreviewPoint(string Name, double X, double Y, bool IsBuilt = true, bool IsNew = false);
+    public sealed record PreviewPoint(string Name, double X, double Y, bool IsBuilt = true, bool IsNew = false)
+    {
+        public bool IsAuxiliary { get; init; }  // has its own look
+    }
 
     public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true)
     {

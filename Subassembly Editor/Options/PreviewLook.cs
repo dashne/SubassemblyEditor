@@ -4,6 +4,14 @@
     /// It never changes: a new setting makes a new copy, so the preview knows it must redraw.</summary>
     public sealed record PreviewLook
     {
+        public bool ShowGrid { get; init; } = true;
+        public bool ShowLinkLabels { get; init; } = true;
+        public bool ShowLinkCodes { get; init; } = true;
+        public bool ShowPointLabels { get; init; } = true;
+        public bool ShowPointCodes { get; init; } = true;
+        public bool ShowShapeLabels { get; init; } = true;
+        public bool ShowShapeCodes { get; init; } = true;
+
         public double MinorSpacing { get; init; } = 1;        // drawing units
         public double MajorSpacing { get; init; } = 5;
 
@@ -23,6 +31,12 @@
 
         public string PointColor { get; init; } = "#FFFFFF";
         public double PointSize { get; init; } = 4.5;         // radius in pixels
+
+        // auxiliary points (AP) and links (AL) have their own look
+        public string AuxLinkColor { get; init; } = "#2DD4A7";
+        public double AuxLinkWidth { get; init; } = 2;
+        public string AuxPointColor { get; init; } = "#FFFFFF";
+        public double AuxPointSize { get; init; } = 4.5;
 
         public double NameSize { get; init; } = 12;           // point names
         public double CodeSize { get; init; } = 11;           // link codes
