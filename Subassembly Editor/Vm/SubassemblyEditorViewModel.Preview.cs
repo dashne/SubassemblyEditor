@@ -112,12 +112,17 @@ namespace Subassembly_Editor.Vm
                     links.Add(new(a, b, middle ? link.Code : "", a.IsBuilt && b.IsBuilt)
                     {
                         Name = id,
+                        Label = middle ? id : "",
                         IsChosen = _picking?.Uses(id) == true
                     });
 
-            foreach (var link in result.AuxiliaryLinks)   // no code, drawn dashed
-                foreach (var (a, b, _) in Pieces(link))
-                    links.Add(new(a, b, "", a.IsBuilt && b.IsBuilt) { IsAuxiliary = true });
+            foreach (var (link, i) in result.AuxiliaryLinks.Select((link, i) => (link, i)))   // no code, drawn dashed
+                foreach (var (a, b, middle) in Pieces(link))
+                    links.Add(new(a, b, "", a.IsBuilt && b.IsBuilt)
+                    {
+                        IsAuxiliary = true,
+                        Label = middle && i < result.AuxiliaryLinkIds.Count ? result.AuxiliaryLinkIds[i] : ""
+                    });
 
             PreviewSettings.ShowUsedCodes(result.Shapes.Select(shape => shape.Code));
 

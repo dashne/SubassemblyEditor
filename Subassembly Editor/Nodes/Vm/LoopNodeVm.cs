@@ -107,16 +107,18 @@ namespace Subassembly_Editor.Nodes.Vm
         public override string ReservedName => First > 0 ? $"Point P{First}" : "";
         public override int ReservedNumbers => PointCount;
 
-        private IReadOnlyList<string> AllLinks => [.. Enumerable.Range(First, Typed ?? 1).Select(n => $"L{n}")];
+        private IReadOnlyList<string> AllLinks => [.. Enumerable.Range(First, PointCount - 1).Select(n => $"L{n}")];
         public override string LinkName => Chosen.Length > 0 && First > 0 ? $"L{First}" : "";
-        // with a surface target only the first link is sure to exist
-        public override IReadOnlyList<string> LinkNames =>
-            LinkName.Length == 0 ? [] : [.. AllLinks.Take(SurfaceTarget == None ? AllLinks.Count : 1)];
+        // with a surface target the loop can stop early: the last ones are then not made
+        public override IReadOnlyList<string> LinkNames => LinkName.Length == 0 ? [] : AllLinks;
         public override bool MakesLink => LinkName.Length > 0;
 
         public string EndPointName => First > 0 ? $"P{First + PointCount - 1}" : $"{Id}.EndPoint";
         public override string PointName => EndPointName;
-        public override IReadOnlyList<string> PointNames => [EndPointName];
+        // later nodes can start from any point the loop makes; the last one is EndPointName
+        public override IReadOnlyList<string> PointNames => First > 0 && Chosen.Length > 0
+            ? [.. Enumerable.Range(First, PointCount).Select(n => $"P{n}")]
+            : [EndPointName];
         public override string OutputText => Id;
         // the point wire gives the end point; the links wire gives the loop itself
         public override string TextFor(PinVm pin) => pin == LastPointPin ? EndPointName : Id;
@@ -206,7 +208,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 .Distinct();
 
         public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
-            $"{result.LoopOutputLinkIds.GetValueOrDefault(Id)?.Count ?? 0} repeats";
+            $"{result.LoopOutputLinkIds.GetValueOrDefault(Id)?.Count ?? 0} links";
 
         public override IEnumerable<(string Name, string Text)> DebugPoints(string stepText, Core.Result result, Core.BaselineValues baseline) =>
             Made(result).Select(name => (Name: name, Point: result.Points.LastOrDefault(p => p.Name == name)))

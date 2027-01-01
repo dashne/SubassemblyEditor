@@ -710,7 +710,7 @@ public static partial class PktWriter
                 double.TryParse(node.LoopRepetition, NumberStyles.Float, CultureInfo.InvariantCulture, out double repetitions) &&
                 double.IsFinite(repetitions) && repetitions is >= 1 and <= 100 && repetitions == Math.Truncate(repetitions))
             {
-                while (outputLinkIds.Count < (int)repetitions)
+                while (outputLinkIds.Count < Math.Max((int)repetitions, node.OutputLinkNames.Count))   // every chosen link, each repeat
                 {
                     string generatedId = outputLinkIds.Count < node.OutputLinkNames.Count ? node.OutputLinkNames[outputLinkIds.Count]
                         : GraphEditor.NewId(graph, "L", links.Keys.Concat(links.Values).Concat(outputLinkIds));
@@ -721,11 +721,14 @@ public static partial class PktWriter
             }
             else
                 loopOutputLinkIds[node.Id] = Array.Empty<string>();
+            // later nodes may pick one of these by name, also when a surface can end the loop early
+            foreach (string made in node.OutputLinkNames) links[made] = made;
             links[node.Id] = linkName;
             links[linkName] = linkName;
             points.Add(node.StartPointName);
             points.Add(node.EndPointName);
             points.Add(LoopEndPoint(node));
+            foreach (string inner in node.InnerPointNames) points.Add(inner);
             acts.Add(new Act(Kind.LoopGeometry, node with { Links = string.Join(",", exportedLinks), SurfaceTarget = surface },
                 linkName, [repetition], null));
         }

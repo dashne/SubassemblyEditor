@@ -106,7 +106,7 @@ namespace Subassembly_Editor.Vm
         }
 
         // ---- a loop takes a block of numbers from the same row as the points ----
-        private readonly Dictionary<LoopNodeVm, (string Point, IReadOnlyList<string> Links)> _loopNames = [];
+        private readonly Dictionary<LoopNodeVm, (IReadOnlyList<string> Points, IReadOnlyList<string> Links)> _loopNames = [];
 
         protected override void Prepare(NodeVm node)
         {
@@ -125,24 +125,25 @@ namespace Subassembly_Editor.Vm
             loop.First = int.Parse(NextTitle(prefix, more)[prefix.Length..]);
             _numbering = false;
             _system--;
-            _loopNames[loop] = (loop.EndPointName, loop.LinkNames);
+            _loopNames[loop] = (loop.PointNames, loop.LinkNames);
         }
 
         // more links or repeats: keep the numbers free, and give the other nodes the new names
         private void LoopChanged(LoopNodeVm loop)
         {
             if (loop.First == 0 || !Nodes.Contains(loop)) return;
-            var (oldPoint, oldLinks) = _loopNames.GetValueOrDefault(loop, (loop.EndPointName, loop.LinkNames));
+            var (oldPoints, oldLinks) = _loopNames.GetValueOrDefault(loop, (loop.PointNames, loop.LinkNames));
 
             if (!_replaying && IsTaken("Point P", loop.First, loop.ReservedNumbers, loop)) GiveNumbers(loop);
             if (!loop.CanRename)   // the user is still typing
             {
-                _loopNames[loop] = (oldPoint, oldLinks);
+                _loopNames[loop] = (oldPoints, oldLinks);
                 return;
             }
-            _loopNames[loop] = (loop.EndPointName, loop.LinkNames);
+            _loopNames[loop] = (loop.PointNames, loop.LinkNames);
 
-            var points = new Dictionary<string, string> { [oldPoint] = loop.EndPointName };
+            var points = oldPoints.Zip(loop.PointNames).ToDictionary(x => x.First, x => x.Second);
+            if (oldPoints.Count > 0) points[oldPoints[^1]] = loop.EndPointName;   // the last point stays the last
             var links = oldLinks.Zip(loop.LinkNames).ToDictionary(x => x.First, x => x.Second);
 
             _system++;
@@ -157,7 +158,7 @@ namespace Subassembly_Editor.Vm
             // here all nodes of an opened file are in place, so the number is really free
             foreach (var loop in Nodes.OfType<LoopNodeVm>().ToList())
                 if (loop.First == 0) { if (!_numbering) GiveNumbers(loop); }
-                else _loopNames.TryAdd(loop, (loop.EndPointName, loop.LinkNames));   // from an opened file
+                else _loopNames.TryAdd(loop, (loop.PointNames, loop.LinkNames));   // from an opened file
 
             var nodes = Nodes.OfType<SubassemblyNodeVm>().ToList();
             var makers = nodes.Where(n => n.PointNames.Count > 0 || n.HasAnyLink).ToList();

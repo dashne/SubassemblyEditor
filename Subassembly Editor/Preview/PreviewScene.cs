@@ -5,6 +5,7 @@
     public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true)
     {
         public string Name { get; init; } = "";
+        public string Label { get; init; } = "";  // the name to write, on one piece of the link only
         public bool IsChosen { get; init; }     // part of the shape that is picking
         public bool IsAuxiliary { get; init; }  // drawn dashed
     }
@@ -62,7 +63,7 @@
             var origin = new PreviewPoint("Origin", 0, 0);
             var p1 = new PreviewPoint("P1", 3.6, -0.072, IsNew: true);
             var p2 = new PreviewPoint("P2", 5.6, -0.172, IsBuilt: false);
-            return new([origin, p1, p2], [new(origin, p1, "Top"), new(p1, p2, "Top", IsBuilt: false)])
+            return new([origin, p1, p2], [new(origin, p1, "Top") { Label = "L1" }, new(p1, p2, "Top", IsBuilt: false) { Label = "L2" }])
             {
                 Guides = [new("Target (4.5)", 4.5, true, "#E0B040")],
                 Shapes = [new("Pave", [[origin, p1, p2]])]

@@ -191,7 +191,8 @@ public static class GraphEditor
                     ? Math.Max(1, SplitIds(offsetSource.Links).Distinct(IdComparer).Count() +
                         DataInputEdges(offsetSource).Count(sourceEdge => IsMultiLinkInput(offsetSource, sourceEdge.Input)))
                     : source is LoopGeometryNode && edge.OutputPort == LoopGeometryNode.LinksOutputPin
-                        ? Math.Max(1, int.TryParse(((LoopGeometryNode)source).LoopRepetition, out int repetitions) ? repetitions : 1)
+                        ? Math.Max(1, ((LoopGeometryNode)source).OutputLinkNames.Count > 0 ? ((LoopGeometryNode)source).OutputLinkNames.Count
+                            : int.TryParse(((LoopGeometryNode)source).LoopRepetition, out int repetitions) ? repetitions : 1)
                         : 1;
             }
             var outputs = new List<string> { offset.LinkId ?? offset.Id };
@@ -1604,6 +1605,7 @@ public static class GraphEditor
             PointNode point => Same(point.Id),
             SurfaceLinkNode link => Same(link.StartPointName) || Same(link.EndPointName),
             AuxiliarySurfaceLinkNode link => Same(link.StartPointName) || Same(link.EndPointName),
+            LoopGeometryNode loop => Same(loop.StartPointName) || Same(loop.EndPointName) || loop.InnerPointNames.Any(Same),
             _ => false
         });
     }
@@ -1661,7 +1663,8 @@ public static class GraphEditor
             .Concat(previous.OfType<FilletArcNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
             .Concat(previous.OfType<OffsetGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }
                 .Concat(link.InnerPointNames)))
-            .Concat(previous.OfType<LoopGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }))
+            .Concat(previous.OfType<LoopGeometryNode>().SelectMany(link => new[] { link.StartPointName, link.EndPointName }
+                .Concat(link.InnerPointNames)))
             .Where(name => !string.IsNullOrWhiteSpace(name) && !IdComparer.Equals(name, nodeId));
         if (includeOrigin) options = options.Prepend("Origin");
         return options.Distinct(IdComparer).ToList();

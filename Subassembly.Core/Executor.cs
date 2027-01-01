@@ -668,13 +668,26 @@ public sealed class Executor
             if (!_targets.TryGetValue(node.SurfaceTarget, out target))
                 throw new GraphException(node.Id, $"surface target '{node.SurfaceTarget}' is not enabled or available");
         }
+        // which part of the polyline belongs to which chosen link: every one is repeated as its own link
+        var owners = linkIds.SelectMany(id => GetLinkSegments(id, node.Id).Select(segment => (id, segment))).ToList();
+        string Owner(int i) => owners.First(o =>
+            string.Equals(o.segment.Start, source[i].Name, StringComparison.OrdinalIgnoreCase) && string.Equals(o.segment.End, source[i + 1].Name, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(o.segment.End, source[i].Name, StringComparison.OrdinalIgnoreCase) && string.Equals(o.segment.Start, source[i + 1].Name, StringComparison.OrdinalIgnoreCase)).id;
+        var pieces = new List<(string Id, int Start, int End)>();
+        for (int i = 0; i + 1 < source.Count; i++)
+        {
+            string id = Owner(i);
+            if (pieces.Count > 0 && pieces[^1].Id == id) pieces[^1] = (id, pieces[^1].Start, i + 1);
+            else pieces.Add((id, i, i + 1));
+        }
+
         var repeated = new List<Point>();
-        var iterationRanges = new List<(int Start, int End)>();
+        var linkRanges = new List<(int Start, int End, string Source)>();
         bool reachedTarget = false;
         for (int iteration = 1; iteration <= repetitions && !reachedTarget && Hypotenuse(dx, dy) > 1e-10; iteration++)
         {
             int iterationStartCount = repeated.Count;
-            int rangeStart = repeated.Count == 0 ? 0 : repeated.Count - 1;
+            var places = new List<int>();   // where each source point landed in "repeated"
             foreach (Point sourcePoint in source)
             {
                 var translated = new Point("loop-internal", sourcePoint.X + dx * iteration, sourcePoint.Y + dy * iteration, null);
@@ -696,9 +709,11 @@ public sealed class Executor
                 if (reachedTarget) break;
                 if (repeated.Count == 0 || Hypotenuse(repeated[^1].X - translated.X, repeated[^1].Y - translated.Y) > 1e-10)
                     repeated.Add(translated);
+                places.Add(repeated.Count - 1);
             }
-            if (!reachedTarget && repeated.Count - 1 > rangeStart)
-                iterationRanges.Add((rangeStart, repeated.Count - 1));
+            if (reachedTarget) continue;
+            foreach (var (id, start, end) in pieces)
+                if (places[end] > places[start]) linkRanges.Add((places[start], places[end], id));
         }
         if (repeated.Count < 2)
         {
@@ -717,11 +732,10 @@ public sealed class Executor
                 : i <= node.InnerPointNames.Count ? node.InnerPointNames[i - 1] : NewGeneratedPointId();
             outputPoints.Add(AddGeneratedPoint(name, repeated[i].X, repeated[i].Y, null, scope));
         }
-        string code = string.Join(",", linkIds.Select(id => _linksById.GetValueOrDefault(id)?.Code)
-            .Where(value => !string.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase));
-        var outputLinkIds = new List<string>(iterationRanges.Count);
-        foreach (var (start, end) in iterationRanges)
+        var outputLinkIds = new List<string>(linkRanges.Count);
+        foreach (var (start, end, sourceId) in linkRanges)
         {
+            string code = _linksById.GetValueOrDefault(sourceId)?.Code ?? "";
             string requestedLinkId = node.LinkId ?? node.Id;
             bool named = outputLinkIds.Count < node.OutputLinkNames.Count;
             if (named) requestedLinkId = node.OutputLinkNames[outputLinkIds.Count];

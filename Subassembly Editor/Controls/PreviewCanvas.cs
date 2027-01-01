@@ -324,6 +324,11 @@ namespace Subassembly_Editor.Controls
                 if (link.IsChosen) pen = new Pen(Paint("#FFD24A"), look.LinkWidth + 2);
                 dc.DrawLine(pen, a, b);
 
+                // the name goes above the line, the code below it
+                if (link.Label.Length > 0 && (a - b).Length > 20)
+                    Write(dc, link.Label, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 - look.NameSize - 6),
+                          link.IsBuilt ? Paint(look.LinkColor) : grey, look.NameSize);
+
                 if (link.Code.Length > 0 && (a - b).Length > 50)
                     Write(dc, link.Code, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2 + 4),
                           Paint(look.CodeColor), look.CodeSize);

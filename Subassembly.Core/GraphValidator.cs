@@ -60,6 +60,7 @@ public static class GraphValidator
             .ToList();
         var points = namedPoints.Select(point => point.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         points.UnionWith(graph.Nodes.OfType<OffsetGeometryNode>().SelectMany(node => node.InnerPointNames));
+        points.UnionWith(graph.Nodes.OfType<LoopGeometryNode>().SelectMany(node => node.InnerPointNames));
         foreach (var duplicate in namedPoints.Where(point => !string.IsNullOrWhiteSpace(point.Name))
                      .GroupBy(point => point.Name, StringComparer.OrdinalIgnoreCase)
                      .Where(group => group.Select(point => point.NodeId).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1))
