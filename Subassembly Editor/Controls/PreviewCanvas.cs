@@ -265,12 +265,19 @@ namespace Subassembly_Editor.Controls
                 dc.DrawGeometry(Paint(look.HatchColor(shape.Code)), null, area);
                 dc.Pop();
 
-                if (shape.Code.Length > 0)
+                // the name above the code, both in the middle of the shape
+                string name = look.ShowShapeNames ? shape.Name : "";
+                string code = look.ShowShapeCodes ? shape.Code : "";
+                double height = (name.Length > 0 ? look.NameSize * 1.35 : 0) + (code.Length > 0 ? look.CodeSize : 0);
+
+                var middle = area.Bounds;
+                var top = new Point(middle.X + middle.Width / 2, middle.Y + middle.Height / 2 - height / 2);
+                if (name.Length > 0)
                 {
-                    var middle = area.Bounds;
-                    Write(dc, shape.Code, new Point(middle.X + middle.Width / 2, middle.Y + middle.Height / 2 - look.CodeSize / 2),
-                          Paint(look.PointColor), look.CodeSize);
+                    Write(dc, name, top, Paint(look.PointColor), look.NameSize);
+                    top.Y += look.NameSize * 1.35;
                 }
+                if (code.Length > 0) Write(dc, code, top, Paint(look.PointColor), look.CodeSize);
             }
         }
 
@@ -334,11 +341,11 @@ namespace Subassembly_Editor.Controls
                 else if (angle <= -90) angle += 180;
 
                 dc.PushTransform(new RotateTransform(angle, middle.X, middle.Y));
-                if (link.Label.Length > 0 && (a - b).Length > 20)
+                if (look.ShowLinkNames && link.Label.Length > 0 && (a - b).Length > 20)
                     Write(dc, link.Label, new Point(middle.X, middle.Y - look.NameSize * 1.35 - 3),
                           link.IsBuilt ? linkColor : grey, look.NameSize);
 
-                if (link.Code.Length > 0 && (a - b).Length > 50)
+                if (look.ShowLinkCodes && link.Code.Length > 0 && (a - b).Length > 50)
                     Write(dc, link.Code, new Point(middle.X, middle.Y + 3), Paint(look.CodeColor), look.CodeSize);
                 dc.Pop();
             }
@@ -352,9 +359,11 @@ namespace Subassembly_Editor.Controls
                 double size = point.IsAuxiliary ? look.AuxPointSize : look.PointSize;
                 dc.DrawEllipse(color, new Pen(color, 2), at, size, size);
 
-                if (point.Name != "Origin")   // everybody knows where 0,0 is
+                if (look.ShowPointNames && point.Name != "Origin")   // everybody knows where 0,0 is
                     Write(dc, point.Name, new Point(at.X, at.Y - size - look.NameSize - 6),
                           color, look.NameSize);
+                if (look.ShowPointCodes && point.Code.Length > 0)   // under the point
+                    Write(dc, point.Code, new Point(at.X, at.Y + size + 2), Paint(look.CodeColor), look.CodeSize);
             }
         }
 

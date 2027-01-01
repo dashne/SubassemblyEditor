@@ -89,7 +89,7 @@ namespace Subassembly_Editor.Vm
                 List<IReadOnlyList<PreviewPoint>> loops =
                     [.. faces.Select(f => (IReadOnlyList<PreviewPoint>)[.. f.Points.Select(p => points[p.Name])])];
                 if (loops.Count > 0)
-                    list.Add(new(shape.Code, loops, loops.All(l => l.All(p => p.IsBuilt))));
+                    list.Add(new(shape.Code, loops, loops.All(l => l.All(p => p.IsBuilt))) { Name = shape.Name });
             }
             return list;
         }

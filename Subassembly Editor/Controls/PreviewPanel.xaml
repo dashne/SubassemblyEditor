@@ -33,6 +33,14 @@
 
         <Geometry x:Key="GridIcon">M1,1 L15,1 L15,15 L1,15 Z M1,5.67 L15,5.67 M1,10.33 L15,10.33 M5.67,1 L5.67,15 M10.33,1 L10.33,15</Geometry>
 
+        <Geometry x:Key="PointNameIcon">M1,12.5 A2.5,2.5 0 1 0 6,12.5 A2.5,2.5 0 1 0 1,12.5 Z M8,10 L8,2 L12,2 A2.25,2.25 0 0 1 12,6.5 L8,6.5</Geometry>
+        <Geometry x:Key="PointCodeIcon">M1,12.5 A2.5,2.5 0 1 0 6,12.5 A2.5,2.5 0 1 0 1,12.5 Z M6,2 L12,2 L15,5.5 L12,9 L6,9 Z</Geometry>
+
+        <Geometry x:Key="LinkNameIcon">M1,15 L7,9 M9,2 L9,8 L14,8</Geometry>
+        <Geometry x:Key="LinkCodeIcon">M1,15 L7,9 M8,1 L12.5,1 L15,4.5 L12.5,8 L8,8 Z</Geometry>
+        <Geometry x:Key="ShapeNameIcon">M1,9 L7,9 L7,15 L1,15 Z M14,2 L10,2 L9,3 L9,4 L10,5 L13,5 L14,6 L14,7 L13,8 L9,8</Geometry>
+        <Geometry x:Key="ShapeCodeIcon">M1,9 L7,9 L7,15 L1,15 Z M8,1 L12.5,1 L15,4.5 L12.5,8 L8,8 Z</Geometry>
+
         <!-- a line icon that takes the button's text colour -->
         <Style x:Key="Icon" TargetType="Path">
             <Setter Property="Width" Value="20"/>
@@ -104,6 +112,30 @@
                    HorizontalAlignment="Left" VerticalAlignment="Top"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowPointNames}" ToolTip="Show point labels">
+                <Path Data="{StaticResource PointNameIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowPointCodes}" ToolTip="Show point codes">
+                <Path Data="{StaticResource PointCodeIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowLinkNames}" ToolTip="Show link labels">
+                <Path Data="{StaticResource LinkNameIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowLinkCodes}" ToolTip="Show link codes">
+                <Path Data="{StaticResource LinkCodeIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowShapeNames}" ToolTip="Show shape labels">
+                <Path Data="{StaticResource ShapeNameIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
+            <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
+                          IsChecked="{Binding PreviewSettings.ShowShapeCodes}" ToolTip="Show shape codes">
+                <Path Data="{StaticResource ShapeCodeIcon}" Style="{StaticResource Icon}"/>
+            </ToggleButton>
             <ToggleButton Template="{StaticResource TopButton}" Cursor="Hand" Foreground="White" Margin="0,0,4,0"
                           IsChecked="{Binding IsLayoutMode}"
                           ToolTip="Layout mode: targets are hidden and ignored">

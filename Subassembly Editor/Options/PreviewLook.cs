@@ -5,6 +5,12 @@
     public sealed record PreviewLook
     {
         public bool ShowGrid { get; init; } = true;          // the axes stay when it is off
+        public bool ShowPointNames { get; init; } = true;
+        public bool ShowPointCodes { get; init; } = true;
+        public bool ShowLinkNames { get; init; } = true;
+        public bool ShowLinkCodes { get; init; } = true;
+        public bool ShowShapeNames { get; init; } = true;
+        public bool ShowShapeCodes { get; init; } = true;
         public double MinorSpacing { get; init; } = 1;        // drawing units
         public double MajorSpacing { get; init; } = 5;
 

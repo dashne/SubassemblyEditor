@@ -3,6 +3,7 @@
     public sealed record PreviewPoint(string Name, double X, double Y, bool IsBuilt = true, bool IsNew = false)
     {
         public bool IsAuxiliary { get; init; }  // has its own look
+        public string Code { get; init; } = "";   // point codes, such as "Crown,Top"
     }
 
     public sealed record PreviewLink(PreviewPoint Start, PreviewPoint End, string Code, bool IsBuilt = true)
@@ -14,7 +15,10 @@
     }
 
     /// <summary>An area to hatch: one or more closed loops.</summary>
-    public sealed record PreviewShape(string Code, IReadOnlyList<IReadOnlyList<PreviewPoint>> Loops, bool IsBuilt = true);
+    public sealed record PreviewShape(string Code, IReadOnlyList<IReadOnlyList<PreviewPoint>> Loops, bool IsBuilt = true)
+    {
+        public string Name { get; init; } = "";   // such as "S1"
+    }
 
     /// <summary>What a click in the preview does for a shape.</summary>
     public enum PickMode { None, Area, Links }

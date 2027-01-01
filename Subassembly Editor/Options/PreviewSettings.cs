@@ -13,6 +13,12 @@ namespace Subassembly_Editor.Options
         public PreviewLook Look => _look;
 
         public bool ShowGrid { get => _look.ShowGrid; set => Set(_look with { ShowGrid = value }); }
+        public bool ShowPointNames { get => _look.ShowPointNames; set => Set(_look with { ShowPointNames = value }); }
+        public bool ShowPointCodes { get => _look.ShowPointCodes; set => Set(_look with { ShowPointCodes = value }); }
+        public bool ShowLinkNames { get => _look.ShowLinkNames; set => Set(_look with { ShowLinkNames = value }); }
+        public bool ShowLinkCodes { get => _look.ShowLinkCodes; set => Set(_look with { ShowLinkCodes = value }); }
+        public bool ShowShapeNames { get => _look.ShowShapeNames; set => Set(_look with { ShowShapeNames = value }); }
+        public bool ShowShapeCodes { get => _look.ShowShapeCodes; set => Set(_look with { ShowShapeCodes = value }); }
         public double MinorSpacing { get => _look.MinorSpacing; set => Set(_look with { MinorSpacing = value }); }
         public double MajorSpacing { get => _look.MajorSpacing; set => Set(_look with { MajorSpacing = value }); }
         public double LinkWidth { get => _look.LinkWidth; set => Set(_look with { LinkWidth = value }); }
