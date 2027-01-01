@@ -424,6 +424,14 @@ public static class GraphValidator
                             issues.Add(new Issue(node.Id, "Links", $"link '{id}' is not created before this shape on its path (other branch, or after it)"));
                     }
                     break;
+                case SetMarkPointNode mark:
+                    if (string.IsNullOrWhiteSpace(mark.MarkName)) issues.Add(new Issue(node.Id, "MarkName", "mark name is required"));
+                    Ref(issues, node, "Point", mark.Point, points);
+                    break;
+                case ReportMessageNode report:
+                    if (string.IsNullOrWhiteSpace(report.Message)) issues.Add(new Issue(node.Id, "Message", "message is required"));
+                    if (!ReportMessageNode.Levels.Contains(report.Level)) issues.Add(new Issue(node.Id, "Level", $"unknown level '{report.Level}'"));
+                    break;
                 case OutputNode o:
                     var target = graph.Parameters.FirstOrDefault(p => p.Name == o.Parameter);
                     if (target == null) issues.Add(new Issue(node.Id, "Parameter", $"parameter '{o.Parameter}' not found"));

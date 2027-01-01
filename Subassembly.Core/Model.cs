@@ -108,6 +108,8 @@ public sealed record TargetParameter(string Name, TargetParameterType Type = Tar
 [JsonDerivedType(typeof(CallNode), "call")]
 [JsonDerivedType(typeof(ShapeNode), "shape")]
 [JsonDerivedType(typeof(OutputNode), "output")]
+[JsonDerivedType(typeof(SetMarkPointNode), "setMarkPoint")]
+[JsonDerivedType(typeof(ReportMessageNode), "reportMessage")]
 [JsonDerivedType(typeof(PropertyNode), "property")]
 [JsonDerivedType(typeof(MathNode), "math")]
 [JsonDerivedType(typeof(LogicNode), "logic")]
@@ -567,6 +569,24 @@ public sealed record ShapeNode : Node
     public required string Links { get; init; }
     public string Code { get; init; } = "";
     public List<string> InternalShapes { get; init; } = new();
+}
+
+/// <summary>Marks a point, so another subassembly of the assembly can get it by name.</summary>
+public sealed record SetMarkPointNode : Node
+{
+    public required string Point { get; init; }
+    public required string MarkName { get; init; }
+}
+
+/// <summary>Shows a message in Civil 3D. The message is written as SAC takes it: plain text,
+/// or an expression such as "X = " &amp; P1.X</summary>
+public sealed record ReportMessageNode : Node
+{
+    /// <summary>SAC's names of the three levels.</summary>
+    public static IReadOnlyList<string> Levels { get; } = ["Informational", "Warning", "Error"];
+
+    public string Level { get; init; } = "Informational";
+    public string Message { get; init; } = "";
 }
 
 /// <summary>Sets an Out parameter.</summary>

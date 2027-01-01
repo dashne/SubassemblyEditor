@@ -399,6 +399,8 @@ public sealed class Executor
                 scope.Variables[parameter.Name] = value;
                 _result.Outputs[parameter.Name] = value;
                 break;
+            case SetMarkPointNode:   // nothing to calculate or draw
+            case ReportMessageNode:
             case PropertyNode:
             case MathNode:
             case LogicNode:

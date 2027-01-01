@@ -47,6 +47,8 @@ public static class GraphEditor
             (CallNode n, _) => n with { Next = target },
             (ShapeNode n, _) => n with { Next = target },
             (OutputNode n, _) => n with { Next = target },
+            (SetMarkPointNode n, _) => n with { Next = target },
+            (ReportMessageNode n, _) => n with { Next = target },
             (GroupNode n, _) => n with { Next = target },
             _ => throw new ArgumentException("unsupported node")
         };
@@ -1027,6 +1029,8 @@ public static class GraphEditor
         CallNode c => new[] { ("Function", c.Function), ("At", c.At ?? "") },
         ShapeNode sh => new[] { ("Links", sh.Links), ("Code", sh.Code), ("InternalShapes", string.Join(",", sh.InternalShapes)) },
         OutputNode o => new[] { ("Parameter", o.Parameter), ("Value", o.Value) },
+        SetMarkPointNode mark => new[] { ("Point", mark.Point), ("MarkName", mark.MarkName) },
+        ReportMessageNode report => new[] { ("Level", report.Level), ("Message", report.Message) },
         PropertyNode property => PropertyFields(property),
         GroupNode group => new[] { ("Name", group.Title) },
         MathNode math => new[] { ("Operation", math.Operation), ("A", math.A), ("B", math.B) },
@@ -1431,6 +1435,10 @@ public static class GraphEditor
             (GroupNode n, "Name") => n with { Title = value },
             (OutputNode n, "Parameter") => n with { Parameter = value },
             (OutputNode n, "Value") => n with { Value = value },
+            (SetMarkPointNode n, "Point") => n with { Point = value },
+            (SetMarkPointNode n, "MarkName") => n with { MarkName = value },
+            (ReportMessageNode n, "Level") => n with { Level = value },
+            (ReportMessageNode n, "Message") => n with { Message = value },
             (PropertyNode n, "Property") => SetProperty(graph, n, value),
             (PropertyNode n, "Slope") => n with { Slope = value },
             (PropertyNode n, "ExtendLink1") => n with { ExtendLink1 = bool.Parse(value) },

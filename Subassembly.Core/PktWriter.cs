@@ -101,7 +101,7 @@ public static partial class PktWriter
             : "";
     }
 
-    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Variable }
+    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Variable, SetMarkPoint, Message }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
 
@@ -1022,6 +1022,17 @@ public static partial class PktWriter
                             links[l.Id] = name;
                             if (name.Length > 0) links[name] = name;
                             acts.Add(new Act(Kind.Link, l with { Start = startPoint, End = endPoint }, name, Array.Empty<string>(), null));
+                            break;
+
+                        case SetMarkPointNode mark:
+                            if (string.IsNullOrWhiteSpace(mark.MarkName)) issues.Add($"'{mark.Id}' MarkName is required");
+                            string? marked = ResolvePoint(mark, "Point", mark.Point);
+                            acts.Add(new Act(Kind.SetMarkPoint, mark with { Point = marked ?? mark.Point }, "Set Mark Point", Array.Empty<string>(), null));
+                            break;
+
+                        case ReportMessageNode report:
+                            if (string.IsNullOrWhiteSpace(report.Message)) issues.Add($"'{report.Id}' Message is required");
+                            acts.Add(new Act(Kind.Message, report, "Report Error", Array.Empty<string>(), null));
                             break;
 
                         case ShapeNode sh:
@@ -2653,6 +2664,23 @@ public static partial class PktWriter
                         Expanded();
                         Line(2, "</asa1:SetVariableValue>");
                     }
+                    break;
+
+                // attributes as SAC saves them; its own names for the two activities
+                case Kind.SetMarkPoint:
+                    var setMark = (SetMarkPointNode)act.Node;
+                    Line(2, $"<asa1:SetMarkPointActivity ActivityId=\"{i + 1}\" DisplayName=\"{act.Name}\" Geometry=\"[Geometry]\" {Tail} MarkName=\"{SecurityElement.Escape(setMark.MarkName.Trim())}\" PointNumber=\"{SecurityElement.Escape(setMark.Point)}\" {common}>");
+                    Expanded();
+                    Line(2, "</asa1:SetMarkPointActivity>");
+                    break;
+
+                case Kind.Message:
+                    var message = (ReportMessageNode)act.Node;
+                    string said = SecurityElement.Escape(message.Message.Trim());
+                    if (said.StartsWith('{')) said = "{}" + said;   // in XAML "{" would start a markup extension
+                    Line(2, $"<asa1:CustomErrorReportActivity ActivityId=\"{i + 1}\" DisplayName=\"{act.Name}\" ErrorLevel=\"{message.Level}\" {Tail} Message=\"{said}\" {common}>");
+                    Expanded();
+                    Line(2, "</asa1:CustomErrorReportActivity>");
                     break;
 
                 case Kind.Output:

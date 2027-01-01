@@ -7,6 +7,7 @@ namespace Subassembly_Editor.Nodes.Vm
 
         public static PinType NumberOrBool { get; } = new("#6EE787", alsoTakes: [PinType.Number, PinType.Boolean]);
         public static PinType Point { get; } = new(Color);
+        public static PinType Message { get; } = new("#5CB8FF", alsoTakes: [PinType.Text, PinType.Number, PinType.Boolean]);
         public static PinType Link { get; } = new(Color);
         public static PinType Links { get; } = new(Color);   // a whole list, from a loop
         public static PinType Element { get; } = new(Color, alsoTakes: [Point, Link]);
