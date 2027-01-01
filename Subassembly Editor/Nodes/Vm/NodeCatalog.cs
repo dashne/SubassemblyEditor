@@ -78,6 +78,8 @@ namespace Subassembly_Editor.Nodes.Vm
                 Icon: "M2,11 L14,6 M4,10 L4,13 M12,7 L12,13 M2,13 L14,13"),
             new("Set Mark Point", "#FFB74D", () => new SetMarkPointNodeVm(), typeof(SetMarkPointNodeView), "Set Mark Point SM",
                 Icon: "M8,14.5 L4,8 A4.6,4.6 0 1 1 12,8 Z M6,6 L7.5,7.5 L10,4.5"),
+            new("Switch", "#F78C6C", () => new SwitchNodeVm(), typeof(SwitchNodeView), "Switch SW",
+                Icon: "M1,8 L6,8 L11,2.5 L15,2.5 M6,8 L15,8 M6,8 L11,13.5 L15,13.5"),
             new("Report Message", "#FF6B6B", () => new ReportMessageNodeVm(), typeof(ReportMessageNodeView), "Report Message RM",
                 Icon: "M2,3 L14,3 L14,11 L8,11 L5,14 L5,11 L2,11 Z M8,5 L8,7.5 M8,9 L8,9.2"),
             new("Decision", "#F78C6C", () => new DecisionNodeVm(), typeof(DecisionNodeView), "Decision D",

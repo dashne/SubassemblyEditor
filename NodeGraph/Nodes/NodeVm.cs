@@ -53,7 +53,9 @@ namespace NodeGraph.Nodes
 
         /// <summary>Where the wire of this output starts. Named outputs are rows below the title.</summary>
         public Point OutPoint(int output) => FoldBox is { } box ? new(box.X + 239, box.Y + 18.5)
-            : new(Location.X + 239, Location.Y + (HasOutputRows ? 48.5 + 26 * output : 18.5));
+            : new(Location.X + 239, Location.Y + (HasOutputRows ? 48.5 + 26 * Row(output) : 18.5));
+
+        private int Row(int output) => Math.Max(0, OutputIds.ToList().IndexOf(output));
         public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
         public bool IsExpanded { get => _isExpanded; set => SetProperty(ref _isExpanded, value); }
 
@@ -70,18 +72,32 @@ namespace NodeGraph.Nodes
         public virtual string YesLabel => "True";
         public virtual string NoLabel => "False";
 
-        // ---- flow outputs: a node with more than two overrides these three ----
+        // ---- flow outputs: a node with its own list of outputs overrides these ----
 
-        public virtual int OutputCount => HasNoOutput ? 2 : 1;
+        /// <summary>The output numbers, from the top row down. A wire keeps the number, not the row.</summary>
+        public virtual IReadOnlyList<int> OutputIds => HasNoOutput ? [0, 1] : [0];
         public virtual string OutputName(int output) => output == 0 ? YesLabel : NoLabel;
         public virtual string OutputColor(int output) => output == 0 ? "#6EE787" : "#FF7B7B";
 
-        public bool HasOutputRows => HasNoOutput || OutputCount > 1;
+        public bool HasOutputRows => HasNoOutput || OutputIds.Count > 1;
 
         private IReadOnlyList<FlowOutputVm>? _outputs;
         /// <summary>The output rows of the card; empty for a node with one plain output.</summary>
         public IReadOnlyList<FlowOutputVm> Outputs => _outputs ??= !HasOutputRows ? []
-            : Enumerable.Range(0, OutputCount).Select(i => new FlowOutputVm(this, i)).ToList();
+            : OutputIds.Select(id => new FlowOutputVm(this, id)).ToList();
+
+        /// <summary>Call this when the outputs or their names changed.</summary>
+        protected void RefreshOutputs()
+        {
+            if (_outputs != null && _outputs.Select(o => o.Index).SequenceEqual(OutputIds))
+            {
+                foreach (var row in _outputs) row.Refresh();
+                return;
+            }
+            _outputs = null;
+            OnPropertyChanged(nameof(Outputs));        // the editor removes wires of removed outputs
+            OnPropertyChanged(nameof(FlowOutPoint));   // the other wires follow their rows
+        }
 
         /// <summary>Length of the short wire to a node that is outside the open group.</summary>
         public const double Stub = 130;

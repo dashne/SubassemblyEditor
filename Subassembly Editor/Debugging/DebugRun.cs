@@ -64,7 +64,8 @@ namespace Subassembly_Editor.Debugging
             {
                 if (!nodes.TryAdd(Id(node), node))
                     return (null, nodes, $"Two nodes are named {Id(node)}");
-                core.Add(Convert(node, links));
+                try { core.Add(Convert(node, links)); }
+                catch (NotSupportedException ex) { return (null, nodes, ex.Message); }
 
                 foreach (var link in links.Where(l => l.From == node))
                     if (seen.Add(link.To)) todo.Enqueue(link.To);

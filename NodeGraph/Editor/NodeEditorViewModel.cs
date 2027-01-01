@@ -359,10 +359,19 @@ namespace NodeGraph.Editor
             // FIRST: the wires are still as they were before this value
             ValueChanged(node, e.PropertyName);
             NodeChanged(node, e.PropertyName);
+            if (e.PropertyName == nameof(NodeVm.Outputs)) RemoveOldOutputs(node);
 
             if (e.PropertyName != nameof(NodeVm.OutputText)) return;
             foreach (var wire in DataLinks.Where(l => l.From.Node == node).ToList())
                 RefreshSource(wire.To);
+        }
+
+        // an output was added or removed: its wire goes too (undo brings it back)
+        private void RemoveOldOutputs(NodeVm node)
+        {
+            foreach (var wire in Links.Where(l => l.From == node && !node.OutputIds.Contains(l.Output)).ToList())
+                Links.Remove(wire);
+            RefreshFlowPins();
         }
 
         /// <summary>A property of a node changed.</summary>

@@ -11,6 +11,7 @@ namespace NodeGraph.Nodes
         public int Index { get; } = index;
         public string Name => Node.OutputName(Index);
         public string Color => Node.OutputColor(Index);
+        public void Refresh() => OnPropertyChanged(nameof(Name));
         public bool IsConnected { get => _isConnected; set => SetProperty(ref _isConnected, value); }
     }
 }
