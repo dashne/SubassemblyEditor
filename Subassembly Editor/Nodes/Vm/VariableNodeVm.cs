@@ -156,6 +156,7 @@ namespace Subassembly_Editor.Nodes.Vm
                 else
                 {
                     if (!IsName(Name)) return "Type a name: letters, digits and _";
+                    if (Core.PktWriter.WhyReserved(Name) is { Length: > 0 } why) return $"{Name} cannot be a name: {why}";
                     if (_earlier.Any(v => v.Name == Name)) return $"Variable already exists: {Name}";
                 }
                 return HasChoices && !ValuePin.IsConnected && !Choices.Contains(Value) ? "Choose a value" : "";

@@ -80,6 +80,27 @@ public static partial class PktWriter
         ("TowardsCrown", 40), ("Unsupported", 31), ("Yes", 10)
     };
 
+    // words of SAC and of Visual Basic: a variable with one of these names breaks the file
+    private static readonly string[] ReservedWords =
+    {
+        "Origin", "Geometry", "Side", "SubassemblyErrorCenter", "SubassemblyRunMode", "Math",
+        "And", "AndAlso", "As", "Boolean", "Case", "Date", "Dim", "Do", "Double", "Each", "Else", "End", "False",
+        "For", "Function", "Get", "If", "In", "Integer", "Is", "Like", "Loop", "Me", "Mod", "New", "Next", "Not",
+        "Nothing", "Object", "Of", "Or", "OrElse", "Property", "Select", "Set", "Step", "String", "Sub", "Then",
+        "To", "True", "While", "Xor"
+    };
+
+    /// <summary>Why a variable cannot have this name, or "". Capital letters make no difference.</summary>
+    public static string WhyReserved(string name)
+    {
+        // P1, L2, AP3, AL4: the names the editor gives to points and links
+        if (Regex.IsMatch(name, @"^A?[PL]\d+$", RegexOptions.IgnoreCase)) return "it is a name of points and links";
+
+        return ReservedWords.Concat(BuiltInConstants.Select(c => c.Name)).Contains(name, StringComparer.OrdinalIgnoreCase)
+            ? "SAC uses this word"
+            : "";
+    }
+
     private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Variable }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
