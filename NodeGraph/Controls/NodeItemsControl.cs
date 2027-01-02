@@ -1,4 +1,5 @@
 ﻿using NodeGraph.Editor;
+using NodeGraph.Nodes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -54,8 +55,10 @@ namespace NodeGraph.Controls
 
         public void MoveSelected(Vector delta)
         {
+            // move the node, not its container: a value set on the container would stay there
+            // and hide the place the editor gives the node afterwards (the snap to grid)
             foreach (var c in Containers.Where(c => c.IsSelected))
-                c.SetCurrentValue(NodeContainer.LocationProperty, c.Location + delta);
+                if (c.DataContext is NodeVm node) node.Location += delta;
             Editor?.MoveSelectedGroups(delta);   // selected boxes go along
         }
     }
