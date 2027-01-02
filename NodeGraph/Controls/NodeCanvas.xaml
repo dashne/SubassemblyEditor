@@ -247,22 +247,43 @@
         <!-- inside a group: its name and the way out -->
         <controls:GroupBar HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12"/>
 
-        <Button Command="{Binding FrameAllCommand}" ToolTip="Frame all (Home)" Cursor="Hand"
-                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1"
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
+            <ToggleButton IsChecked="{Binding SnapToGrid}" ToolTip="Snap to grid" Cursor="Hand" Margin="0,0,6,0">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Face" Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1"
                             CornerRadius="6" Padding="7">
-                        <Path Width="20" Height="20" Stretch="Uniform" Stroke="White" StrokeThickness="1.5"
+                            <Path x:Name="Icon" Width="20" Height="20" Stretch="Uniform" Stroke="White" StrokeThickness="1.5"
+                              Data="M1,1 L15,1 L15,15 L1,15 Z M1,5.67 L15,5.67 M1,10.33 L15,10.33 M5.67,1 L5.67,15 M10.33,1 L10.33,15"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#252A34"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Face" Property="BorderBrush" Value="#2DD4A7"/>
+                                <Setter TargetName="Icon" Property="Stroke" Value="#2DD4A7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+            <Button Command="{Binding FrameAllCommand}" ToolTip="Frame all (Home)" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1"
+                            CornerRadius="6" Padding="7">
+                            <Path Width="20" Height="20" Stretch="Uniform" Stroke="White" StrokeThickness="1.5"
                               Data="M1,5 L1,1 L5,1 M11,1 L15,1 L15,5 M15,11 L15,15 L11,15 M5,15 L1,15 L1,11 M9.5,8 A1.5,1.5 0 1 1 6.5,8 A1.5,1.5 0 1 1 9.5,8 Z"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="#252A34"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Button.Template>
-        </Button>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Background" Value="#252A34"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
     </Grid>
 </UserControl>

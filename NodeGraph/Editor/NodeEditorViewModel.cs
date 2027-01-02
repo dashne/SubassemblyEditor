@@ -147,7 +147,7 @@ namespace NodeGraph.Editor
             var node = type.Create();
             if (type.Prefix.Length > 0) node.Title = NextTitle(type.Prefix);
             Prepare(node);
-            node.Location = MenuPoint;
+            node.Location = Snapped(MenuPoint);
 
             // select only the new node
             ClearSelection();
@@ -161,17 +161,42 @@ namespace NodeGraph.Editor
         /// <summary>A new node from the menu, before it is added.</summary>
         protected virtual void Prepare(NodeVm node) { }
 
-        // the nodes are already moved; only remember it
+        private const double GridStep = 20;   // the squares of the grid behind the nodes
+        private bool _snapToGrid = true;
+
+        /// <summary>A dragged or new node goes to the nearest grid corner.</summary>
+        public bool SnapToGrid { get => _snapToGrid; set => SetProperty(ref _snapToGrid, value); }
+
+        private Point Snapped(Point at) => !SnapToGrid ? at
+            : new(Math.Round(at.X / GridStep) * GridStep, Math.Round(at.Y / GridStep) * GridStep);
+
+        // the nodes are already moved; line them up and remember it
         public RelayCommand<Vector> NodesMovedCommand => new(delta =>
         {
-            var moved = Nodes.Where(n => n.IsSelected).ToList();
-            var boxes = SelectedGroups;
+            var moved = Nodes.Where(n => n.IsSelected)
+                .Select(n => (Node: n, From: n.Location - delta, To: Snapped(n.Location))).ToList();
+            var boxes = SelectedGroups
+                .Select(g => (Box: g, From: g.Location - delta, To: Snapped(g.Location))).ToList();
 
-            if (TryDrop(delta)) return;   // dropped on a lit wire
+            foreach (var m in moved) m.Node.Location = m.To;
+            foreach (var b in boxes) b.Box.Location = b.To;
+
+            // dropped on a lit wire? Only one node can be, so its own move counts
+            if (TryDrop(moved.Count == 1 ? moved[0].To - moved[0].From : delta)) return;
+
+            if (moved.All(m => m.From == m.To) && boxes.All(b => b.From == b.To)) return;   // it snapped back
 
             _history.Add(
-                redo: () => { Move(moved, delta); foreach (var box in boxes) box.Location += delta; },
-                undo: () => { Move(moved, -delta); foreach (var box in boxes) box.Location -= delta; });
+                redo: () =>
+                {
+                    foreach (var m in moved) m.Node.Location = m.To;
+                    foreach (var b in boxes) b.Box.Location = b.To;
+                },
+                undo: () =>
+                {
+                    foreach (var m in moved) m.Node.Location = m.From;
+                    foreach (var b in boxes) b.Box.Location = b.From;
+                });
         });
 
         private static void Move(List<NodeVm> nodes, Vector delta)
