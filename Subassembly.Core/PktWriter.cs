@@ -48,6 +48,9 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 /// Not written: curve point codes (not exposed by SAC's CreateCurve activity), control-flow loops, unconnected variable nodes,
 /// superelevation, and unverified Layout Mode branching.
 /// </summary>
+/// <summary>The description and version that Civil 3D shows for the subassembly.</summary>
+public sealed record PacketInfo(string Description = "", int Major = 0, int Minor = 1);
+
 public static partial class PktWriter
 {
     public sealed record Ids(Guid Category, Guid Tool, string Base);
@@ -56,11 +59,14 @@ public static partial class PktWriter
 
     public static byte[] Write(Graph graph, string toolName) => Write(graph, toolName, StableIds(toolName));
 
-    public static byte[] Write(Graph graph, string toolName, Ids ids)
+    /// <summary>Same, with the description and version of Packet Settings.</summary>
+    public static byte[] Write(Graph graph, string toolName, PacketInfo info) => Write(graph, toolName, StableIds(toolName), info);
+
+    public static byte[] Write(Graph graph, string toolName, Ids ids, PacketInfo? info = null)
     {
         using var stream = new MemoryStream();
         using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
-            foreach (var (name, bytes) in Files(graph, toolName, ids))
+            foreach (var (name, bytes) in Files(graph, toolName, ids, info))
             {
                 var entry = zip.CreateEntry(name, CompressionLevel.Optimal);
                 using var output = entry.Open();
@@ -101,6 +107,29 @@ public static partial class PktWriter
             : "";
     }
 
+    // the words Visual Basic keeps for itself; the subassembly name becomes a class name in SAC
+    private static readonly string[] BasicWords = (
+        "AddHandler AddressOf Alias And AndAlso As Boolean ByRef Byte ByVal Call Case Catch CBool CByte CChar CDate CDbl CDec " +
+        "Char CInt Class CLng CObj Const Continue CSByte CShort CSng CStr CType CUInt CULng CUShort Date Decimal Declare Default " +
+        "Delegate Dim DirectCast Do Double Each Else ElseIf End EndIf Enum Erase Error Event Exit False Finally For Friend Function " +
+        "Get GetType GetXMLNamespace Global GoSub GoTo Handles If Implements Imports In Inherits Integer Interface Is IsNot Let Lib " +
+        "Like Long Loop Me Mod Module MustInherit MustOverride MyBase MyClass NameOf Namespace Narrowing New Next Not Nothing " +
+        "NotInheritable NotOverridable Object Of On Operator Option Optional Or OrElse Out Overloads Overridable Overrides " +
+        "ParamArray Partial Private Property Protected Public RaiseEvent ReadOnly ReDim REM RemoveHandler Resume Return SByte " +
+        "Select Set Shadows Shared Short Single Static Step Stop String Structure Sub SyncLock Then Throw To Try TryCast UInteger " +
+        "ULong UShort Using Variant Wend When Widening With WithEvents WriteOnly Xor").Split(' ');
+
+    /// <summary>Why a subassembly cannot have this name, or "". Capital letters make no difference.</summary>
+    public static string WhyBadName(string name)
+    {
+        if (!SafeName().IsMatch(name) || !char.IsAsciiLetter(name[0])) // SAC: a letter first
+            return "start with a letter, then letters, digits or _ (no spaces)";
+
+        return BasicWords.Concat(Reserved).Append("Side").Contains(name, StringComparer.OrdinalIgnoreCase)
+            ? $"'{name}' is a word that SAC or Visual Basic uses"
+            : "";
+    }
+
     private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Switch, Variable, SetMarkPoint, Message }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
@@ -119,8 +148,9 @@ public static partial class PktWriter
         string Entry, IReadOnlyDictionary<string, FlowEdges> Edges, List<TargetSpec> Targets);
 
     /// <summary>The files in the order SAC writes them.</summary>
-    public static List<(string Name, byte[] Bytes)> Files(Graph graph, string toolName, Ids ids)
+    public static List<(string Name, byte[] Bytes)> Files(Graph graph, string toolName, Ids ids, PacketInfo? info = null)
     {
+        info ??= new PacketInfo();
         var issues = new List<string>();
         var plan = Build(graph, toolName, issues);
         if (plan == null || issues.Count > 0) throw new PktNotSupportedException(issues);
@@ -130,13 +160,19 @@ public static partial class PktWriter
             .Replace("{{ToolId}}", ids.Tool.ToString("D"))
             .Replace("{{ToolName}}", SecurityElement.Escape(toolName))
             .Replace("{{Base}}", ids.Base)
+            .Replace("{{Version}}", $"{info.Major}.{info.Minor}")
             .Replace("          <Params />", AtcParams(plan));
 
         string emd = Template("emd.xml").Replace("    <Groups />", EmdGroups(plan));
 
         string xaml = Xaml(plan);
-        foreach (var (what, text) in new[] { ("atc", atc), ("xaml", xaml), ("emd", emd) })
+        foreach (var (what, text) in new[] { ("atc", atc.Replace("{{Description}}", "")), ("xaml", xaml), ("emd", emd) })
             if (text.Contains("{{")) throw new InvalidOperationException($"unfilled template placeholder in the {what} part: the template file in the project was edited or is out of date");
+
+        // last, so that the check above does not read the words you typed
+        string description = info.Description.Trim();
+        atc = atc.Replace("{{Description}}", description.Length == 0 ? ""
+            : $"{Environment.NewLine}        <Description>{SecurityElement.Escape(description)}</Description>");
 
         return new()
         {
@@ -284,8 +320,8 @@ public static partial class PktWriter
         graph = GraphEditor.EnsureGeneratedPointIds(GraphJson.MigrateGeneratedLinkIds(GraphEditor.EnsureSideParameter(graph)));
         graph = GraphEditor.Flatten(graph); // groups are inlined: SAC's nested flowchart markup is not verified
         graph = UseSacLoopPoints(graph);
-        if (!SafeName().IsMatch(toolName) || !char.IsAsciiLetter(toolName[0])) // SAC: a letter first
-            issues.Add($"file name '{toolName}' (start with a letter, then letters, digits or underscore)");
+        if (WhyBadName(toolName) is { Length: > 0 } why)
+            issues.Add($"subassembly name '{toolName}' ({why})");
         //if (graph.Targets.Count > 0) issues.Add("targets (not written yet)");
         var targetKinds = CheckTargets(graph, issues);
         if (graph.Functions.Count > 0) issues.Add("functions (need a SAC sample)");

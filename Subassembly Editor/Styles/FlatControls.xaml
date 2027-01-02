@@ -323,4 +323,25 @@
         <Setter Property="Margin" Value="0,0,6,0"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+
+    <!-- every tooltip of the app: dark, and long texts wrap. Edit here. -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="#252A34" BorderBrush="#3A4252" BorderThickness="1"
+                            CornerRadius="6" Padding="9,5" MaxWidth="320">
+                        <Border.Resources>
+                            <!-- the words; without this they would take the grey label style above -->
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#E6E9EF"/>
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                            </Style>
+                        </Border.Resources>
+                        <ContentPresenter/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

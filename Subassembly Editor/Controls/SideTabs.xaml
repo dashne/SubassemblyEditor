@@ -67,6 +67,11 @@
             <TabItem Header="Targets">
                 <c:TargetPanel/>
             </TabItem>
+            <TabItem Header="Preview Data">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <c:PreviewDataPanel/>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
 
         <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"

@@ -19,7 +19,8 @@ namespace Subassembly_Editor.Debugging
 
         public static DebugRun Start(NodeVm start, IReadOnlyCollection<LinkVm> links,
                                      List<Parameter> parameters, BaselineValues baseline,
-                                     IReadOnlyList<TargetParameter> targets, bool layoutMode = false)
+                                     IReadOnlyList<TargetParameter> targets, bool layoutMode = false,
+                                     SuperelevationValues? superelevation = null, CantValues? cant = null)
         {
             var run = new DebugRun { Baseline = baseline };
 
@@ -30,7 +31,8 @@ namespace Subassembly_Editor.Debugging
             var core = graph.Nodes;
 
             // 2. run it
-            var (result, error) = Execute(graph, baseline, layoutMode);
+            var (result, error) = Execute(graph, baseline, layoutMode,
+                superelevation ?? new(), cant ?? new());
             run.Error = error;
             if (result == null) return run;
             run.Result = result;
@@ -84,15 +86,17 @@ namespace Subassembly_Editor.Debugging
         private static (Result? Result, string Error) _lastOutput;
 
         // the same input gives the same output, so Core runs (and can throw) only after a real change
-        private static (Result? Result, string Error) Execute(Graph graph, BaselineValues baseline, bool layoutMode)
+        private static (Result? Result, string Error) Execute(Graph graph, BaselineValues baseline, bool layoutMode,
+            SuperelevationValues superelevation, CantValues cant)
         {
-            string input = GraphJson.Save(graph) + baseline + layoutMode;   // the whole input as one text
+            string input = GraphJson.Save(graph) + baseline + layoutMode + superelevation + cant;   // the whole input as one text
             if (input == _lastInput) return _lastOutput;
 
             try
             {
                 _lastOutput = (Executor.Run(graph, targets: TargetValues(graph, baseline),
-                    isLayoutMode: layoutMode, baseline: baseline), "");
+                    isLayoutMode: layoutMode, baseline: baseline,
+                    superelevation: superelevation, cant: cant), "");
             }
             catch (GraphException ex)
             {

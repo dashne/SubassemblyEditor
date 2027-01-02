@@ -42,7 +42,10 @@ namespace Subassembly_Editor.Vm
             CheckLinkEnds(graph);
             leftOut = [.. Nodes.Where(n => n.HasFlow && !nodes.ContainsValue(n)).Select(n => n.Title)];
 
-            return PktWriter.Write(graph, toolName);
+            // the name of Pkt Settings wins over the file name
+            var settings = PktSettings.Snapshot();
+            return PktWriter.Write(graph, settings.Name.Length > 0 ? settings.Name : toolName,
+                new PacketInfo(settings.Description, settings.Major, settings.Minor));
         }
 
 
