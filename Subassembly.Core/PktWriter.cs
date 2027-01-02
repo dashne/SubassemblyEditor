@@ -42,7 +42,7 @@ public sealed class PktNotSupportedException(IReadOnlyList<string> issues)
 /// <summary>
 /// Writes a Subassembly Composer .pkt (a ZIP of ATC, XAML and metadata files).
 /// Only what real SAC files and the Composer assemblies have confirmed is written; anything else is refused, never guessed.
-/// Written: Point, Link, Shape, Output, Branch, auxiliary geometry, and advanced geometry nodes; In parameters (Double, Integer, Grade, String, Enum),
+/// Written: Point, Link, Shape, Output, Branch, Switch (FlowSwitch of text), auxiliary geometry, and advanced geometry nodes; In parameters (Double, Integer, Grade, String, Enum),
 /// Out parameters, point/link/shape codes (literal or a String parameter), offset/elevation/surface targets,
 /// and confirmed point positioning modes.
 /// Not written: curve point codes (not exposed by SAC's CreateCurve activity), control-flow loops, unconnected variable nodes,
@@ -101,14 +101,15 @@ public static partial class PktWriter
             : "";
     }
 
-    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Variable, SetMarkPoint, Message }
+    private enum Kind { Point, GetMarkPoint, AuxMarkPoint, Link, Intersection, SurfaceLink, Curve, DaylightRounding, FilletArc, OffsetGeometry, LoopGeometry, Shape, Output, Branch, Switch, Variable, SetMarkPoint, Message }
 
     private sealed record Act(Kind Kind, Node Node, string Name, string[] Args, string? Extra, OffsetShape? Offset = null);
 
     // what an Offset Geometry makes: SAC stores it inside the activity
     private sealed record OffsetShape(string[] Sources, List<Point> Points, List<(string Name, Link Link)> Links);
 
-    private sealed record FlowEdges(string? Next, string? Then, string? Else);
+    private sealed record FlowEdges(string? Next, string? Then, string? Else,
+        IReadOnlyList<(string Value, string? Target)>? Cases = null);   // a Switch: Else is its Default
 
     private sealed record TargetSpec(string Name, string DisplayName, TargetParameterType Type, bool IsEnabled,
         double Value, IReadOnlyList<SurfaceVertex>? SurfaceVertices);
@@ -120,8 +121,6 @@ public static partial class PktWriter
     /// <summary>The files in the order SAC writes them.</summary>
     public static List<(string Name, byte[] Bytes)> Files(Graph graph, string toolName, Ids ids)
     {
-        if (graph.Nodes.OfType<SwitchNode>().Any())
-            throw new PktNotSupportedException(new List<string> { "the Switch node" });
         var issues = new List<string>();
         var plan = Build(graph, toolName, issues);
         if (plan == null || issues.Count > 0) throw new PktNotSupportedException(issues);
@@ -285,7 +284,8 @@ public static partial class PktWriter
         graph = GraphEditor.EnsureGeneratedPointIds(GraphJson.MigrateGeneratedLinkIds(GraphEditor.EnsureSideParameter(graph)));
         graph = GraphEditor.Flatten(graph); // groups are inlined: SAC's nested flowchart markup is not verified
         graph = UseSacLoopPoints(graph);
-        if (!SafeName().IsMatch(toolName)) issues.Add($"tool name '{toolName}' (use letters, digits, underscore; must not start with a digit)");
+        if (!SafeName().IsMatch(toolName) || !char.IsAsciiLetter(toolName[0])) // SAC: a letter first
+            issues.Add($"file name '{toolName}' (start with a letter, then letters, digits or underscore)");
         //if (graph.Targets.Count > 0) issues.Add("targets (not written yet)");
         var targetKinds = CheckTargets(graph, issues);
         if (graph.Functions.Count > 0) issues.Add("functions (need a SAC sample)");
@@ -330,7 +330,8 @@ public static partial class PktWriter
             .ToDictionary(output => output.ProducerId, output => output.Id, StringComparer.OrdinalIgnoreCase);
         bool hasConnectedData = graph.Nodes.Any(node => node.DataInputs is { Count: > 0 } || node.DataInputConnections is { Count: > 0 }) ||
             graph.Nodes.OfType<PointNode>().Any(point => point.ValueInputs is { Count: > 0 }) ||
-            graph.Nodes.OfType<BranchNode>().Any();
+            graph.Nodes.OfType<BranchNode>().Any() ||
+            graph.Nodes.OfType<SwitchNode>().Any();
         var setValuesByNode = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var setValuesByVariable = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var byId = graph.Nodes.GroupBy(n => n.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
@@ -811,13 +812,25 @@ public static partial class PktWriter
                     continuationByNode[currentId] = continuation;
                     if (!Regex.IsMatch(node.Id, "^[A-Za-z0-9_]+$")) issues.Add($"node id '{node.Id}' (use letters, digits, underscore)");
 
-                    if (node is BranchNode or LayoutModeNode)
+                    if (node is BranchNode or LayoutModeNode or SwitchNode)
                     {
+                        var targets = new List<string?>();   // the paths, in the order they are walked
                         string? thenTarget;
                         string? elseTarget;
                         string? branchNext;
                         string condition;
-                        if (node is BranchNode branch)
+                        if (node is SwitchNode choice)
+                        {
+                            condition = SwitchExpression(graph, choice, issues);
+                            thenTarget = null;
+                            elseTarget = choice.Default;
+                            branchNext = choice.Next;
+                            targets.AddRange(choice.Cases.Select(c => c.Next));
+                            foreach (var repeated in choice.Cases.GroupBy(c => c.Value).Where(g => g.Count() > 1))
+                                issues.Add($"'{node.Id}' has two cases with the value '{repeated.Key}'");
+                            if (choice.Cases.Any(c => c.Value.Length == 0)) issues.Add($"'{node.Id}' has a case without a value");
+                        }
+                        else if (node is BranchNode branch)
                         {
                             condition = BranchConditionExpression(graph, branch, byId, points, links,
                                 setValuesByNode, setValuesByVariable, issues);
@@ -834,50 +847,65 @@ public static partial class PktWriter
                             branchNext = layoutMode.Next;
                         }
 
-                        acts.Add(new Act(Kind.Branch, node, node.Id, new[] { condition }, null));
+                        acts.Add(new Act(node is SwitchNode ? Kind.Switch : Kind.Branch, node, node.Id, new[] { condition }, null));
                         string? branchContinuation = branchNext ?? continuation;
                         edges[node.Id] = new FlowEdges(null,
-                            ExecutableTarget(thenTarget, branchContinuation),
-                            ExecutableTarget(elseTarget, branchContinuation));
+                            node is SwitchNode ? null : ExecutableTarget(thenTarget, branchContinuation),
+                            ExecutableTarget(elseTarget, branchContinuation),
+                            (node as SwitchNode)?.Cases.Select(c => (c.Value, ExecutableTarget(c.Next, branchContinuation))).ToList());
+                        if (node is not SwitchNode) targets.Add(thenTarget);
+                        targets.Add(elseTarget);
 
                         var incomingPoints = new HashSet<string>(points, StringComparer.OrdinalIgnoreCase);
                         var incomingLinks = new Dictionary<string, string>(links, StringComparer.OrdinalIgnoreCase);
                         var incomingSetNodes = new Dictionary<string, string>(setValuesByNode, StringComparer.OrdinalIgnoreCase);
                         var incomingSetVariables = new Dictionary<string, string>(setValuesByVariable, StringComparer.OrdinalIgnoreCase);
 
-                        VisitChain(thenTarget, branchContinuation);
-                        var thenPoints = new HashSet<string>(points, StringComparer.OrdinalIgnoreCase);
-                        var thenLinks = new Dictionary<string, string>(links, StringComparer.OrdinalIgnoreCase);
-                        var thenSetNodes = new Dictionary<string, string>(setValuesByNode, StringComparer.OrdinalIgnoreCase);
-                        var thenSetVariables = new Dictionary<string, string>(setValuesByVariable, StringComparer.OrdinalIgnoreCase);
+                        static void Reset(Dictionary<string, string> into, IEnumerable<KeyValuePair<string, string>> from)
+                        {
+                            var items = from.ToList();
+                            into.Clear();
+                            foreach (var item in items) into.Add(item.Key, item.Value);
+                        }
+
+                        static void Keep(Dictionary<string, string> common, Dictionary<string, string> other)
+                        {
+                            foreach (var item in common.ToList())
+                                if (!other.TryGetValue(item.Key, out string? value) || value != item.Value) common.Remove(item.Key);
+                        }
+
+                        // after the paths join, only what every path made can be used
+                        HashSet<string>? commonPoints = null;
+                        Dictionary<string, string> commonLinks = new(), commonSetNodes = new(), commonSetVariables = new();
+                        foreach (string? target in targets)
+                        {
+                            points.Clear();
+                            points.UnionWith(incomingPoints);
+                            Reset(links, incomingLinks);
+                            Reset(setValuesByNode, incomingSetNodes);
+                            Reset(setValuesByVariable, incomingSetVariables);
+
+                            VisitChain(target, branchContinuation);
+
+                            if (commonPoints == null)
+                            {
+                                commonPoints = new HashSet<string>(points, StringComparer.OrdinalIgnoreCase);
+                                commonLinks = new Dictionary<string, string>(links, StringComparer.OrdinalIgnoreCase);
+                                commonSetNodes = new Dictionary<string, string>(setValuesByNode, StringComparer.OrdinalIgnoreCase);
+                                commonSetVariables = new Dictionary<string, string>(setValuesByVariable, StringComparer.OrdinalIgnoreCase);
+                                continue;
+                            }
+                            commonPoints.IntersectWith(points);
+                            Keep(commonLinks, links);
+                            Keep(commonSetNodes, setValuesByNode);
+                            Keep(commonSetVariables, setValuesByVariable);
+                        }
 
                         points.Clear();
-                        points.UnionWith(incomingPoints);
-                        links.Clear();
-                        foreach (var item in incomingLinks) links.Add(item.Key, item.Value);
-                        setValuesByNode.Clear();
-                        foreach (var item in incomingSetNodes) setValuesByNode.Add(item.Key, item.Value);
-                        setValuesByVariable.Clear();
-                        foreach (var item in incomingSetVariables) setValuesByVariable.Add(item.Key, item.Value);
-
-                        VisitChain(elseTarget, branchContinuation);
-
-                        var elsePoints = new HashSet<string>(points, StringComparer.OrdinalIgnoreCase);
-                        var elseLinks = new Dictionary<string, string>(links, StringComparer.OrdinalIgnoreCase);
-                        var elseSetNodes = new Dictionary<string, string>(setValuesByNode, StringComparer.OrdinalIgnoreCase);
-                        var elseSetVariables = new Dictionary<string, string>(setValuesByVariable, StringComparer.OrdinalIgnoreCase);
-
-                        points.Clear();
-                        points.UnionWith(thenPoints.Where(elsePoints.Contains));
-                        links.Clear();
-                        foreach (var item in thenLinks.Where(item => elseLinks.TryGetValue(item.Key, out string? value) && value == item.Value))
-                            links.Add(item.Key, item.Value);
-                        setValuesByNode.Clear();
-                        foreach (var item in thenSetNodes.Where(item => elseSetNodes.TryGetValue(item.Key, out string? value) && value == item.Value))
-                            setValuesByNode.Add(item.Key, item.Value);
-                        setValuesByVariable.Clear();
-                        foreach (var item in thenSetVariables.Where(item => elseSetVariables.TryGetValue(item.Key, out string? value) && value == item.Value))
-                            setValuesByVariable.Add(item.Key, item.Value);
+                        points.UnionWith(commonPoints!);
+                        Reset(links, commonLinks);
+                        Reset(setValuesByNode, commonSetNodes);
+                        Reset(setValuesByVariable, commonSetVariables);
 
                         if (branchNext == null) return;
                         currentId = branchNext;
@@ -1392,6 +1420,25 @@ public static partial class PktWriter
     // The editor names a loop's last point like any point ("P3"). SAC only knows it as
     // "LO3.EndPoint", so every use of the name is changed before writing.
     // the graph cut to the one path from the entry to a node; its Decisions are left out
+    // SAC's Switch compares text (switch.pkt: FlowSwitch of x:String)
+    private static string SwitchExpression(Graph graph, SwitchNode node, List<string> issues)
+    {
+        string name = node.Expression.Trim();
+        var parameter = graph.Parameters.FirstOrDefault(p => p.Direction == ParamDirection.In &&
+            string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        var variable = graph.Nodes.OfType<SetNode>().FirstOrDefault(s =>
+            s.VariableType != null && s.Define && string.Equals(s.Variable, name, StringComparison.OrdinalIgnoreCase));
+
+        if (parameter?.Type == ParamType.String) return $"[{parameter.Name}]";
+        if (variable?.VariableType == "String") return $"[{variable.Variable}]";
+        // a whole number is turned into text, so a case "2" matches 2
+        if (parameter?.Type == ParamType.Integer) return $"[CStr({parameter.Name})]";
+        if (variable?.VariableType == "Integer") return $"[CStr({variable.Variable})]";
+
+        issues.Add($"'{node.Id}' Expression '{name}' (use the name of a String or Integer parameter or variable)");
+        return "[\"\"]";
+    }
+
     private static Graph? PathTo(Graph graph, string target)
     {
         var byId = graph.Nodes.ToDictionary(node => node.Id, StringComparer.OrdinalIgnoreCase);
@@ -1407,6 +1454,13 @@ public static partial class PktWriter
             {
                 if (branch.Next != null) after = [branch.Next, .. after];
                 return Find(branch.Then, after) ?? Find(branch.Else, after);
+            }
+            if (node is SwitchNode choice)
+            {
+                if (choice.Next != null) after = [choice.Next, .. after];
+                foreach (var branchCase in choice.Cases)
+                    if (Find(branchCase.Next, after) is { } found) return found;
+                return Find(choice.Default, after);
             }
             if (node is LayoutModeNode mode)
             {
@@ -1436,7 +1490,7 @@ public static partial class PktWriter
         // these hold ids, link names, codes or text, never a point
         var skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "type", "id", "next", "then", "else", "body", "dataInputs", "dataInputPorts", "dataInputConnections",
+            "type", "id", "next", "then", "else", "default", "body", "dataInputs", "dataInputPorts", "dataInputConnections",
             "pointId", "linkId", "links", "loopNumber", "startPointName", "code", "linkCode", "pointCode",
             "startPointCode", "endPointCode", "offsetCodes", "markName", "comment", "title"
         };
@@ -2104,9 +2158,12 @@ public static partial class PktWriter
 
         int extraId = plan.Acts.Count;   // IDs for activities inside another activity
 
-        void Step(int i, int indent)
+        var written = new HashSet<int>();   // acts already written inside a Switch
+
+        void Step(int i, int indent, string keyed = "")   // keyed: the x:Key of a Switch case
         {
             var act = acts[i];
+            written.Add(i);
             string pad = new(' ', indent);
             void Line(int extra2, string text) => sb.Append(pad).Append(' ', extra2).Append(text).Append(Nl);
 
@@ -2124,7 +2181,7 @@ public static partial class PktWriter
             if (act.Kind == Kind.Branch)
             {
                 FlowEdges flow = plan.Edges[act.Node.Id];
-                Line(0, $"<FlowDecision x:Name=\"__ReferenceID{i}\" Condition=\"{SecurityElement.Escape(act.Args[0])}\" DisplayName=\"{SecurityElement.Escape(act.Node.Id)}\">");
+                Line(0, $"<FlowDecision{keyed} x:Name=\"__ReferenceID{i}\" Condition=\"{SecurityElement.Escape(act.Args[0])}\" DisplayName=\"{SecurityElement.Escape(act.Node.Id)}\">");
                 Line(2, "<FlowDecision.True>");
                 Line(4, TargetReference(flow.Then));
                 Line(2, "</FlowDecision.True>");
@@ -2135,7 +2192,40 @@ public static partial class PktWriter
                 return;
             }
 
-            Line(0, $"<FlowStep x:Name=\"__ReferenceID{i}\">");
+            if (act.Kind == Kind.Switch)
+            {
+                FlowEdges flow = plan.Edges[act.Node.Id];
+
+                // SAC writes a case's step inside the Switch; one written before is only referenced
+                void Target(string? target, string key, int deeper)
+                {
+                    int index = TargetIndex(target);
+                    if (index < 0) Line(deeper, $"<x:Null{key} />");
+                    else if (written.Contains(index)) Line(deeper, $"<x:Reference{key}>__ReferenceID{index}</x:Reference>");
+                    else Step(index, indent + deeper, key);
+                }
+
+                Line(0, $"<FlowSwitch{keyed} x:TypeArguments=\"x:String\" x:Name=\"__ReferenceID{i}\" Expression=\"{SecurityElement.Escape(act.Args[0])}\" sap:VirtualizedContainerService.HintSize=\"70,87\">");
+                if (flow.Else != null)
+                {
+                    Line(2, "<FlowSwitch.Default>");
+                    Target(flow.Else, "", 4);
+                    Line(2, "</FlowSwitch.Default>");
+                }
+                Line(2, "<sap:WorkflowViewStateService.ViewState>");
+                Line(4, "<scg:Dictionary x:TypeArguments=\"x:String, x:Object\">");
+                Line(6, "<x:Boolean x:Key=\"IsExpanded\">True</x:Boolean>");
+                Line(6, $"<av:Point x:Key=\"ShapeLocation\">{x + 65},{y}</av:Point>");
+                Line(6, "<av:Size x:Key=\"ShapeSize\">70,87</av:Size>");
+                Line(4, "</scg:Dictionary>");
+                Line(2, "</sap:WorkflowViewStateService.ViewState>");
+                foreach (var (value, target) in flow.Cases!)
+                    Target(target, $" x:Key=\"{SecurityElement.Escape(value)}\"", 2);
+                Line(0, "</FlowSwitch>");
+                return;
+            }
+
+            Line(0, $"<FlowStep{keyed} x:Name=\"__ReferenceID{i}\">");
             Line(2, "<sap:WorkflowViewStateService.ViewState>");
             Line(4, "<scg:Dictionary x:TypeArguments=\"x:String, x:Object\">");
             Line(6, $"<av:Point x:Key=\"ShapeLocation\">{x},{y}</av:Point>");
@@ -2724,7 +2814,11 @@ public static partial class PktWriter
             sb.Append($"      <x:Reference>__ReferenceID{startIndex}</x:Reference>").Append(Nl);
         sb.Append("    </Flowchart.StartNode>").Append(Nl);
         sb.Append("    <Flowchart.Nodes>").Append(Nl);
-        for (int i = 0; i < acts.Count; i++) Step(i, 6);
+        for (int i = 0; i < acts.Count; i++)
+        {
+            if (written.Contains(i)) sb.Append($"      <x:Reference>__ReferenceID{i}</x:Reference>").Append(Nl);
+            else Step(i, 6);
+        }
         sb.Append("    </Flowchart.Nodes>").Append(Nl);
         sb.Append(Template("xaml_footer.template"));
         return sb.ToString();
