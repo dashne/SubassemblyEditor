@@ -32,6 +32,7 @@
 
         <Grid x:Name="Surface" Background="#1E1E1E" ClipToBounds="True" Focusable="True" FocusVisualStyle="{x:Null}">
             <Grid.InputBindings>
+                <KeyBinding Key="Home" Command="{Binding FrameAllCommand}"/>
                 <KeyBinding Key="Delete" Command="{Binding DeleteSelectedCommand}"/>
                 <KeyBinding Key="C" Modifiers="Control" Command="{Binding CopyCommand}"/>
                 <KeyBinding Key="X" Modifiers="Control" Command="{Binding CutCommand}"/>
@@ -245,5 +246,23 @@
 
         <!-- inside a group: its name and the way out -->
         <controls:GroupBar HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12"/>
+
+        <Button Command="{Binding FrameAllCommand}" ToolTip="Frame all (Home)" Cursor="Hand"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Face" Background="#1A1D24" BorderBrush="#2C313B" BorderThickness="1"
+                            CornerRadius="6" Padding="7">
+                        <Path Width="20" Height="20" Stretch="Uniform" Stroke="White" StrokeThickness="1.5"
+                              Data="M1,5 L1,1 L5,1 M11,1 L15,1 L15,5 M15,11 L15,15 L11,15 M5,15 L1,15 L1,11 M9.5,8 A1.5,1.5 0 1 1 6.5,8 A1.5,1.5 0 1 1 9.5,8 Z"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="#252A34"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
     </Grid>
 </UserControl>

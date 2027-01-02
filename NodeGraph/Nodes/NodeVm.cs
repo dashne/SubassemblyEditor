@@ -145,9 +145,13 @@ namespace NodeGraph.Nodes
         public IEnumerable<PropertyInfo> SavedProperties() => GetType().GetProperties()
             .Where(p => p.SetMethod is { IsPublic: true } && IsSaved(p.Name));
 
+        /// <summary>The size of the card on screen; the view reports it (for Frame all).</summary>
+        public Size ScreenSize { get; set; }
+
         // false for what only belongs to the screen
         protected virtual bool IsSaved(string property) => property is not ("IsSelected" or "IsFlowInConnected"
-            or "IsFlowOutConnected" or "DebugState" or "DebugText");
+            or "IsFlowOutConnected" or "DebugState" or "DebugText"
+            or "ScreenSize");
 
         // a new node of the same type with the same values
         public NodeVm Clone()

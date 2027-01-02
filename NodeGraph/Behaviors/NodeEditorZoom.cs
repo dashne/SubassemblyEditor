@@ -17,7 +17,7 @@ namespace NodeGraph.Behaviors
             DependencyProperty.Register(nameof(ViewMatrix), typeof(Matrix), typeof(NodeEditorZoom),
                 new FrameworkPropertyMetadata(Matrix.Identity, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        public double MinZoom { get; set; } = 0.2;
+        public double MinZoom { get; set; } = 0.1;
         public double MaxZoom { get; set; } = 5.0;
 
         protected override void OnAttached()
@@ -37,7 +37,7 @@ namespace NodeGraph.Behaviors
             double zoom = Math.Clamp(m.M11 * Math.Pow(1.0015, e.Delta), MinZoom, MaxZoom);
             var factor = zoom / m.M11;
             var p = e.GetPosition(AssociatedObject);
-            m.ScaleAt(factor, factor,p.X,p.Y);
+            m.ScaleAt(factor, factor, p.X, p.Y);
             ViewMatrix = m;
             e.Handled = true;
         }

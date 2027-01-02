@@ -87,6 +87,29 @@ namespace NodeGraph.Editor
             ViewMatrix = view;
         }
 
+        /// <summary>Move and zoom so that every node and box of the open page is on screen.</summary>
+        public RelayCommand FrameAllCommand => new(() =>
+        {
+            var boxes = Nodes.Where(n => !n.IsOffPage)
+                .Select(n => (At: n.Location, Size: n.ScreenSize.Width > 0 ? n.ScreenSize : new Size(240, 120)))
+                .Concat(Groups.Where(g => g.IsShown).Select(g => (At: g.Location, Size: new Size(240, 60))))
+                .ToList();
+            if (boxes.Count == 0 || ViewportSize.Width <= 0 || ViewportSize.Height <= 0) return;
+
+            double left = boxes.Min(b => b.At.X), right = boxes.Max(b => b.At.X + b.Size.Width);
+            double top = boxes.Min(b => b.At.Y), bottom = boxes.Max(b => b.At.Y + b.Size.Height);
+
+            // room around the graph; a small graph is not made bigger than normal
+            const double margin = 40;
+            double zoom = Math.Min((ViewportSize.Width - 2 * margin) / (right - left),
+                                   (ViewportSize.Height - 2 * margin) / (bottom - top));
+            zoom = Math.Clamp(zoom, 0.1, 1);
+
+            ViewMatrix = new Matrix(zoom, 0, 0, zoom,
+                ViewportSize.Width / 2 - (left + right) / 2 * zoom,
+                ViewportSize.Height / 2 - (top + bottom) / 2 * zoom);
+        });
+
         // the open group and the groups around it, the nearest first
         private static List<GroupVm> PageOf(GroupVm? group)
         {

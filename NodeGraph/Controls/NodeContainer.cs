@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NodeGraph.Nodes;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -36,6 +37,13 @@ namespace NodeGraph.Controls
         private bool _moved;
 
         public NodeContainer() => RenderTransform = _position;
+
+        // the node learns how big its card is
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            if (DataContext is NodeVm node) node.ScreenSize = sizeInfo.NewSize;
+        }
 
         private NodeItemsControl Owner => (NodeItemsControl)ItemsControl.ItemsControlFromItemContainer(this);
 
