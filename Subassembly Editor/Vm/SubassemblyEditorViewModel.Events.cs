@@ -1,5 +1,6 @@
 ﻿using NodeGraph.Editor;
 using Subassembly_Editor.Debugging;
+using System.Windows;
 using WPFLib.Common;
 
 namespace Subassembly_Editor.Vm
@@ -21,7 +22,24 @@ namespace Subassembly_Editor.Vm
             }
         }
 
-        public bool IsEventsOpen { get => _isEventsOpen; set => SetProperty(ref _isEventsOpen, value); }
+        private GridLength _eventsHeight = new(200);   // the height you dragged it to
+
+        public bool IsEventsOpen
+        {
+            get => _isEventsOpen;
+            set
+            {
+                SetProperty(ref _isEventsOpen, value);
+                OnPropertyChanged(nameof(EventsHeight));
+            }
+        }
+
+        /// <summary>The row of the Event Viewer. While it is closed only the title takes room.</summary>
+        public GridLength EventsHeight
+        {
+            get => IsEventsOpen ? _eventsHeight : GridLength.Auto;
+            set { if (IsEventsOpen) SetProperty(ref _eventsHeight, value); }
+        }
 
         public string EventsTitle => Events.Count == 0 ? "Event Viewer" : $"Event Viewer ({Events.Count}) Click on a message to Zoom to node.";
 

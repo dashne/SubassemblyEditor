@@ -28,7 +28,7 @@
                 </ToggleButton.Template>
             </ToggleButton>
 
-            <ScrollViewer Height="180" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <ScrollViewer.Style>
                     <Style TargetType="ScrollViewer">
                         <Setter Property="Visibility" Value="Collapsed"/>
