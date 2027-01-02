@@ -65,8 +65,7 @@ namespace Subassembly_Editor.Nodes.Vm
             Message = Said
         };
 
-        // the text as typed: an expression is worked out by Civil 3D, not here
         public override string StepText(Core.Node made, Core.Result result, string? next, Core.BaselineValues baseline) =>
-            Summary;
+            result.Messages.LastOrDefault(m => m.NodeId == made.Id) is { } said ? $"{MessageType}: {said.Text}" : Summary;
     }
 }

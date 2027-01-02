@@ -80,6 +80,7 @@ namespace Subassembly_Editor.Vm
             if (run == null && FindStart() is { } start) run = Run(start);
 
             UpdateProblems(run);
+            UpdateEvents(run);
             _shown = run?.Result;
             if (_picking != null && !Nodes.Contains(_picking)) _picking.DonePickingCommand.Execute(null);
             PreviewError = run == null ? "" : run.Error.Length > 0 ? run.Error : run.Issues;

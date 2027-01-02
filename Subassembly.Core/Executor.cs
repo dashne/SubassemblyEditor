@@ -102,8 +102,12 @@ public sealed record Shape(string Name, List<Link> Links, string Code)
     public bool ContainAllLinks(Shape shape) => Links.All(shape.Links.Contains);
 }
 
+/// <summary>A message of a Report Message node that the run passed. Step is its place in the trace.</summary>
+public sealed record ReportedMessage(string NodeId, string Level, string Text, int Step);
+
 public sealed record Result(List<Point> Points, List<Link> Links, List<TraceStep> Trace)
 {
+    public List<ReportedMessage> Messages { get; } = new();
     public List<Point> AuxiliaryPoints { get; init; } = new();
     /// <summary>Hidden profile vertices used as endpoints of segmented auxiliary links.</summary>
     public List<Point> AuxiliaryLinkPoints { get; init; } = new();
@@ -407,8 +411,11 @@ public sealed class Executor
                 scope.Variables[parameter.Name] = value;
                 _result.Outputs[parameter.Name] = value;
                 break;
+            case ReportMessageNode report:
+                _result.Messages.Add(new(report.Id, report.Level, MessageText(report.Message, scope), _result.Trace.Count - 1));
+                break;
+
             case SetMarkPointNode:   // nothing to calculate or draw
-            case ReportMessageNode:
             case PropertyNode:
             case MathNode:
             case LogicNode:
@@ -2533,6 +2540,51 @@ public sealed class Executor
         string.IsNullOrEmpty(id) || string.Equals(id, "Origin", StringComparison.OrdinalIgnoreCase)
             ? "Origin"
             : Find(id, scope).Name;
+
+    // "X = " & P1.X  gives  X = 3.5 : texts stay, expressions are calculated.
+    // If a part is neither, the message is ordinary text and is shown as typed: Cut & fill
+    private string MessageText(string message, Scope scope)
+    {
+        var said = new System.Text.StringBuilder();
+        foreach (string part in MessageParts(message))
+        {
+            string text = part.Trim();
+            if (text.Length > 1 && text.StartsWith('"') && text.EndsWith('"')
+                && !text[1..^1].Replace("\"\"", "").Contains('"'))   // one text, not two
+                said.Append(text[1..^1].Replace("\"\"", "\""));
+            else if (_strings.TryGetValue(text, out var value))
+                said.Append(value);
+            else
+            {
+                try { said.Append(Eval(text, scope).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)); }
+                catch (Exception) { return message; }   // a message never stops the run
+            }
+        }
+        return said.ToString();
+    }
+
+    // cut at every & that is not inside a text, inside brackets, or a part of &&
+    private static IEnumerable<string> MessageParts(string message)
+    {
+        int start = 0, depth = 0;
+        bool quoted = false;
+        for (int i = 0; i < message.Length; i++)
+        {
+            char c = message[i];
+            if (c == '"') quoted = !quoted;
+            if (quoted) continue;
+
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == '&' && depth == 0)
+            {
+                if (i + 1 < message.Length && message[i + 1] == '&') { i++; continue; }
+                yield return message[start..i];
+                start = i + 1;
+            }
+        }
+        yield return message[start..];
+    }
 
     private double Eval(string text, Scope scope)
     {

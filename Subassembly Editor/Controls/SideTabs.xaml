@@ -50,15 +50,26 @@
         </Style>
     </UserControl.Resources>
 
-    <TabControl>
-        <TabItem Header="Pkt Settings">
-            <TextBlock Text="No settings yet" Foreground="#667085" Margin="12"/>
-        </TabItem>
-        <TabItem Header="Parameters">
-            <c:ParameterPanel/>
-        </TabItem>
-        <TabItem Header="Targets">
-            <c:TargetPanel/>
-        </TabItem>
-    </TabControl>
+    <Grid Background="#1A1D24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="200"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TabControl Grid.Row="0">
+            <TabItem Header="Pkt Settings">
+                <TextBlock Text="No settings yet" Foreground="#667085" Margin="12"/>
+            </TabItem>
+            <TabItem Header="Parameters">
+                <c:ParameterPanel/>
+            </TabItem>
+            <TabItem Header="Targets">
+                <c:TargetPanel/>
+            </TabItem>
+        </TabControl>
+
+        <!-- under the tabs, whichever tab is open -->
+        <c:EventViewer Grid.Row="2" Height="200"/>
+    </Grid>
+    
 </UserControl>

@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="Subassembly_Editor.Controls.EventViewer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:dbg="clr-namespace:Subassembly_Editor.Debugging"
+             xmlns:root="clr-namespace:Subassembly_Editor.Vm"
+             mc:Ignorable="d" Foreground="White" d:DesignWidth="450"
+             d:DataContext="{d:DesignInstance Type=root:SubassemblyEditorViewModel, IsDesignTimeCreatable=True}">
+    <!-- a part of the side panel: a line on top, the title, then the messages -->
+    <Border Background="#14171D" BorderBrush="#2C313B" BorderThickness="0,1,0,0">
+        <DockPanel>
+            <!-- the title: always visible, opens and closes the list -->
+            <ToggleButton DockPanel.Dock="Top" IsChecked="{Binding IsEventsOpen}" Cursor="Hand">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <!-- the title has its own colour, lighter than any row -->
+                        <Border x:Name="Head" Background="#2C313B" Padding="12,8">
+                            <TextBlock Text="{Binding EventsTitle}" d:Text="Event Viewer (3)"
+                                       Foreground="White" FontWeight="SemiBold"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Head" Property="Background" Value="#373D4A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+
+            <ScrollViewer Height="180" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEventsOpen}" Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+
+                <ItemsControl ItemsSource="{Binding Events}" d:ItemsSource="{x:Static dbg:EventVm.Samples}"
+                              Margin="4,0,4,4" AlternationCount="2">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Cursor="Hand" ToolTip="{Binding Source}" CommandParameter="{Binding}"
+                                    Command="{Binding DataContext.GoToEventCommand,
+                                              RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Row" Background="Transparent" CornerRadius="5" Padding="8,4">
+                                            <DockPanel>
+                                                <!-- the icon: information unless a trigger below changes it -->
+                                                <Grid Width="18" Height="18" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <Path x:Name="Shape" Fill="White"
+                                                          Data="M9,1 A8,8 0 1 1 9,17 A8,8 0 1 1 9,1 Z"/>
+                                                    <!-- an upside down exclamation mark: the dot on top -->
+                                                    <Path x:Name="Mark" Fill="#1A1D24"
+                                                          Data="M7.8,4 H10.2 V6.4 H7.8 Z M7.8,7.6 H10.2 V14 H7.8 Z"/>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Text}" Foreground="#E6E9EF"
+                                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <!-- every second row is lighter; the triggers below win over it -->
+                                            <DataTrigger Binding="{Binding Path=(ItemsControl.AlternationIndex),
+                                                         RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="1">
+                                                <Setter TargetName="Row" Property="Background" Value="#1E222B"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Level}" Value="Warning">
+                                                <Setter TargetName="Shape" Property="Data" Value="M9,1 L17.5,16.5 L0.5,16.5 Z"/>
+                                                <Setter TargetName="Shape" Property="Fill" Value="#FFD24A"/>
+                                                <Setter TargetName="Mark" Property="Data" Value="M7.9,6 H10.1 V11.5 H7.9 Z M7.9,12.7 H10.1 V14.9 H7.9 Z"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Level}" Value="Error">
+                                                <Setter TargetName="Shape" Property="Data" Value="M9,1 L17.5,16.5 L0.5,16.5 Z"/>
+                                                <Setter TargetName="Shape" Property="Fill" Value="#FF5C5C"/>
+                                                <Setter TargetName="Mark" Property="Data" Value="M7.9,6 H10.1 V11.5 H7.9 Z M7.9,12.7 H10.1 V14.9 H7.9 Z"/>
+                                                <Setter TargetName="Mark" Property="Fill" Value="White"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                                <Setter TargetName="Row" Property="Background" Value="#33FFD24A"/>
+                                            </DataTrigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Row" Property="Background" Value="#2A303B"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>
