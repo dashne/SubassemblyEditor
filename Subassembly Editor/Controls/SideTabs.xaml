@@ -59,7 +59,7 @@
         </Grid.RowDefinitions>
         <TabControl Grid.Row="0">
             <TabItem Header="Pkt Settings">
-                <TextBlock Text="No settings yet" Foreground="#667085" Margin="12"/>
+                <c:PktSettingsPanel/>
             </TabItem>
             <TabItem Header="Parameters">
                 <c:ParameterPanel/>
